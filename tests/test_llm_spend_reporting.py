@@ -260,9 +260,9 @@ def test_design_llm_uses_the_design_timeout_and_says_when_it_fell_back(
 ) -> None:
     """`design --llm` sends the same whole-file prompt autorun does, so it gets the same 600 s timeout; and
     when the model's design is not used, stderr says so -- the printed design is then the rules one."""
-    import orchestrator.core.llm as llm_pkg
+    from orchestrator.core.llm import LiteLLMClient
 
-    real = llm_pkg.LiteLLMClient
+    real = LiteLLMClient  # the class itself, kept before the module attribute is patched below
     made: list[dict[str, Any]] = []
 
     def _client(*a: Any, **k: Any) -> Any:
