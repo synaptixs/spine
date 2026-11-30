@@ -2,6 +2,7 @@
   <img src="https://raw.githubusercontent.com/synaptixs/spine/main/assets/spine-banner.png" alt="Spine — governed, provenance-grounded autonomous delivery" width="820">
 </p>
 
+<!-- mcp-name: io.github.synaptixs/spine -->
 # Spine
 
 **Turn requirements into reviewed, tested pull requests, with a human in control.**
