@@ -1595,3 +1595,53 @@ def test_a_cap_spent_before_design_parks_the_run_in_design(
     assert inner.calls == 1  # intake's call crossed the cap; design's was refused unspent
     (record,) = store.all()
     assert record.status == "parked" and record.phase == "design"
+
+
+def test_a_used_model_design_is_what_the_build_gets(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """SSPN-442: when the model's design is used, the implement stage is handed it -- its files, its edit
+    scope and its text -- and the case record says a model wrote it."""
+    import json
+
+    from orchestrator.core.llm import CompletionResult
+
+    monkeypatch.setenv("SDLC_MODEL_DESIGN", "1")
+    seen = _install(monkeypatch, tmp_path)
+    reply = {
+        "root_cause": "export_csv returns the rows unformatted.",
+        "approach": "Write the rows as CSV inside export_csv.",
+        "files_to_touch": ["mod.py"],
+        "files_dropped": [],
+        "interfaces": [],
+        "data_changes": [],
+        "risks": [],
+        "test_strategy": "Assert the CSV text.",
+    }
+
+    class _Designer:
+        calls = 0
+
+        async def complete(self, messages: Any, *, model: str, **kw: Any) -> Any:  # noqa: ARG002
+            _Designer.calls += 1
+            return CompletionResult(
+                text=json.dumps(reply),
+                model=model,
+                prompt_tokens=10,
+                completion_tokens=5,
+                cost_usd=0.01,
+                latency_ms=1.0,
+            )
+
+    monkeypatch.setattr("orchestrator.core.llm.LiteLLMClient", lambda *a, **k: _Designer())
+    monkeypatch.setattr("orchestrator.sdlc.codegen.resolve_codegen_model", lambda *a, **k: "claude-opus-5")
+
+    ctx = _run(tmp_path, max_cost_usd=5.0)
+
+    assert _Designer.calls == 1 and ctx.passed
+    assert ctx.design_files == ["mod.py"]
+    assert ctx.edit_scope is not None and ctx.edit_scope.allows("mod.py")
+    assert "Write the rows as CSV inside export_csv." in (ctx.plan or "")
+    md = json.loads((ctx.artifacts_dir / "model-design.json").read_text(encoding="utf-8"))
+    assert md["outcome"] == "model design used"
+    design_node = ctx.case.result("n_design") if ctx.case is not None else None
+    assert design_node is not None and "model design" in design_node.detail
+    assert seen is not None

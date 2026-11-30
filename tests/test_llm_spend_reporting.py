@@ -250,3 +250,58 @@ async def test_design_change_without_llm_calls_no_model_even_with_the_switch_on(
 
     assert "error" not in out, out
     assert prompts == [] and out["used_llm"] is False
+
+
+# ---- review fixes (P6): the timeout and a visible fallback ------------------------------------------
+
+
+def test_design_llm_uses_the_design_timeout_and_says_when_it_fell_back(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`design --llm` sends the same whole-file prompt autorun does, so it gets the same 600 s timeout; and
+    when the model's design is not used, stderr says so -- the printed design is then the rules one."""
+    import orchestrator.core.llm as llm_pkg
+
+    real = llm_pkg.LiteLLMClient
+    made: list[dict[str, Any]] = []
+
+    def _client(*a: Any, **k: Any) -> Any:
+        made.append(dict(k))
+        return real(*a, **k)
+
+    async def _down(self: Any, *_a: Any, **_k: Any) -> CompletionResult:
+        raise RuntimeError("provider down")
+
+    monkeypatch.setattr("orchestrator.core.llm.LiteLLMClient", _client)
+    monkeypatch.setattr("orchestrator.core.llm.litellm_client.LiteLLMClient.complete", _down)
+    monkeypatch.setattr("orchestrator.sdlc.codegen.resolve_codegen_model", lambda *a, **k: "claude-opus-5")
+    monkeypatch.setattr("orchestrator.core.env.load_local_env", lambda *a, **k: 0)
+
+    result = _run("design", str(repo), "--title", "validate() should reject an empty order", "--llm")
+
+    assert result.exit_code == 0, result.output
+    assert {"request_timeout_seconds": 600} in made
+    assert "the model's design was not used" in result.stderr and "provider down" in result.stderr
+
+
+async def test_design_change_says_whether_the_model_design_was_used(
+    repo: Path, prompts: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from orchestrator.plugin.server import design_change
+
+    spec = {
+        "intent_id": "X-1",
+        "title": "validate() should reject an empty order",
+        "acceptance_criteria": ["raises"],
+    }
+    used = await design_change(str(repo), spec, True)
+    assert used["model_design_outcome"] == "model design used" and "model_design_error" not in used
+
+    async def _down(self: Any, *_a: Any, **_k: Any) -> CompletionResult:
+        raise RuntimeError("provider down")
+
+    monkeypatch.setattr("orchestrator.core.llm.litellm_client.LiteLLMClient.complete", _down)
+    fell = await design_change(str(repo), spec, True)
+    assert fell["model_design_outcome"] == "fallback to rules design"
+    assert "provider down" in fell["model_design_error"]
+    assert fell["design"]["llm"] is False

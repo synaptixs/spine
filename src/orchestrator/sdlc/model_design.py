@@ -9,7 +9,9 @@ files. Search finds *where*; the model decides *what*. The rules design stays th
 
 * the model may add a file that exists; it drops a rules-listed file only with a stated reason (MD1), and
   the rules' list and every change to it go into the design's Risks;
-* ``files_origin`` keeps the rules' value, so the edit scope (`scope.EditScope.from_design`) is today's;
+* ``files_origin`` keeps the rules' value, so the edit scope (`scope.EditScope.from_design`) is the merged
+  file list with the rules' confidence: a stated file the model drops leaves the scope, a file it adds
+  joins it;
 * any failure — no model configured, a provider error, a timeout, an unparseable or empty reply — returns
   the rules design unchanged, with the reason recorded.
 
@@ -37,7 +39,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 ENV = "SDLC_MODEL_DESIGN"
@@ -84,9 +86,28 @@ def _fence(label: str, text: str) -> str:
 
 
 def _is_file(root: Path | None, path: str) -> bool:
-    # Without a root there is nothing to check against: paths are taken as written, as `produce_design`
-    # takes a stated path when it is given no root.
-    return root is None or (root / path).is_file()
+    """A repository file: relative, inside the root, and present. The model's file list is untrusted (the
+    ticket it read may be hostile), so an absolute path or one that leaves the root is refused, as codegen's
+    own resolver (`source_paths.resolve`) refuses it. Without a root the remaining check cannot be made, and a
+    relative path is taken as written, as `produce_design` takes a stated path when it is given no root."""
+    parts = PurePosixPath(path.replace("\\", "/")).parts
+    if not path or path.startswith(("/", "\\")) or ".." in parts or (parts and parts[0].endswith(":")):
+        return False
+    if root is None:
+        return True
+    candidate = root / path
+    try:
+        candidate.resolve().relative_to(root.resolve())
+    except ValueError:
+        return False
+    return candidate.is_file()
+
+
+def _as_list(value: Any) -> list[str]:
+    """A model's list field as a list of strings: a lone string is one item, never one item per character."""
+    if isinstance(value, list):
+        return [str(x) for x in value]
+    return [str(value)] if isinstance(value, str) and value.strip() else []
 
 
 def shortlist(rules: dict[str, Any], ev: dict[str, Any], root: Path | None) -> list[tuple[str, str]]:
@@ -255,7 +276,7 @@ def merge(
     """
     root_cause = str(model.get("root_cause") or "").strip()
     approach = str(model.get("approach") or "").strip()
-    named = [str(f) for f in (model.get("files_to_touch") or [])]
+    named = _as_list(model.get("files_to_touch"))
     if not (root_cause or approach or named):
         raise ValueError("the design model's reply is empty: no root cause, approach or file")
     rules_files = [str(f) for f in (rules.get("files_to_touch") or [])]
@@ -277,15 +298,15 @@ def merge(
         "approach", ""
     )
     out["files_to_touch"] = final
-    out["interfaces"] = [str(x) for x in model.get("interfaces") or []]
-    out["data_changes"] = [str(x) for x in model.get("data_changes") or []]
+    out["interfaces"] = _as_list(model.get("interfaces"))
+    out["data_changes"] = _as_list(model.get("data_changes"))
     note = f"Rules listed: {', '.join(rules_files) or '(none)'}."
     if dropped:
         note += " Dropped by the model: " + "; ".join(f"{f} ({r})" for f, r in dropped.items()) + "."
     added = [f for f in proposed if f not in rules_files]
     if added:
         note += f" Added by the model: {', '.join(added)}."
-    out["risks"] = [str(x) for x in model.get("risks") or []] + list(rules.get("risks") or []) + [note]
+    out["risks"] = _as_list(model.get("risks")) + list(rules.get("risks") or []) + [note]
     out["test_strategy"] = str(model.get("test_strategy") or rules.get("test_strategy") or "")
     out["llm"] = True
     change = {

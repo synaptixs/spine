@@ -225,7 +225,7 @@ def test_the_model_may_add_an_existing_file_and_its_files_come_first(repo: Path)
     assert design["files_to_touch"] == ["pkg/helpers.py", "pkg/core.py"]
     assert change["added"] == ["pkg/helpers.py"]
     assert design["llm"] is True
-    assert design["files_origin"] == rules["files_origin"]  # the edit scope stays today's
+    assert design["files_origin"] == rules["files_origin"]  # the scope's confidence stays the rules' reading
     assert design["approach"].startswith("Root cause: total() adds every row")
     assert any("Added by the model: pkg/helpers.py" in r for r in design["risks"])
 
@@ -321,8 +321,9 @@ async def test_the_evidence_object_is_accepted_as_well_as_its_dict(repo: Path) -
 
 
 async def test_with_no_evidence_research_runs_first(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """B3: the entry points that have not researched (`design --llm`, MCP, `sdlc plan`) run the same research
-    autorun runs before the model writes anything, so the model always reads what search found."""
+    """B3: the entry points that have not researched (`design --llm`, MCP) run the same research autorun runs
+    before the model writes anything, so the model always reads what search found. (`sdlc plan` never asks a
+    model: N4(a).)"""
     from orchestrator.sdlc.design import produce_design
     from orchestrator.sdlc.evidence import evidence_from_parts
 
@@ -443,3 +444,72 @@ async def test_a_budget_refusal_is_not_swallowed_as_a_fallback(repo: Path) -> No
     llm = _LLM(raises=BudgetExceededError("cap spent"))
     with pytest.raises(BudgetExceededError):
         await produce_design(_SPEC, overview=None, root=repo, llm=llm, evidence=_EVIDENCE)
+
+
+# ---- review fixes (P6) -----------------------------------------------------
+
+
+def test_list_fields_sent_as_a_string_are_one_item_not_characters(repo: Path) -> None:
+    """A model that answers ``"risks": "may break X"`` means one risk. Iterating the string put one character
+    per bullet into design.md, which codegen reads; a string ``files_to_touch`` was dropped."""
+    from orchestrator.sdlc import model_design
+
+    reply = {
+        **_FULL,
+        "risks": "may break callers",
+        "interfaces": "def total(rows) -> int",
+        "data_changes": "none",
+        "files_to_touch": "pkg/helpers.py",
+    }
+    design, change = model_design.merge(_rules(repo), reply, repo)
+
+    assert design["risks"][0] == "may break callers"
+    assert design["interfaces"] == ["def total(rows) -> int"]
+    assert design["data_changes"] == ["none"]
+    assert design["files_to_touch"][0] == "pkg/helpers.py" and change["added"] == ["pkg/helpers.py"]
+
+
+def test_the_edit_scope_follows_the_merged_files_with_the_rules_confidence(repo: Path) -> None:
+    """What MD1 does to the edit scope, pinned: the scope is the merged file list, and its confidence is the
+    rules' reading (``files_origin`` is kept). A stated file the model drops with a reason leaves the scope; a
+    file it adds joins it. Stage 1 measured exactly this."""
+    from orchestrator.sdlc import model_design
+    from orchestrator.sdlc.scope import EditScope
+
+    rules = _rules(repo)
+    assert rules["files_origin"] == "stated"
+    reply = {
+        **_FULL,
+        "files_to_touch": ["pkg/helpers.py"],
+        "files_dropped": [{"file": "pkg/core.py", "reason": "r"}],
+    }
+    design, _ = model_design.merge(rules, reply, repo)
+    scope = EditScope.from_design(design, _SPEC)
+
+    assert scope.confident is True
+    assert scope.allows("pkg/helpers.py") and not scope.allows("pkg/core.py")
+
+
+@pytest.mark.parametrize("bad", ["/etc/hosts", "../outside.py", "pkg/../../outside.py"])
+def test_a_path_outside_the_repository_is_rejected(repo: Path, bad: str) -> None:
+    """The model's file list is untrusted (the ticket it read may be hostile). A path that is absolute or
+    leaves the repository is refused, as codegen's own path resolver refuses it — with or without a root."""
+    from orchestrator.sdlc import model_design
+
+    (repo.parent / "outside.py").write_text("x = 1\n", encoding="utf-8")
+    for root in (repo, None):
+        design, change = model_design.merge(_rules(repo), {**_FULL, "files_to_touch": [bad]}, root)
+        assert bad not in design["files_to_touch"]
+        assert change["rejected_nonexistent"] == [bad]
+
+
+def test_a_symlink_that_leads_out_of_the_repository_is_rejected(repo: Path) -> None:
+    """The one case the plain-path checks cannot see: a relative path with no ``..`` that resolves outside."""
+    from orchestrator.sdlc import model_design
+
+    (repo.parent / "outside.py").write_text("x = 1\n", encoding="utf-8")
+    (repo / "pkg" / "link.py").symlink_to(repo.parent / "outside.py")
+    design, change = model_design.merge(_rules(repo), {**_FULL, "files_to_touch": ["pkg/link.py"]}, repo)
+
+    assert "pkg/link.py" not in design["files_to_touch"]
+    assert change["rejected_nonexistent"] == ["pkg/link.py"]

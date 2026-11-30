@@ -862,8 +862,11 @@ async def test_the_plan_is_the_same_document_whether_model_design_is_on_or_off(
     (tmp_path / "src").mkdir()
     (tmp_path / "src" / "a.py").write_text("def helper():\n    return 1\n", encoding="utf-8")
 
-    async def _no_model(*_a: object, **_k: object) -> object:
-        raise AssertionError("sdlc plan must not call a model to write its design")
+    calls: list[object] = []
+
+    async def _no_model(*a: object, **_k: object) -> object:
+        calls.append(a)  # recorded, not raised: `_llm_design` would swallow a raise and hide the call
+        raise RuntimeError("sdlc plan must not call a model to write its design")
 
     monkeypatch.setattr("orchestrator.core.llm.litellm_client.LiteLLMClient.complete", _no_model)
     spec = _spec()
@@ -873,6 +876,7 @@ async def test_the_plan_is_the_same_document_whether_model_design_is_on_or_off(
     on = await build_plan(spec, root=tmp_path)
 
     assert on == off
+    assert calls == []
 
 
 # ---- the measured caveat (phase 6) ---------------------------------------

@@ -81,9 +81,12 @@ def design(
         if not resolve_codegen_model():
             typer.echo("Set ORCHESTRATOR_INTAKE_MODEL (or SDLC_CODEGEN_MODEL) for --llm.", err=True)
             raise typer.Exit(code=2)
+        from orchestrator.sdlc.model_design import DESIGN_TIMEOUT_SECONDS
+
         budget = RunBudget(max_cost_usd=0.0)
         try:
-            client = BudgetedLLMClient(LiteLLMClient(), budget)
+            # The design prompt carries whole files, as autorun's does, so it gets the same timeout.
+            client = BudgetedLLMClient(LiteLLMClient(request_timeout_seconds=DESIGN_TIMEOUT_SECONDS), budget)
         except ValueError as exc:  # a malformed SDLC_UNPRICED_USD_PER_MTOK, read at construction
             typer.echo(f"ERROR: {exc}", err=True)
             raise typer.Exit(code=2) from exc
@@ -94,6 +97,7 @@ def design(
         store = FactStore(batch)
         overview = build_overview(batch)
         memory_bank = design_bank(repo)
+        model_record: list[dict[str, Any]] = []
         design_dict = asyncio.run(
             produce_design(
                 spec,
@@ -105,6 +109,7 @@ def design(
                 # root also drops a stated path that does not exist, and without `--llm` this command's
                 # output stays what it was.
                 root=repo if client is not None else None,
+                model_record=model_record if client is not None else None,
             )
         )
 
@@ -116,6 +121,13 @@ def design(
         typer.echo(f"wrote {out}{note}")
     else:
         typer.echo(md)
+    if model_record and model_record[0].get("outcome") != "model design used":
+        # Otherwise a fallback is invisible: the rules design prints exactly as if the model had written it.
+        typer.echo(
+            f"design --llm: the model's design was not used ({model_record[0].get('error', '')}); "
+            "this is the rules design.",
+            err=True,
+        )
     if budget is not None:
         typer.echo(_spend_line("design --llm", budget), err=True)
 
