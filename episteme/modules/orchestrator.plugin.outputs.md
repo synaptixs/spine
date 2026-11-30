@@ -13,8 +13,8 @@
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1144) — reaches **1** symbol
-- [`undeclared_keys`](../../src/orchestrator/plugin/outputs.py#L1123) — reaches **1** symbol
+- [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1147) — reaches **1** symbol
+- [`undeclared_keys`](../../src/orchestrator/plugin/outputs.py#L1126) — reaches **1** symbol
 
 ## Documented in
 
@@ -31,7 +31,7 @@
 
 ### `AuditRepoOut`
 
-[`src/orchestrator/plugin/outputs.py:1020`](../../src/orchestrator/plugin/outputs.py#L1020)
+[`src/orchestrator/plugin/outputs.py:1023`](../../src/orchestrator/plugin/outputs.py#L1023)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `findings`, `markdown`, `steps`, `stopped_reason`, `summary`, `unresolved`
@@ -128,7 +128,7 @@
 [`src/orchestrator/plugin/outputs.py:931`](../../src/orchestrator/plugin/outputs.py#L931)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
-- **Fields**: `design`, `markdown`, `spent_estimated`, `spent_usd`, `title`, `unverified_references`, `used_llm`
+- **Fields**: `design`, `markdown`, `model_design_error`, `model_design_outcome`, `spent_estimated`, `spent_usd`, `title`, `unverified_references`, `used_llm`
 - **Documented in**: `AGENT_GUIDE.md#6-the-tools-spine-exposes`
 
 ### `DocMatch`
@@ -188,7 +188,7 @@
 [`src/orchestrator/plugin/outputs.py:66`](../../src/orchestrator/plugin/outputs.py#L66)
 
 - **Extends** (1): `typing.TypedDict`
-- **Implemented by** (43): [`AuditRepoOut`](../../src/orchestrator/plugin/outputs.py#L1020), [`BlastRadiusOut`](../../src/orchestrator/plugin/outputs.py#L342), [`DesignChangeOut`](../../src/orchestrator/plugin/outputs.py#L931), [`DocsForOut`](../../src/orchestrator/plugin/outputs.py#L615), [`DoctorOut`](../../src/orchestrator/plugin/outputs.py#L125), [`ExplainSymbolOut`](../../src/orchestrator/plugin/outputs.py#L413), [`FileInsightsOut`](../../src/orchestrator/plugin/outputs.py#L372), [`IngestPreviewOut`](../../src/orchestrator/plugin/outputs.py#L142), [`InvestigateOut`](../../src/orchestrator/plugin/outputs.py#L443), [`LocalizeOut`](../../src/orchestrator/plugin/outputs.py#L512), [`MapRepoOut`](../../src/orchestrator/plugin/outputs.py#L213), [`PkgGroundingOut`](../../src/orchestrator/plugin/outputs.py#L167), [`PkgJoinsOut`](../../src/orchestrator/plugin/outputs.py#L470), [`ProfileRepoOut`](../../src/orchestrator/plugin/outputs.py#L920), [`ReadMemoryBankOut`](../../src/orchestrator/plugin/outputs.py#L175), [`RegistryApprovalsOut`](../../src/orchestrator/plugin/outputs.py#L1040), [`RegistryDecideOut`](../../src/orchestrator/plugin/outputs.py#L1047), [`RegistryRunsOut`](../../src/orchestrator/plugin/outputs.py#L1033), [`RegistryTraceOut`](../../src/orchestrator/plugin/outputs.py#L1060), [`RegressionGapsOut`](../../src/orchestrator/plugin/outputs.py#L541), [`RequirementsAnswerOut`](../../src/orchestrator/plugin/outputs.py#L806), [`RequirementsCheckOut`](../../src/orchestrator/plugin/outputs.py#L795), [`RequirementsFrameOut`](../../src/orchestrator/plugin/outputs.py#L829), [`RequirementsGenerateCapabilitiesOut`](../../src/orchestrator/plugin/outputs.py#L840), [`RequirementsOptionsOut`](../../src/orchestrator/plugin/outputs.py#L814), +18 more
+- **Implemented by** (43): [`AuditRepoOut`](../../src/orchestrator/plugin/outputs.py#L1023), [`BlastRadiusOut`](../../src/orchestrator/plugin/outputs.py#L342), [`DesignChangeOut`](../../src/orchestrator/plugin/outputs.py#L931), [`DocsForOut`](../../src/orchestrator/plugin/outputs.py#L615), [`DoctorOut`](../../src/orchestrator/plugin/outputs.py#L125), [`ExplainSymbolOut`](../../src/orchestrator/plugin/outputs.py#L413), [`FileInsightsOut`](../../src/orchestrator/plugin/outputs.py#L372), [`IngestPreviewOut`](../../src/orchestrator/plugin/outputs.py#L142), [`InvestigateOut`](../../src/orchestrator/plugin/outputs.py#L443), [`LocalizeOut`](../../src/orchestrator/plugin/outputs.py#L512), [`MapRepoOut`](../../src/orchestrator/plugin/outputs.py#L213), [`PkgGroundingOut`](../../src/orchestrator/plugin/outputs.py#L167), [`PkgJoinsOut`](../../src/orchestrator/plugin/outputs.py#L470), [`ProfileRepoOut`](../../src/orchestrator/plugin/outputs.py#L920), [`ReadMemoryBankOut`](../../src/orchestrator/plugin/outputs.py#L175), [`RegistryApprovalsOut`](../../src/orchestrator/plugin/outputs.py#L1043), [`RegistryDecideOut`](../../src/orchestrator/plugin/outputs.py#L1050), [`RegistryRunsOut`](../../src/orchestrator/plugin/outputs.py#L1036), [`RegistryTraceOut`](../../src/orchestrator/plugin/outputs.py#L1063), [`RegressionGapsOut`](../../src/orchestrator/plugin/outputs.py#L541), [`RequirementsAnswerOut`](../../src/orchestrator/plugin/outputs.py#L806), [`RequirementsCheckOut`](../../src/orchestrator/plugin/outputs.py#L795), [`RequirementsFrameOut`](../../src/orchestrator/plugin/outputs.py#L829), [`RequirementsGenerateCapabilitiesOut`](../../src/orchestrator/plugin/outputs.py#L840), [`RequirementsOptionsOut`](../../src/orchestrator/plugin/outputs.py#L814), +18 more
 - **Fields**: `allowed`, `code`, `error`, `has`, `hint`, `needs`, `registry`, `step`, `valid_fields`, `walk_health`
 
 ### `Fault`
@@ -215,14 +215,14 @@
 
 ### `Finding`
 
-[`src/orchestrator/plugin/outputs.py:1011`](../../src/orchestrator/plugin/outputs.py#L1011)
+[`src/orchestrator/plugin/outputs.py:1014`](../../src/orchestrator/plugin/outputs.py#L1014)
 
 - **Extends** (1): `typing.TypedDict`
 - **Fields**: `detail`, `file`, `line`, `severity`, `title`
 
 ### `GateScoreOut`
 
-[`src/orchestrator/plugin/outputs.py:943`](../../src/orchestrator/plugin/outputs.py#L943)
+[`src/orchestrator/plugin/outputs.py:946`](../../src/orchestrator/plugin/outputs.py#L946)
 
 - **Extends** (1): `typing.TypedDict`
 - **Fields**: `accuracy`, `cases`, `false_refusals`, `missed_refusals`
@@ -363,7 +363,7 @@
 
 ### `RegistryApprovalsOut`
 
-[`src/orchestrator/plugin/outputs.py:1040`](../../src/orchestrator/plugin/outputs.py#L1040)
+[`src/orchestrator/plugin/outputs.py:1043`](../../src/orchestrator/plugin/outputs.py#L1043)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `count`, `items`, `markdown`
@@ -371,7 +371,7 @@
 
 ### `RegistryDecideOut`
 
-[`src/orchestrator/plugin/outputs.py:1047`](../../src/orchestrator/plugin/outputs.py#L1047)
+[`src/orchestrator/plugin/outputs.py:1050`](../../src/orchestrator/plugin/outputs.py#L1050)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `action`, `approval`, `approval_id`
@@ -379,7 +379,7 @@
 
 ### `RegistryRunsOut`
 
-[`src/orchestrator/plugin/outputs.py:1033`](../../src/orchestrator/plugin/outputs.py#L1033)
+[`src/orchestrator/plugin/outputs.py:1036`](../../src/orchestrator/plugin/outputs.py#L1036)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `count`, `items`, `markdown`
@@ -387,7 +387,7 @@
 
 ### `RegistryTraceOut`
 
-[`src/orchestrator/plugin/outputs.py:1060`](../../src/orchestrator/plugin/outputs.py#L1060)
+[`src/orchestrator/plugin/outputs.py:1063`](../../src/orchestrator/plugin/outputs.py#L1063)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `audit`, `markdown`, `replan_budget`, `replan_count`, `sdlc_id`, `task_id`, `tool_invocations`, `truncated`, `verifier_outcome`, `workflow_pattern`
@@ -403,7 +403,7 @@
 
 ### `RemediationOutcome`
 
-[`src/orchestrator/plugin/outputs.py:993`](../../src/orchestrator/plugin/outputs.py#L993)
+[`src/orchestrator/plugin/outputs.py:996`](../../src/orchestrator/plugin/outputs.py#L996)
 
 - **Extends** (1): `typing.TypedDict`
 - **Fields**: `detail`, `entity`, `ok`, `result`, `title`
@@ -465,14 +465,14 @@
 
 ### `RunMetricsOut`
 
-[`src/orchestrator/plugin/outputs.py:951`](../../src/orchestrator/plugin/outputs.py#L951)
+[`src/orchestrator/plugin/outputs.py:954`](../../src/orchestrator/plugin/outputs.py#L954)
 
 - **Extends** (1): `typing.TypedDict`
 - **Fields**: `completed`, `completion_rate`, `failed`, `intervention_rate`, `mean_cost_usd`, `parked`, `runs`
 
 ### `SdlcAddressReviewOut`
 
-[`src/orchestrator/plugin/outputs.py:969`](../../src/orchestrator/plugin/outputs.py#L969)
+[`src/orchestrator/plugin/outputs.py:972`](../../src/orchestrator/plugin/outputs.py#L972)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `addressed`, `branch`, `comments`, `detail`, `green`, `pr`, `refines`, `required_behavior_note`
@@ -488,7 +488,7 @@
 
 ### `SdlcBaselineOut`
 
-[`src/orchestrator/plugin/outputs.py:962`](../../src/orchestrator/plugin/outputs.py#L962)
+[`src/orchestrator/plugin/outputs.py:965`](../../src/orchestrator/plugin/outputs.py#L965)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `gate`, `markdown`, `runs`
@@ -520,7 +520,7 @@
 
 ### `SdlcCompleteOut`
 
-[`src/orchestrator/plugin/outputs.py:984`](../../src/orchestrator/plugin/outputs.py#L984)
+[`src/orchestrator/plugin/outputs.py:987`](../../src/orchestrator/plugin/outputs.py#L987)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `backlog_done`, `issue`, `merged`, `pr`, `status`
@@ -560,7 +560,7 @@
 
 ### `SdlcRemediateOut`
 
-[`src/orchestrator/plugin/outputs.py:1002`](../../src/orchestrator/plugin/outputs.py#L1002)
+[`src/orchestrator/plugin/outputs.py:1005`](../../src/orchestrator/plugin/outputs.py#L1005)
 
 - **Extends** (1): [`Failure`](../../src/orchestrator/plugin/outputs.py#L66)
 - **Fields**: `live`, `markdown`, `ok`, `outcomes`, `tasks`
@@ -635,7 +635,7 @@
 
 ### `Truncation`
 
-[`src/orchestrator/plugin/outputs.py:1054`](../../src/orchestrator/plugin/outputs.py#L1054)
+[`src/orchestrator/plugin/outputs.py:1057`](../../src/orchestrator/plugin/outputs.py#L1057)
 
 - **Extends** (1): `typing.TypedDict`
 - **Fields**: `audit`, `tool_invocations`
@@ -687,17 +687,17 @@
 
 ### `_undeclared_in`
 
-[`src/orchestrator/plugin/outputs.py:1144`](../../src/orchestrator/plugin/outputs.py#L1144)
+[`src/orchestrator/plugin/outputs.py:1147`](../../src/orchestrator/plugin/outputs.py#L1147)
 
-- **Called by** (2): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1144), [`undeclared_keys`](../../src/orchestrator/plugin/outputs.py#L1123)
-- **Calls** (4): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1144), `get_args`, `get_origin`, [`undeclared_keys`](../../src/orchestrator/plugin/outputs.py#L1123)
+- **Called by** (2): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1147), [`undeclared_keys`](../../src/orchestrator/plugin/outputs.py#L1126)
+- **Calls** (4): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1147), `get_args`, `get_origin`, [`undeclared_keys`](../../src/orchestrator/plugin/outputs.py#L1126)
 
 ### `undeclared_keys`
 
-[`src/orchestrator/plugin/outputs.py:1123`](../../src/orchestrator/plugin/outputs.py#L1123)
+[`src/orchestrator/plugin/outputs.py:1126`](../../src/orchestrator/plugin/outputs.py#L1126)
 
-- **Called by** (1 production · 3 test): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1144), [`_check`](../../tests/plugin/conftest.py#L34), [`test_a_partial_graph_answer_keeps_its_walk_health_through_the_output_schema`](../../tests/plugin/test_outputs.py#L93), [`test_undeclared_keys_finds_drift_at_any_depth`](../../tests/plugin/test_outputs.py#L28)
-- **Calls** (2): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1144), `get_type_hints`
+- **Called by** (1 production · 3 test): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1147), [`_check`](../../tests/plugin/conftest.py#L34), [`test_a_partial_graph_answer_keeps_its_walk_health_through_the_output_schema`](../../tests/plugin/test_outputs.py#L93), [`test_undeclared_keys_finds_drift_at_any_depth`](../../tests/plugin/test_outputs.py#L28)
+- **Calls** (2): [`_undeclared_in`](../../src/orchestrator/plugin/outputs.py#L1147), `get_type_hints`
 
 ## Imports
 
