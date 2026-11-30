@@ -933,6 +933,9 @@ class DesignChangeOut(Failure, total=False):
     design: dict[str, Any]
     unverified_references: list[str]
     used_llm: bool
+    # With `use_llm` only (SSPN-442): whether the model's design was used, and why not when it fell back.
+    model_design_outcome: str
+    model_design_error: str
     # With `use_llm` only (B169), as `root_cause` gives them.
     spent_usd: float
     spent_estimated: bool

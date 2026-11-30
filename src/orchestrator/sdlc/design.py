@@ -23,11 +23,6 @@ if TYPE_CHECKING:
     from orchestrator.pkg import FactStore
     from orchestrator.pkg.hybrid import HybridRetriever
 
-_FIELDS = ("approach", "files_to_touch", "interfaces", "data_changes", "risks", "test_strategy")
-
-
-_LIST_FIELDS = ("files_to_touch", "interfaces", "data_changes", "risks")
-
 
 def _key(run_id: str, issue_key: str, name: str) -> str:
     return f"run/{run_id}/feature/{issue_key}/{name}"
@@ -49,26 +44,6 @@ async def _load_context(comprehension: dict[str, Any], store: ArtifactStore) -> 
             with contextlib.suppress(Exception):
                 ctx["memory_bank"][name] = (await store.get_bytes(str(k))).decode("utf-8")
     return ctx
-
-
-def _structure_lines(overview: dict[str, Any] | None) -> list[str]:
-    if not overview:
-        return []
-    lines: list[str] = []
-    mods = overview.get("modules") or []
-    if mods:
-        lines.append("Top modules: " + ", ".join(f"{m['module']} ({m['nodes']})" for m in mods[:8]))
-    edges = overview.get("module_edges") or []
-    if edges:
-        lines.append(
-            "Key dependencies: " + "; ".join(f"{e['src']}→{e['dst']} ({e['kind']})" for e in edges[:6])
-        )
-    syms = overview.get("top_symbols") or []
-    if syms:
-        lines.append(
-            "Most-connected symbols: " + ", ".join(f"{s['name']} in {s.get('module', '?')}" for s in syms[:8])
-        )
-    return lines
 
 
 def _stated_paths(spec: dict[str, Any], root: Path | None = None) -> list[str]:
@@ -452,7 +427,8 @@ def gate_file_set(
     """The files the design will propose, for the validity gate's context-budget check (SSPN-231).
 
     Codegen is shown the design's files, and in the autorun path the design is deterministic
-    (`_stage_design` passes ``llm=None``, so `produce_design` takes `_fallback_design`). The gate
+    (`_stage_design` passes ``llm=None`` unless ``SDLC_MODEL_DESIGN`` is on, so `produce_design`
+    takes `_fallback_design`). The gate
     runs just before that stage with the same spec, graph and root, so it can ask the same
     function and weigh exactly what codegen will be shown, instead of estimating it from the
     ranked landing rows (`landings.design_file_set`). The estimate counted files the fix does not
@@ -460,75 +436,86 @@ def gate_file_set(
     tickets at 1.5x-2.6x the budget, four of them for files outside the design.
 
     Exact only while the design is deterministic. A model-written design (`produce_design` with
-    an ``llm``) can differ, and then this is the same kind of estimate the proxy was. ``overview``
-    matters only to the last-resort keyword guess `_fallback_design` makes when nothing localizes.
+    an ``llm``; autorun with ``SDLC_MODEL_DESIGN=1``) can add files, and then this weighs the rules'
+    files only — what SSPN-442's stage 1 measured (decision N2), not what codegen is finally shown.
+    ``overview`` matters only to the last-resort keyword guess `_fallback_design` makes when nothing
+    localizes.
     """
     design = _fallback_design(spec, overview, store, root)
     return tuple(str(f) for f in (design.get("files_to_touch") or []))
 
 
-def _normalise(design: dict[str, Any]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for f in _FIELDS:
-        v = design.get(f)
-        if f in _LIST_FIELDS:
-            out[f] = [str(x) for x in v] if isinstance(v, list) else ([str(v)] if v else [])
-        else:
-            out[f] = str(v) if v is not None else ""
-    reads = design.get("files_to_read")
-    out["files_to_read"] = [str(x) for x in reads] if isinstance(reads, list) else []
-    out["grounded"] = bool(design.get("grounded", True))
-    out["llm"] = bool(design.get("llm", False))
-    out["files_origin"] = str(design.get("files_origin") or ("model" if out["llm"] else ""))
-    return out
+def _evidence_dict(evidence: Any) -> dict[str, Any]:
+    """Research as the prompt reads it: an ``Evidence``, its ``to_dict`` form, or nothing."""
+    if evidence is None:
+        return {}
+    if isinstance(evidence, dict):
+        return evidence
+    from orchestrator.sdlc.evidence import to_dict
+
+    return to_dict(evidence)
 
 
-async def _llm_design(spec: dict[str, Any], ctx: dict[str, Any], llm: Any) -> dict[str, Any]:
+async def _llm_design(
+    spec: dict[str, Any],
+    *,
+    rules: dict[str, Any],
+    evidence: Any,
+    root: Path | str | None,
+    llm: Any,
+    memory_bank: dict[str, str] | None = None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The model writes the design from research and code (SSPN-442; see `model_design`).
+
+    Returns ``(design, record)``. On any failure the design is ``rules`` itself and the record says why;
+    the one exception it lets through is ``BudgetExceededError``, which belongs to the run. The record
+    has the shape stage 1 wrote as ``md-design.json`` — the rules' files, the prompt's shortlist, size
+    and sha256, the model, its raw reply, the change to the file list and the outcome.
+
+    This replaced a prompt that saw only the repository's structure and the bank's conventions, never research
+    or code — the variant 3.20.0 measured and declined (`docs/specs/design-promotion-ab-results.md`).
+    """
     from orchestrator.core.llm.client import Message
-    from orchestrator.core.prompt_safety import fence_untrusted
-    from orchestrator.sdlc.codegen import resolve_codegen_model
+    from orchestrator.sdlc import model_design
+    from orchestrator.sdlc.codegen import _loads_json_object, resolve_codegen_model
 
-    structure = "\n".join(_structure_lines(ctx.get("overview"))) or "(no structure available)"
-    conventions = "\n\n".join(f"## {n}\n{c[:1500]}" for n, c in (ctx.get("memory_bank") or {}).items())
-    ac = "\n".join(f"- {a}" for a in (spec.get("acceptance_criteria") or []))
-    prompt = (
-        "Design how to implement this feature in THIS repository. Ground every decision in the "
-        "structure + conventions below; reference REAL modules/symbols. Respond with a JSON object "
-        "with keys: approach (string), files_to_touch (list of paths), interfaces (list of "
-        "signatures/types to add or change), data_changes (list), risks (list), test_strategy (string).\n\n"
-        f"FEATURE: {spec.get('title', '')}\n{spec.get('summary', '')}\n"
-        f"Acceptance criteria:\n{ac}\n\n"
-        f"REPO STRUCTURE (knowledge graph):\n{structure}\n\n"
-        # memory-bank conventions are free-text markdown from the (untrusted) target
-        # repo; fence them so injected instructions can't steer the design/codegen LLM.
-        f"CONVENTIONS / DOMAIN (memory bank):\n{fence_untrusted('repo conventions', conventions[:4000])}"
-    )
-    result = await llm.complete(
-        [
-            Message(
-                role="system",
-                content="You are a senior engineer designing a change grounded in an existing codebase.",
-            ),
-            Message(role="user", content=prompt),
-        ],
-        model=resolve_codegen_model(),
-        json_object=True,
-        temperature=0.2,
-    )
-    # `_loads_json_object` rather than `json.loads`: the model answers with the object inside a
-    # markdown fence or after a sentence, and strict parsing raised `JSONDecodeError` on the
-    # first real call this path ever made. `produce_design` swallows that and returns the
-    # deterministic design, so the failure was silent — an `llm` arm that measured the skeleton
-    # and reported it as the model's work. Codegen already had a tolerant loader; reusing it
-    # keeps one definition of "parse a model's JSON".
-    from orchestrator.sdlc.codegen import _loads_json_object
+    record: dict[str, Any] = {
+        "rules": {k: rules.get(k) for k in ("files_to_touch", "files_origin", "approach")}
+    }
+    try:
+        model = resolve_codegen_model()
+        if not model:
+            raise RuntimeError("no model configured (set SDLC_CODEGEN_MODEL or ORCHESTRATOR_INTAKE_MODEL)")
+        repo = Path(root) if root is not None else None
+        conventions = "\n\n".join(f"## {n}\n{c[:1500]}" for n, c in (memory_bank or {}).items())
+        prompt, meta = model_design.build_prompt(
+            spec, _evidence_dict(evidence), rules, repo, conventions=conventions
+        )
+        record.update(meta=meta, model=model)
+        result = await llm.complete(
+            [Message(role="system", content=model_design.SYSTEM), Message(role="user", content=prompt)],
+            model=model,
+            json_object=True,
+            temperature=0.2,
+        )
+        record["raw"] = result.text
+        # `_loads_json_object` rather than `json.loads`: models answer inside a markdown fence or after a
+        # sentence, and strict parsing once made this path fail silently on its first real call.
+        data = _loads_json_object(result.text)
+        if data is None:
+            raise ValueError("the design model returned no parseable JSON object")
+        design, change = model_design.merge(rules, data, repo)
+    except Exception as exc:  # noqa: BLE001 — any failure is the rules design, never a blocked run
+        from orchestrator.core.llm import BudgetExceededError
 
-    data = _loads_json_object(result.text)
-    if data is None:
-        raise ValueError("the design model returned no parseable JSON object")
-    data["grounded"] = bool(ctx.get("overview"))
-    data["llm"] = True
-    return _normalise(data)
+        if isinstance(exc, BudgetExceededError):
+            # The run's cap refused the call. That is the run's to decide (autorun parks, as it does
+            # when intake spends the cap), not a model failure to paper over with the rules design.
+            raise
+        record.update(outcome="fallback to rules design", error=f"{type(exc).__name__}: {exc}"[:500])
+        return rules, record
+    record.update(change=change, outcome="model design used")
+    return design, record
 
 
 def render_design_md(spec: dict[str, Any], design: dict[str, Any]) -> str:
@@ -571,6 +558,8 @@ async def produce_design(
     llm: Any = None,
     root: Path | None = None,
     blast_radius: dict[str, Any] | None = None,
+    evidence: Any = None,
+    model_record: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Produce a grounded design dict for one spec — the pure core, no I/O.
 
@@ -578,8 +567,12 @@ async def produce_design(
     that does not exist — naming a file to *create* belongs in the approach, not in a list
     of files to open. Without it, stated paths are taken as written.
 
-    An LLM writes it when configured, else a deterministic heuristic from the
-    graph overview + acceptance criteria.
+    The rules design (`_fallback_design`) is built first, always. With ``llm`` a model then writes the
+    design from research and code (`_llm_design`, SSPN-442): ``evidence`` is research's result (an
+    ``Evidence`` or its dict); without it, and with a ``store``, research runs here first. The model may add
+    files and drop a rules file only with a reason; any failure returns the rules design. ``model_record``,
+    when given, receives the record of what was asked and what came back. Without ``llm`` nothing reaches a
+    model and the result is the rules design, byte for byte.
 
     **``blast_radius`` is supplied, not computed — that is defect 2 of
     ``docs/specs/graphir-sdlc-workflow.md``.** This function used to call
@@ -590,15 +583,23 @@ async def produce_design(
     it from ``files_to_touch`` when no caller supplies one — is retained **only** for callers
     that have no Evidence (the standalone `design` CLI command); every SDLC run supplies it.
     """
-    ctx = {"overview": overview, "memory_bank": memory_bank or {}}
-    try:
-        design = (
-            await _llm_design(spec, ctx, llm)
-            if llm is not None
-            else _fallback_design(spec, overview, store, root)
+    # The rules design first, always: it is the shortlist's first source and the floor any failure returns to.
+    design = _fallback_design(spec, overview, store, root)
+    if llm is not None:
+        # B3: research before the model, so it always reads what search found. Autorun hands its Evidence in;
+        # the entry points that have not researched (`design --llm`, MCP) run the same tool-only pass here.
+        if evidence is None and store is not None:
+            from orchestrator.sdlc import evidence as _evidence
+
+            with contextlib.suppress(Exception):  # no research is a thinner prompt, not a failed design
+                evidence = await _evidence.build_evidence(
+                    str(spec.get("title") or ""), str(spec.get("summary") or ""), store=store, root=root
+                )
+        design, record = await _llm_design(
+            spec, rules=design, evidence=evidence, root=root, llm=llm, memory_bank=memory_bank
         )
-    except Exception:  # noqa: BLE001 — LLM/parse failure → deterministic design, never blocks
-        design = _fallback_design(spec, overview, store, root)
+        if model_record is not None:
+            model_record.append(record)
     if blast_radius is not None:
         design["blast_radius"] = dict(blast_radius)
     elif store is not None:

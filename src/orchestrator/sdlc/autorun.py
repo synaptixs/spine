@@ -517,7 +517,14 @@ async def autorun(
                     ctx, store=store_graph, issue_type=ctx.issue_type, emit=emit, overview=overview
                 )
             with ctx.stage_span("design"):
-                await _stage_design(ctx, store=store_graph, overview=overview, emit=emit)
+                await _stage_design(
+                    ctx,
+                    store=store_graph,
+                    overview=overview,
+                    emit=emit,
+                    llm=_design_client(budget, ledger),
+                    budget=budget,
+                )
             with ctx.stage_span("implement"):
                 await _stage_implement(
                     ctx,
@@ -771,9 +778,10 @@ async def _stage_intake(
     stage reads one answer: the profile selector and the validity gate disagreeing about
     whether a ticket is a bug would be a defect visible from neither side alone.
 
-    **This is the one planning stage that can spend**: research runs tools that reach no model and
-    design is called with ``llm=None``. Its model calls go through the run's own client, so they
-    count toward the cap, are refused once it is spent, and appear in the run's ledger (B32).
+    **This is the one planning stage that spends by default**: research runs tools that reach no
+    model, and design calls one only with ``SDLC_MODEL_DESIGN=1`` (SSPN-442), through a client on
+    the same budget and ledger. Its model calls go through the run's own client, so they count
+    toward the cap, are refused once it is spent, and appear in the run's ledger (B32).
     """
     if spec is not None:
         ctx.spec = dict(spec)
@@ -1328,15 +1336,44 @@ def _stage_validity(
     raise AutorunError(f"{assessment.verdict.value}: {detail} — run parked, nothing was built.", code=5)
 
 
+def _design_client(budget: Any, ledger: Any) -> Any:
+    """The design stage's model client, or ``None`` while ``SDLC_MODEL_DESIGN`` is off (the default).
+
+    On the run's own budget and ledger, like intake's, so the call counts toward the cap, is refused
+    once it is spent, and appears in the run's account (SSPN-442 N1). Its own client only for the
+    longer timeout: a design prompt carries whole files, and one timed out at the 300 s default.
+    """
+    from orchestrator.sdlc import model_design
+
+    if not model_design.enabled():
+        return None
+    from orchestrator.core.llm import BudgetedLLMClient, LiteLLMClient
+    from orchestrator.core.llm.recording import RecordingLLMClient
+
+    inner: Any = LiteLLMClient(request_timeout_seconds=model_design.DESIGN_TIMEOUT_SECONDS)
+    if budget is not None:
+        inner = BudgetedLLMClient(inner, budget)
+    return RecordingLLMClient(inner, ledger=ledger) if ledger is not None else RecordingLLMClient(inner)
+
+
 async def _stage_design(
-    ctx: RunContext, *, store: Any, overview: dict[str, Any], emit: Callable[[str], None]
+    ctx: RunContext,
+    *,
+    store: Any,
+    overview: dict[str, Any],
+    emit: Callable[[str], None],
+    llm: Any = None,
+    budget: Any = None,
 ) -> None:
+    from orchestrator.core.llm import BudgetExceededError
     from orchestrator.sdlc.design import produce_design, render_design_md
 
     spec = ctx.spec or {}
-    # No LLM here yet: the deterministic design is the honest skeleton default, and it keeps
-    # this stage runnable with no provider configured. Promoting this to a model node is 2b,
-    # and the rule says its validator ships first.
+    # A model writes the design only when `SDLC_MODEL_DESIGN` is on (`_design_client`, SSPN-442):
+    # research's Evidence and the code go to it, the rules design is the floor, and any failure
+    # returns the rules design. Off — the default — this stage calls no model and the design is
+    # the deterministic one, runnable with no provider configured. The validator below runs on
+    # either.
     #
     # The blast radius is **supplied, not computed**. `produce_design` used to call
     # `impact.blast_radius` on its own `files_to_touch`, so the impact analysis described the
@@ -1345,9 +1382,34 @@ async def _stage_design(
     # lands. Defect 2.
     blast = (ctx.evidence.blast_radius if ctx.evidence is not None else None) if not _imperative() else None
     started = time.monotonic()
-    design = await produce_design(
-        spec, overview=overview, store=store, llm=None, root=ctx.root, blast_radius=blast
+    model_record: list[dict[str, Any]] = []
+    scope = (
+        budget.activate(ctx.run_id) if (llm is not None and budget is not None) else contextlib.nullcontext()
     )
+    label = llm.stage("design") if llm is not None and hasattr(llm, "stage") else contextlib.nullcontext()
+    try:
+        with scope, label:
+            design = await produce_design(
+                spec,
+                overview=overview,
+                store=store,
+                llm=llm,
+                root=ctx.root,
+                blast_radius=blast,
+                evidence=ctx.evidence if llm is not None else None,
+                model_record=model_record if llm is not None else None,
+            )
+    except BudgetExceededError as exc:
+        _park_on_budget(ctx, "design", exc, budget=budget, emit=emit)
+    model_note = ""
+    if model_record:
+        record = model_record[0]
+        ctx.write_artifact("model-design.json", json.dumps(record, indent=2, default=str))
+        used = record.get("outcome") == "model design used"
+        model_note = "; model design" if used else "; rules design (model fallback)"
+        why = "" if used else f" — fell back to the rules design: {record.get('error', '')}"
+        # N4(a): `sdlc plan` keeps the rules design, so say that what is built from differs from it.
+        emit(f"[design] model design (SDLC_MODEL_DESIGN=1){why}; the approved plan shows the rules design")
     rendered = render_design_md(spec, design)
     path = ctx.write_artifact("design.md", rendered)
     ctx.design_files = [str(f) for f in (design.get("files_to_touch") or [])]
@@ -1362,8 +1424,10 @@ async def _stage_design(
 
     validation = validate_design(design, store=store, root=ctx.root)
     digest = reference_digest(validation) if not validation.ok else ""
-    # A human's "build anyway" to *these* invented references (B12), or nothing. The stage is
-    # deterministic, so the same design gives the same digest on a resume.
+    # A human's "build anyway" to *these* invented references (B12), or nothing. With the switch off
+    # the stage is deterministic, so the same design gives the same digest on a resume. With it on, a
+    # resume asks the model again; a design naming different invented references is a different
+    # digest, and the yes does not carry to it (`stale_yes_note` says so) — a yes covers what was read.
     yes = ctx.yes_for("design", digest) if digest else None
     body = validation.render()
     if yes is not None:
@@ -1382,6 +1446,7 @@ async def _stage_design(
             status="ok" if validation.ok or yes is not None else "failed",
             digest=digest_of(design),
             detail=f"{touched} file(s) proposed"
+            + model_note
             + ("" if blast is None else "; blast radius from Evidence")
             + (
                 ""

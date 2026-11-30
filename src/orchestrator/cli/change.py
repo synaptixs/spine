@@ -34,8 +34,8 @@ def design(
         bool,
         typer.Option(
             "--llm",
-            help="Let an LLM write the design (needs a provider; else heuristic). "
-            "What it spent is printed on stderr.",
+            help="Let a model write the design from what research found and the code (needs a "
+            "provider; else heuristic). What it spent is printed on stderr.",
         ),
     ] = False,
     refresh: Annotated[
@@ -50,8 +50,9 @@ def design(
     Produces the M2 design for one feature anchored to the repo's real structure,
     and annotates it with its **blast radius** (which modules it touches, who
     depends on them, the call hotspots) and any **unverified references** (named
-    paths absent from the graph). Deterministic by default; `--llm` writes the
-    prose. `path` may be a local path or a git URL cloned on demand.
+    paths absent from the graph). Deterministic by default; with `--llm` research runs
+    first and a model writes the design from its landing sites and the code, with the
+    rules design as the floor. `path` may be a local path or a git URL cloned on demand.
 
     This is one rung of a ladder: `sdlc plan` produces the same design as one of its
     twelve sections, alongside the investigation, the blast radius, the files and the
@@ -80,9 +81,12 @@ def design(
         if not resolve_codegen_model():
             typer.echo("Set ORCHESTRATOR_INTAKE_MODEL (or SDLC_CODEGEN_MODEL) for --llm.", err=True)
             raise typer.Exit(code=2)
+        from orchestrator.sdlc.model_design import DESIGN_TIMEOUT_SECONDS
+
         budget = RunBudget(max_cost_usd=0.0)
         try:
-            client = BudgetedLLMClient(LiteLLMClient(), budget)
+            # The design prompt carries whole files, as autorun's does, so it gets the same timeout.
+            client = BudgetedLLMClient(LiteLLMClient(request_timeout_seconds=DESIGN_TIMEOUT_SECONDS), budget)
         except ValueError as exc:  # a malformed SDLC_UNPRICED_USD_PER_MTOK, read at construction
             typer.echo(f"ERROR: {exc}", err=True)
             raise typer.Exit(code=2) from exc
@@ -93,8 +97,20 @@ def design(
         store = FactStore(batch)
         overview = build_overview(batch)
         memory_bank = design_bank(repo)
+        model_record: list[dict[str, Any]] = []
         design_dict = asyncio.run(
-            produce_design(spec, overview=overview, memory_bank=memory_bank, store=store, llm=client)
+            produce_design(
+                spec,
+                overview=overview,
+                memory_bank=memory_bank,
+                store=store,
+                llm=client,
+                # The model reads the code, so it needs the repository (SSPN-442). Only with `--llm`: the
+                # root also drops a stated path that does not exist, and without `--llm` this command's
+                # output stays what it was.
+                root=repo if client is not None else None,
+                model_record=model_record if client is not None else None,
+            )
         )
 
     md = render_design_md(spec, design_dict)
@@ -105,6 +121,13 @@ def design(
         typer.echo(f"wrote {out}{note}")
     else:
         typer.echo(md)
+    if model_record and model_record[0].get("outcome") != "model design used":
+        # Otherwise a fallback is invisible: the rules design prints exactly as if the model had written it.
+        typer.echo(
+            f"design --llm: the model's design was not used ({model_record[0].get('error', '')}); "
+            "this is the rules design.",
+            err=True,
+        )
     if budget is not None:
         typer.echo(_spend_line("design --llm", budget), err=True)
 
