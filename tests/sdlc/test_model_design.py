@@ -402,3 +402,33 @@ async def test_a_model_design_naming_invented_code_still_fails_validation(repo: 
     assert design["llm"] is True
     result = validate_design(design, store=store, root=repo)
     assert not result.ok and result.findings[0].named == "pkg.invented.Thing"
+
+
+# ---- the size caps (reached by shrinking them; the mutation sweep found nothing else reached them) ----
+
+
+def test_a_rules_file_over_the_whole_file_cap_goes_in_as_the_code_around_its_sites(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A rules-listed file goes in whole only while the total stays under ``MAX_FULL_CHARS``; past it, the
+    file falls back to the code around research's sites in it, like any other shortlisted file."""
+    from orchestrator.sdlc import model_design
+
+    monkeypatch.setattr(model_design, "MAX_FULL_CHARS", 10)
+    prompt, meta = model_design.build_prompt(_SPEC, _EVIDENCE, _rules(repo), repo)
+
+    assert meta["whole_files"] == []
+    assert "(whole file" not in prompt
+    assert "--- pkg/core.py lines 1-5" in prompt
+
+
+def test_code_past_the_snippet_cap_is_omitted_and_says_so(
+    repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from orchestrator.sdlc import model_design
+
+    monkeypatch.setattr(model_design, "MAX_CODE_CHARS", 10)
+    prompt, _ = model_design.build_prompt(_SPEC, _EVIDENCE, _rules(repo), repo)
+
+    assert "further code omitted: the 10-character cap was reached" in prompt
+    assert "--- pkg/helpers.py lines 4-5" not in prompt
