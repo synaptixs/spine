@@ -160,16 +160,27 @@ To turn one feature idea into a **grounded design before writing code**, use `de
 
 ```bash
 orchestrator design . --title "Add CSV export" -c "downloads a .csv"   # heuristic, to stdout
-orchestrator design . --title "Add CSV export" --llm --out DESIGN.md   # LLM writes the prose
+orchestrator design . --title "Add CSV export" --llm --out DESIGN.md   # a model writes it from research + code
 ```
 
 It anchors the design to the repo's real modules and adds a **Blast radius** section from the
 knowledge graph — for each module the design touches, who imports it and which of its symbols
 have the most callers (the risky-to-change hotspots) — plus a **Unverified references** flag
 for any named path that doesn't exist in the graph (a hallucinated file, or a genuinely new
-one to confirm). Deterministic by default; `--llm` (needs a provider) writes the approach and
-interfaces. Symbol-level hotspots need a call graph, so on languages without one the report
+one to confirm). Deterministic by default. With `--llm` (needs a provider) research runs first
+and a model writes the design from its landing sites and the code: the root cause, the smallest
+change, what must keep working, the files. The rules design is the floor: the model may add a
+file, drops one only with a reason it states in the design's Risks, and any failure gives the
+rules design. Symbol-level hotspots need a call graph, so on languages without one the report
 says so and gives module-level impact only.
+
+**In `sdlc autorun`, the same model-written design is opt-in:** set `SDLC_MODEL_DESIGN=1`. The
+design call then counts toward the run's budget (a cap it would cross parks the run in
+`design`), the run writes `model-design.json` beside `design.md`, and the log says whether the
+model's design or the fallback was used. It is off by default because its measured effect is
+promising but not proven: on 50 benchmark issues, 33 resolved against 30 without it, which is
+not yet a measured gain. `sdlc plan` keeps the rules design either way, so the approved plan
+shows the rules design while a run with the switch on builds from the model's.
 
 To **research a ticket against the codebase before designing**, use `investigate` — it takes a
 ticket (from a source or inline) and produces a brief: where it lands in the code (real
