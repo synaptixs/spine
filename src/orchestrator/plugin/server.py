@@ -2650,7 +2650,8 @@ async def design_change(repo_path: str, spec: dict[str, Any], use_llm: bool = Fa
     depends on them, call hotspots) and any **unverified references** (paths the spec names
     that the graph does not have). Takes the same ``spec`` object as ``sdlc_plan``
     (``intent_id``, ``title``, ``summary``, ``acceptance_criteria``), validated the same way.
-    **Deterministic by default**; ``use_llm=true`` lets a model write the prose (needs
+    **Deterministic by default**; ``use_llm=true`` runs research first and lets a model write the
+    design from its landing sites and the code, with the rules design as the floor (needs
     ``ORCHESTRATOR_INTAKE_MODEL``), and the answer then carries ``spent_usd`` and ``spent_estimated``.
     With hybrid search on and the semantic extra, ranks depend on
     the pinned embedding model, which is bge-small-en-v1.5 unless ``SPINE_EMBED_MODEL`` names

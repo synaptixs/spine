@@ -34,8 +34,8 @@ def design(
         bool,
         typer.Option(
             "--llm",
-            help="Let an LLM write the design (needs a provider; else heuristic). "
-            "What it spent is printed on stderr.",
+            help="Let a model write the design from what research found and the code (needs a "
+            "provider; else heuristic). What it spent is printed on stderr.",
         ),
     ] = False,
     refresh: Annotated[
@@ -50,8 +50,9 @@ def design(
     Produces the M2 design for one feature anchored to the repo's real structure,
     and annotates it with its **blast radius** (which modules it touches, who
     depends on them, the call hotspots) and any **unverified references** (named
-    paths absent from the graph). Deterministic by default; `--llm` writes the
-    prose. `path` may be a local path or a git URL cloned on demand.
+    paths absent from the graph). Deterministic by default; with `--llm` research runs
+    first and a model writes the design from its landing sites and the code, with the
+    rules design as the floor. `path` may be a local path or a git URL cloned on demand.
 
     This is one rung of a ladder: `sdlc plan` produces the same design as one of its
     twelve sections, alongside the investigation, the blast radius, the files and the
@@ -94,7 +95,17 @@ def design(
         overview = build_overview(batch)
         memory_bank = design_bank(repo)
         design_dict = asyncio.run(
-            produce_design(spec, overview=overview, memory_bank=memory_bank, store=store, llm=client)
+            produce_design(
+                spec,
+                overview=overview,
+                memory_bank=memory_bank,
+                store=store,
+                llm=client,
+                # The model reads the code, so it needs the repository (SSPN-442). Only with `--llm`: the
+                # root also drops a stated path that does not exist, and without `--llm` this command's
+                # output stays what it was.
+                root=repo if client is not None else None,
+            )
         )
 
     md = render_design_md(spec, design_dict)

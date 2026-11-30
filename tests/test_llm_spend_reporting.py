@@ -195,8 +195,11 @@ def prompts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 
 def test_design_llm_reads_what_research_found(repo: Path, prompts: list[str]) -> None:
-    """B2/B3: `design --llm` runs research first and hands the model its landing sites and the code."""
-    result = _run("design", str(repo), "--title", "Reject an empty order", "--llm")
+    """B2/B3: `design --llm` runs research first and hands the model its landing sites and the code.
+
+    The ticket names `validate`: tests run with hybrid search off (conftest), and the lexical ranking finds
+    nothing for words the code does not use."""
+    result = _run("design", str(repo), "--title", "validate() should reject an empty order", "--llm")
 
     assert result.exit_code == 0, result.output
     (prompt,) = prompts
@@ -221,7 +224,11 @@ async def test_design_change_with_llm_reads_what_research_found(repo: Path, prom
 
     out = await design_change(
         str(repo),
-        {"intent_id": "X-1", "title": "Reject an empty order", "acceptance_criteria": ["raises"]},
+        {
+            "intent_id": "X-1",
+            "title": "validate() should reject an empty order",
+            "acceptance_criteria": ["raises"],
+        },
         True,
     )
 

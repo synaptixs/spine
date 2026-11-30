@@ -467,10 +467,10 @@ async def _llm_design(
 ) -> tuple[dict[str, Any], dict[str, Any]]:
     """The model writes the design from research and code (SSPN-442; see `model_design`).
 
-    Returns ``(design, record)`` and never raises: on any failure the design is ``rules`` itself and the
-    record says why. The record has the shape stage 1 wrote as ``md-design.json`` — the rules' files, the
-    prompt's shortlist, size and sha256, the model, its raw reply, the change to the file list and the
-    outcome.
+    Returns ``(design, record)``. On any failure the design is ``rules`` itself and the record says why;
+    the one exception it lets through is ``BudgetExceededError``, which belongs to the run. The record
+    has the shape stage 1 wrote as ``md-design.json`` — the rules' files, the prompt's shortlist, size
+    and sha256, the model, its raw reply, the change to the file list and the outcome.
 
     This replaced a prompt that saw only the repository's structure and the bank's conventions, never research
     or code — the variant 3.20.0 measured and declined (`docs/specs/design-promotion-ab-results.md`).
@@ -506,6 +506,12 @@ async def _llm_design(
             raise ValueError("the design model returned no parseable JSON object")
         design, change = model_design.merge(rules, data, repo)
     except Exception as exc:  # noqa: BLE001 — any failure is the rules design, never a blocked run
+        from orchestrator.core.llm import BudgetExceededError
+
+        if isinstance(exc, BudgetExceededError):
+            # The run's cap refused the call. That is the run's to decide (autorun parks, as it does
+            # when intake spends the cap), not a model failure to paper over with the rules design.
+            raise
         record.update(outcome="fallback to rules design", error=f"{type(exc).__name__}: {exc}"[:500])
         return rules, record
     record.update(change=change, outcome="model design used")

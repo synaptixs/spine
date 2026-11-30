@@ -1577,3 +1577,21 @@ def test_with_model_design_on_design_makes_one_call_counted_in_the_run(
     assert record.spent_usd == pytest.approx(0.30)
     md = json.loads((ctx.artifacts_dir / "model-design.json").read_text(encoding="utf-8"))
     assert md["outcome"] == "fallback to rules design"
+
+
+def test_a_cap_spent_before_design_parks_the_run_in_design(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """SSPN-442 N1: with ``SDLC_MODEL_DESIGN=1`` the design call is refused once the cap is spent, and the run
+    parks there for a human, as it does when intake spends the cap."""
+    monkeypatch.setenv("SDLC_MODEL_DESIGN", "1")
+    inner = _spending_intake(monkeypatch, tmp_path, cost=0.30, n=1)
+    store = RunStore(root=tmp_path / "state")
+
+    with pytest.raises(AutorunError, match="budget exhausted") as exc:
+        _run(tmp_path, store=store, max_cost_usd=0.25)
+
+    assert exc.value.code == 4
+    assert inner.calls == 1  # intake's call crossed the cap; design's was refused unspent
+    (record,) = store.all()
+    assert record.status == "parked" and record.phase == "design"

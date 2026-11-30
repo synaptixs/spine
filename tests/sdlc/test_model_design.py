@@ -432,3 +432,14 @@ def test_code_past_the_snippet_cap_is_omitted_and_says_so(
 
     assert "further code omitted: the 10-character cap was reached" in prompt
     assert "--- pkg/helpers.py lines 4-5" not in prompt
+
+
+async def test_a_budget_refusal_is_not_swallowed_as_a_fallback(repo: Path) -> None:
+    """N1: the design call is on the run's budget. When the cap refuses it, that is the run's to handle (it
+    parks, as intake does), not a model failure to paper over with the rules design."""
+    from orchestrator.core.llm import BudgetExceededError
+    from orchestrator.sdlc.design import produce_design
+
+    llm = _LLM(raises=BudgetExceededError("cap spent"))
+    with pytest.raises(BudgetExceededError):
+        await produce_design(_SPEC, overview=None, root=repo, llm=llm, evidence=_EVIDENCE)
