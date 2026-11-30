@@ -153,3 +153,93 @@ def test_a_malformed_unpriced_rate_is_a_usage_error_not_a_traceback(
     assert result.exit_code == 2, result.output + result.stderr
     assert "SDLC_UNPRICED_USD_PER_MTOK" in result.stderr
     assert result.exception is None or isinstance(result.exception, SystemExit)
+
+
+# ---- SSPN-442: the model reads what research found ------------------------------------------------
+
+
+_DESIGN = {
+    "root_cause": "validate() raises on an empty order at app.py:3.",
+    "approach": "Keep the ValueError and name the order in its message.",
+    "files_to_touch": ["app.py"],
+    "files_dropped": [],
+    "interfaces": [],
+    "data_changes": [],
+    "risks": [],
+    "test_strategy": "Assert the message.",
+}
+
+
+@pytest.fixture()
+def prompts(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Every model call's user prompt, answered with a real design."""
+    import json
+
+    seen: list[str] = []
+
+    async def _design(self: Any, messages: Any, **kwargs: Any) -> CompletionResult:
+        seen.append(messages[-1].content)
+        return CompletionResult(
+            text=json.dumps(_DESIGN),
+            model=kwargs.get("model", "m"),
+            prompt_tokens=100,
+            completion_tokens=50,
+            cost_usd=0.0123,
+            latency_ms=1.0,
+        )
+
+    monkeypatch.setattr("orchestrator.core.llm.litellm_client.LiteLLMClient.complete", _design)
+    monkeypatch.setattr("orchestrator.sdlc.codegen.resolve_codegen_model", lambda *a, **k: "claude-opus-5")
+    monkeypatch.setattr("orchestrator.core.env.load_local_env", lambda *a, **k: 0)
+    return seen
+
+
+def test_design_llm_reads_what_research_found(repo: Path, prompts: list[str]) -> None:
+    """B2/B3: `design --llm` runs research first and hands the model its landing sites and the code."""
+    result = _run("design", str(repo), "--title", "Reject an empty order", "--llm")
+
+    assert result.exit_code == 0, result.output
+    (prompt,) = prompts
+    assert "RESEARCH - where the ticket lands" in prompt
+    assert "app.py" in prompt and "def validate(order):" in prompt
+    assert "Keep the ValueError" in result.stdout
+
+
+def test_design_without_llm_calls_no_model_even_with_the_switch_on(
+    repo: Path, prompts: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The env switch turns the model on for autorun and `sdlc plan`; `design` asks per call with `--llm`."""
+    monkeypatch.setenv("SDLC_MODEL_DESIGN", "1")
+    result = _run("design", str(repo), "--title", "Reject an empty order")
+
+    assert result.exit_code == 0, result.output
+    assert prompts == []
+
+
+async def test_design_change_with_llm_reads_what_research_found(repo: Path, prompts: list[str]) -> None:
+    from orchestrator.plugin.server import design_change
+
+    out = await design_change(
+        str(repo),
+        {"intent_id": "X-1", "title": "Reject an empty order", "acceptance_criteria": ["raises"]},
+        True,
+    )
+
+    assert "error" not in out, out
+    (prompt,) = prompts
+    assert "RESEARCH - where the ticket lands" in prompt and "def validate(order):" in prompt
+    assert out["design"]["llm"] is True
+
+
+async def test_design_change_without_llm_calls_no_model_even_with_the_switch_on(
+    repo: Path, prompts: list[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from orchestrator.plugin.server import design_change
+
+    monkeypatch.setenv("SDLC_MODEL_DESIGN", "1")
+    out = await design_change(
+        str(repo), {"intent_id": "X-1", "title": "Reject an empty order", "acceptance_criteria": ["raises"]}
+    )
+
+    assert "error" not in out, out
+    assert prompts == [] and out["used_llm"] is False

@@ -1533,10 +1533,47 @@ def test_a_cap_spent_during_intake_parks_the_run(monkeypatch: pytest.MonkeyPatch
 
 def test_research_and_design_never_reach_a_model(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """The premise of B32's scope: intake is the only planning stage that spends. If research or design
-    ever call a model, they need the budget too -- and this fails so that someone notices."""
+    ever call a model, they need the budget too -- and this fails so that someone notices.
+
+    With ``SDLC_MODEL_DESIGN`` unset, which is the default (SSPN-442); the next test is the switch on."""
+    monkeypatch.delenv("SDLC_MODEL_DESIGN", raising=False)
     inner = _spending_intake(monkeypatch, tmp_path, n=0)
 
     ctx = _run(tmp_path, max_cost_usd=5.0)
 
     assert [s.name for s in ctx.stages][:1] == ["intake"] and ctx.passed
     assert inner.calls == 0
+
+
+def test_with_model_design_on_design_makes_one_call_counted_in_the_run(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """SSPN-442 (N1, B4): with ``SDLC_MODEL_DESIGN=1`` the design stage makes exactly one model call,
+    through a client on the run's own budget and ledger with a 600 s timeout -- so it counts toward the cap
+    and the run's spend, like intake's. The fake answers ``{}``, which is no design, so the run falls back
+    and still passes."""
+    import json
+
+    monkeypatch.setenv("SDLC_MODEL_DESIGN", "1")
+    inner = _spending_intake(monkeypatch, tmp_path, n=0)
+    made: list[dict[str, Any]] = []
+
+    def _client(*_a: Any, **k: Any) -> Any:
+        made.append(dict(k))
+        return inner
+
+    monkeypatch.setattr("orchestrator.core.llm.LiteLLMClient", _client)
+    store = RunStore(root=tmp_path / "state")
+    lines: list[str] = []
+
+    ctx = _run(tmp_path, store=store, max_cost_usd=5.0, log=lines.append)
+
+    assert ctx.passed
+    assert inner.calls == 1
+    # N4(a): `sdlc plan` keeps the rules design, so the run says the approved plan is not what it builds from.
+    assert any("[design]" in line and "approved plan shows the rules design" in line for line in lines)
+    assert {"request_timeout_seconds": 600} in made
+    (record,) = store.all()
+    assert record.spent_usd == pytest.approx(0.30)
+    md = json.loads((ctx.artifacts_dir / "model-design.json").read_text(encoding="utf-8"))
+    assert md["outcome"] == "fallback to rules design"
