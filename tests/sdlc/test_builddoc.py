@@ -852,6 +852,33 @@ async def test_build_plan_is_deterministic_and_touches_no_tracker(tmp_path: Path
     assert re.findall(r"^## (.+)$", first, flags=re.MULTILINE) == SECTIONS
 
 
+@pytest.mark.asyncio
+async def test_the_plan_is_the_same_document_whether_model_design_is_on_or_off(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SSPN-442 N4(a): the approval gate re-derives the plan and compares digests, so the plan keeps the rules
+    design and makes no model call with ``SDLC_MODEL_DESIGN=1``. It does not mention the switch either: a line
+    that depended on the environment would make a plan approved with the switch off fail a run with it on."""
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "a.py").write_text("def helper():\n    return 1\n", encoding="utf-8")
+
+    calls: list[object] = []
+
+    async def _no_model(*a: object, **_k: object) -> object:
+        calls.append(a)  # recorded, not raised: `_llm_design` would swallow a raise and hide the call
+        raise RuntimeError("sdlc plan must not call a model to write its design")
+
+    monkeypatch.setattr("orchestrator.core.llm.litellm_client.LiteLLMClient.complete", _no_model)
+    spec = _spec()
+    monkeypatch.delenv("SDLC_MODEL_DESIGN", raising=False)
+    off = await build_plan(spec, root=tmp_path)
+    monkeypatch.setenv("SDLC_MODEL_DESIGN", "1")
+    on = await build_plan(spec, root=tmp_path)
+
+    assert on == off
+    assert calls == []
+
+
 # ---- the measured caveat (phase 6) ---------------------------------------
 
 

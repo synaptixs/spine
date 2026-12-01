@@ -405,6 +405,9 @@ the repo already had from counting against a run — and, for C#, the check that
 `BLOCKED` when the repository's build is red before any change),
 `SDLC_REFINE_PROGRESS` (default on; `0` lets the refine loop spend its whole allowance even when
 two edits in a row leave the failing tests exactly as they were),
+`SDLC_MODEL_DESIGN` (default off; `1` lets `sdlc autorun`'s design stage ask the coding model for the
+design, given research's landing sites and the code, with the rules design as the fallback; the call
+counts toward the run's budget — see the user guide),
 `SDLC_OWN_TEST_RESCUE` (default on; `0` fails a run whose only red tests are ones it wrote itself, as before, instead of
 withdrawing them and releasing the change labelled unproven; `strict` also requires that a test the run did not write
 ran — see the user guide),

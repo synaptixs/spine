@@ -3,7 +3,7 @@
 
 [← Episteme](../README.md) · [Architecture](../architecture.md)
 
-**`orchestrator.sdlc`** is one of 68 areas in this repo, in the `orchestrator` zone. It holds 82 modules — 198 types and 914 functions. It sits in the middle of the graph: 18 areas below it, 19 above. Changes here can reach both ways.
+**`orchestrator.sdlc`** is one of 68 areas in this repo, in the `orchestrator` zone. It holds 83 modules — 198 types and 924 functions. It sits in the middle of the graph: 18 areas below it, 19 above. Changes here can reach both ways.
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,7 @@ _Showing 16 of 37 neighbouring areas._
 - [`orchestrator.sdlc.coverage`](../../src/orchestrator/sdlc/coverage.py#L1)
 - [`orchestrator.sdlc.csharp_names`](../../src/orchestrator/sdlc/csharp_names.py#L1)
 - [`orchestrator.sdlc.deps`](../../src/orchestrator/sdlc/deps.py#L1)
-- [`orchestrator.sdlc.design`](../modules/orchestrator.sdlc.design.md)
+- [`orchestrator.sdlc.design`](../../src/orchestrator/sdlc/design.py#L1)
 - [`orchestrator.sdlc.design_validator`](../../src/orchestrator/sdlc/design_validator.py#L1)
 - [`orchestrator.sdlc.diagnostics`](../../src/orchestrator/sdlc/diagnostics.py#L1)
 - [`orchestrator.sdlc.editor_builds`](../modules/orchestrator.sdlc.editor_builds.md)
@@ -85,6 +85,7 @@ _Showing 16 of 37 neighbouring areas._
 - [`orchestrator.sdlc.language_guidance`](../../src/orchestrator/sdlc/language_guidance.py#L1)
 - [`orchestrator.sdlc.layout`](../modules/orchestrator.sdlc.layout.md)
 - [`orchestrator.sdlc.localize`](../../src/orchestrator/sdlc/localize.py#L1)
+- [`orchestrator.sdlc.model_design`](../../src/orchestrator/sdlc/model_design.py#L1)
 - [`orchestrator.sdlc.option_measures`](../../src/orchestrator/sdlc/option_measures.py#L1)
 - [`orchestrator.sdlc.option_report`](../../src/orchestrator/sdlc/option_report.py#L1)
 - [`orchestrator.sdlc.own_test_ask`](../../src/orchestrator/sdlc/own_test_ask.py#L1)

@@ -2,9 +2,10 @@
 
 Every model output in this pipeline has a deterministic check downstream: intake's spec is
 judged by `assess()`, implement's code by tests plus preflight plus the fit check, review's
-fixes by re-running the tests. `design` has none, and it is safe today only because it calls no
-model. The moment `_llm_design` is wired, model-written design text flows into codegen as
-`ctx.plan` unchecked, and a hallucinated path or invented symbol rides into the change.
+fixes by re-running the tests. `design` had none, and was safe only because it called no
+model. With a model writing the design (`_llm_design`, wired behind ``SDLC_MODEL_DESIGN`` by
+SSPN-442), model-written text flows into codegen as `ctx.plan`, and without this check a
+hallucinated path or invented symbol would ride into the change.
 
 So the determinism boundary's promotion rule requires **a validator on the output edge** before
 a node may become a model node. This is that validator.
@@ -37,8 +38,8 @@ Only the fabrications refuse. Everything else stays reported, exactly as today.
 graph holds no grounded nodes, everything is legitimately absent and flagging it all would be
 noise rather than signal.
 
-Deterministic — the graph and the filesystem answer, no model. Kept whether or not `_llm_design`
-is ever switched on: it costs nothing and guards the seam permanently.
+Deterministic — the graph and the filesystem answer, no model. It runs on every design, model-written
+or not: it costs nothing and guards the seam permanently.
 """
 
 from __future__ import annotations

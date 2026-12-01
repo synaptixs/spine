@@ -2,6 +2,7 @@
   <img src="https://raw.githubusercontent.com/synaptixs/spine/main/assets/spine-banner.png" alt="Spine — governed, provenance-grounded autonomous delivery" width="820">
 </p>
 
+<!-- mcp-name: io.github.synaptixs/spine -->
 # Spine
 
 **Turn requirements into reviewed, tested pull requests, with a human in control.**
@@ -87,7 +88,9 @@ and [five-repository evaluation](https://github.com/synaptixs/spine/blob/main/do
 
 ## What's new
 
-**3.73.0 (current)** — `sdlc autorun`'s research step now ranks with hybrid search, as every other stage has since 3.70: on 194 saved specs the first file it names is one the real fix changed for 135, against 75 before. The evidence says which search legs ranked it and what found each landing, and `orchestrator doctor` has a **Research search** row. This changes what research reports, not the files the design proposes; its effect on issues fixed is not measured. `SPINE_HYBRID_AUTORUN=0` restores the previous evidence byte for byte. See the CHANGELOG.
+**3.74.0 (current)** — A model can write the design: with `SDLC_MODEL_DESIGN=1`, `sdlc autorun` shows the configured coding model what research found — landing sites ranked by hybrid search, the root-cause analysis and the code — and the model writes the root cause, the smallest change, the files and the tests. Search finds where; the model decides what. The rules design stays the floor, and any failure falls back to it. It costs one model call per run, on the run's own budget (about $0.26 with claude-opus-5). It is **off by default**: in two tests on SWE-bench Verified it came out ahead (33 against 28 of 50 issues; then 4 to 2 with Claude and 2 to 1 with GPT on the 14 fresh issues run), but on too few issues to prove a gain. `orchestrator design --llm` and MCP `design_change(use_llm=true)` now use the same evidence-based design. See the CHANGELOG.
+
+**3.73.0** — `sdlc autorun`'s research step now ranks with hybrid search, as every other stage has since 3.70: on 194 saved specs the first file it names is one the real fix changed for 135, against 75 before. The evidence says which search legs ranked it and what found each landing, and `orchestrator doctor` has a **Research search** row. This changes what research reports, not the files the design proposes; its effect on issues fixed is not measured. `SPINE_HYBRID_AUTORUN=0` restores the previous evidence byte for byte. See the CHANGELOG.
 
 **3.72.0** — A command that a test runs through `CliRunner().invoke` is no longer reported as untested. Spine now records each typer or click command as a `CLI` endpoint with the handler behind it, and the test that runs it by name. `regression_gaps`, `orchestrator regression`, the `understand` pages and the build document call such code "reached through CLI dispatch — not traced": not a gap, and not claimed as covered either, since a usage error can stop the test before the handler runs. The `understand` API-surface page lists commands in their own section.
 

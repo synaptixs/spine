@@ -97,8 +97,8 @@
 | `doctor` | [`doctor`](../src/orchestrator/cli/start.py#L49) | [`src/orchestrator/cli/start.py:48`](../src/orchestrator/cli/start.py#L48) |
 | `ingest` | [`ingest`](../src/orchestrator/cli/build.py#L24) | [`src/orchestrator/cli/build.py:23`](../src/orchestrator/cli/build.py#L23) |
 | `init` | [`init`](../src/orchestrator/cli/start.py#L84) | [`src/orchestrator/cli/start.py:83`](../src/orchestrator/cli/start.py#L83) |
-| `investigate` | [`investigate`](../src/orchestrator/cli/change.py#L149) | [`src/orchestrator/cli/change.py:148`](../src/orchestrator/cli/change.py#L148) |
-| `localize` | [`localize`](../src/orchestrator/cli/change.py#L321) | [`src/orchestrator/cli/change.py:320`](../src/orchestrator/cli/change.py#L320) |
+| `investigate` | [`investigate`](../src/orchestrator/cli/change.py#L172) | [`src/orchestrator/cli/change.py:171`](../src/orchestrator/cli/change.py#L171) |
+| `localize` | [`localize`](../src/orchestrator/cli/change.py#L344) | [`src/orchestrator/cli/change.py:343`](../src/orchestrator/cli/change.py#L343) |
 | `mcp call` | [`mcp_call`](../src/orchestrator/cli/registry.py#L366) | [`src/orchestrator/cli/registry.py:365`](../src/orchestrator/cli/registry.py#L365) |
 | `mcp contracts` | [`mcp_contracts`](../src/orchestrator/cli/registry.py#L324) | [`src/orchestrator/cli/registry.py:323`](../src/orchestrator/cli/registry.py#L323) |
 | `mcp ingest-db` | [`mcp_ingest_db`](../src/orchestrator/cli/registry.py#L226) | [`src/orchestrator/cli/registry.py:225`](../src/orchestrator/cli/registry.py#L225) |
@@ -121,8 +121,8 @@
 | `pkg labels` | [`pkg_labels`](../src/orchestrator/cli/pkg.py#L896) | [`src/orchestrator/cli/pkg.py:895`](../src/orchestrator/cli/pkg.py#L895) |
 | `pkg verify` | [`pkg_verify`](../src/orchestrator/cli/pkg.py#L312) | [`src/orchestrator/cli/pkg.py:311`](../src/orchestrator/cli/pkg.py#L311) |
 | `profile` | [`profile`](../src/orchestrator/cli/understand.py#L65) | [`src/orchestrator/cli/understand.py:64`](../src/orchestrator/cli/understand.py#L64) |
-| `rca` | [`rca`](../src/orchestrator/cli/change.py#L373) | [`src/orchestrator/cli/change.py:372`](../src/orchestrator/cli/change.py#L372) |
-| `regression` | [`regression`](../src/orchestrator/cli/change.py#L471) | [`src/orchestrator/cli/change.py:470`](../src/orchestrator/cli/change.py#L470) |
+| `rca` | [`rca`](../src/orchestrator/cli/change.py#L396) | [`src/orchestrator/cli/change.py:395`](../src/orchestrator/cli/change.py#L395) |
+| `regression` | [`regression`](../src/orchestrator/cli/change.py#L494) | [`src/orchestrator/cli/change.py:493`](../src/orchestrator/cli/change.py#L493) |
 | `sdlc address-review` | [`sdlc_address_review`](../src/orchestrator/cli/sdlc.py#L161) | [`src/orchestrator/cli/sdlc.py:160`](../src/orchestrator/cli/sdlc.py#L160) |
 | `sdlc approve` | [`sdlc_approve`](../src/orchestrator/cli/sdlc.py#L567) | [`src/orchestrator/cli/sdlc.py:566`](../src/orchestrator/cli/sdlc.py#L566) |
 | `sdlc autorun` | [`sdlc_autorun`](../src/orchestrator/cli/sdlc.py#L636) | [`src/orchestrator/cli/sdlc.py:635`](../src/orchestrator/cli/sdlc.py#L635) |

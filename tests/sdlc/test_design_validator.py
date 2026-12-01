@@ -164,9 +164,11 @@ async def test_the_design_model_answer_parses_out_of_a_fence() -> None:
         async def complete(self, *_a: object, **_k: object) -> _Fenced:
             return _Fenced()
 
-    design = await _llm_design({"title": "t"}, {"overview": {"modules": []}}, _LLM())
+    rules = {"approach": "r", "files_to_touch": [], "risks": [], "test_strategy": "", "files_origin": "none"}
+    design, record = await _llm_design({"title": "t"}, rules=rules, evidence={}, root=None, llm=_LLM())
     assert design["llm"] is True
     assert design["files_to_touch"] == ["x.py"]
+    assert record["outcome"] == "model design used"
 
 
 def test_legacy_php_filename_is_a_path_not_a_dotted_symbol(tmp_path: Path) -> None:

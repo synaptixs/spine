@@ -18,8 +18,8 @@
 - [`_note_walk_health`](../../src/orchestrator/plugin/server.py#L291) — reaches **15** symbols
 - [`_in_repo`](../../src/orchestrator/plugin/server.py#L720) — reaches **10** symbols
 - [`_repo_store`](../../src/orchestrator/plugin/server.py#L342) — reaches **9** symbols
-- [`current_token`](../../src/orchestrator/plugin/server.py#L3540) — reaches **8** symbols
-- [`resolve_level`](../../src/orchestrator/plugin/server.py#L3344) — reaches **8** symbols
+- [`current_token`](../../src/orchestrator/plugin/server.py#L3556) — reaches **8** symbols
+- [`resolve_level`](../../src/orchestrator/plugin/server.py#L3360) — reaches **8** symbols
 - [`_in_repo_store`](../../src/orchestrator/plugin/server.py#L732) — reaches **7** symbols
 
 _29 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
@@ -32,15 +32,15 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `HttpServer`
 
-[`src/orchestrator/plugin/server.py:3823`](../../src/orchestrator/plugin/server.py#L3823)
+[`src/orchestrator/plugin/server.py:3839`](../../src/orchestrator/plugin/server.py#L3839)
 
-- **Called by** (1): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3871)
+- **Called by** (1): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3887)
 - **Fields**: `server`, `transport`
 - **Documented in**: `CHANGELOG.md`
 
 ### `Tier`
 
-[`src/orchestrator/plugin/server.py:3280`](../../src/orchestrator/plugin/server.py#L3280)
+[`src/orchestrator/plugin/server.py:3296`](../../src/orchestrator/plugin/server.py#L3296)
 
 - **Fields**: `destructive`, `idempotent`, `name`, `open_world`, `read_only`, `scope`
 
@@ -54,16 +54,16 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_advertise_scopes`
 
-[`src/orchestrator/plugin/server.py:3838`](../../src/orchestrator/plugin/server.py#L3838)
+[`src/orchestrator/plugin/server.py:3854`](../../src/orchestrator/plugin/server.py#L3854)
 
-- **Called by** (1): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3871)
+- **Called by** (1): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3887)
 - **Calls** (3): `mcp.server.auth.routes.build_resource_metadata_url`, `mcp.server.auth.routes.create_protected_resource_routes`, `urllib.parse.urlparse`
 
 ### `_approvals_markdown`
 
-[`src/orchestrator/plugin/server.py:3100`](../../src/orchestrator/plugin/server.py#L3100)
+[`src/orchestrator/plugin/server.py:3116`](../../src/orchestrator/plugin/server.py#L3116)
 
-- **Called by** (1): [`go`](../../src/orchestrator/plugin/server.py#L3019)
+- **Called by** (1): [`go`](../../src/orchestrator/plugin/server.py#L3035)
 
 ### `_attach_walk_health`
 
@@ -87,9 +87,9 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_check_repo_list`
 
-[`src/orchestrator/plugin/server.py:3802`](../../src/orchestrator/plugin/server.py#L3802)
+[`src/orchestrator/plugin/server.py:3818`](../../src/orchestrator/plugin/server.py#L3818)
 
-- **Called by** (2): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3871), [`build_server`](../../src/orchestrator/plugin/server.py#L3810)
+- **Called by** (2): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3887), [`build_server`](../../src/orchestrator/plugin/server.py#L3826)
 - **Calls** (1): [`allow_list_from_env`](../../src/orchestrator/plugin/shared.py#L125)
 
 ### `_constructed_type`
@@ -111,7 +111,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:2009`](../../src/orchestrator/plugin/server.py#L2009)
 
 - **Called by** (2): [`run`](../../src/orchestrator/plugin/server.py#L2046), [`run`](../../src/orchestrator/plugin/server.py#L2107)
-- **Calls** (3): [`_signed_in_person`](../../src/orchestrator/plugin/server.py#L3550), [`current_token`](../../src/orchestrator/plugin/server.py#L3540), [`decided_by_default`](../../src/orchestrator/sdlc/builddoc.py#L357)
+- **Calls** (3): [`_signed_in_person`](../../src/orchestrator/plugin/server.py#L3566), [`current_token`](../../src/orchestrator/plugin/server.py#L3556), [`decided_by_default`](../../src/orchestrator/sdlc/builddoc.py#L357)
 
 ### `_doc_neighbours`
 
@@ -147,21 +147,21 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_finding_dict`
 
-[`src/orchestrator/plugin/server.py:2927`](../../src/orchestrator/plugin/server.py#L2927)
+[`src/orchestrator/plugin/server.py:2943`](../../src/orchestrator/plugin/server.py#L2943)
 
-- **Called by** (1): [`run`](../../src/orchestrator/plugin/server.py#L2953)
+- **Called by** (1): [`run`](../../src/orchestrator/plugin/server.py#L2969)
 
 ### `_import_server_class`
 
-[`src/orchestrator/plugin/server.py:3712`](../../src/orchestrator/plugin/server.py#L3712)
+[`src/orchestrator/plugin/server.py:3728`](../../src/orchestrator/plugin/server.py#L3728)
 
-- **Called by** (2): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3871), [`build_server`](../../src/orchestrator/plugin/server.py#L3810)
+- **Called by** (2): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3887), [`build_server`](../../src/orchestrator/plugin/server.py#L3826)
 
 ### `_in_repo`
 
 [`src/orchestrator/plugin/server.py:720`](../../src/orchestrator/plugin/server.py#L720)
 
-- **Called by** (10): [`docs_for`](../../src/orchestrator/plugin/server.py#L2205), [`map_repo`](../../src/orchestrator/plugin/server.py#L914), [`profile_repo`](../../src/orchestrator/plugin/server.py#L2623), [`sdlc_approve`](../../src/orchestrator/plugin/server.py#L1793), [`sdlc_baseline`](../../src/orchestrator/plugin/server.py#L2721), [`sdlc_build`](../../src/orchestrator/plugin/server.py#L2027), [`sdlc_build_decide`](../../src/orchestrator/plugin/server.py#L2086), [`sdlc_builds`](../../src/orchestrator/plugin/server.py#L2067), [`sdlc_plan_document`](../../src/orchestrator/plugin/server.py#L1920), [`understand_repo`](../../src/orchestrator/plugin/server.py#L2557)
+- **Called by** (10): [`docs_for`](../../src/orchestrator/plugin/server.py#L2205), [`map_repo`](../../src/orchestrator/plugin/server.py#L914), [`profile_repo`](../../src/orchestrator/plugin/server.py#L2623), [`sdlc_approve`](../../src/orchestrator/plugin/server.py#L1793), [`sdlc_baseline`](../../src/orchestrator/plugin/server.py#L2737), [`sdlc_build`](../../src/orchestrator/plugin/server.py#L2027), [`sdlc_build_decide`](../../src/orchestrator/plugin/server.py#L2086), [`sdlc_builds`](../../src/orchestrator/plugin/server.py#L2067), [`sdlc_plan_document`](../../src/orchestrator/plugin/server.py#L1920), [`understand_repo`](../../src/orchestrator/plugin/server.py#L2557)
 - **Calls** (2): [`_with_repos_note`](../../src/orchestrator/plugin/server.py#L710), [`open_repo`](../../src/orchestrator/plugin/repo_access.py#L16)
 
 ### `_in_repo_store`
@@ -243,10 +243,10 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_level_report`
 
-[`src/orchestrator/plugin/server.py:3362`](../../src/orchestrator/plugin/server.py#L3362)
+[`src/orchestrator/plugin/server.py:3378`](../../src/orchestrator/plugin/server.py#L3378)
 
 - **Called by** (1): [`doctor`](../../src/orchestrator/plugin/server.py#L133)
-- **Calls** (2): `getenv`, [`resolve_level`](../../src/orchestrator/plugin/server.py#L3344)
+- **Calls** (2): `getenv`, [`resolve_level`](../../src/orchestrator/plugin/server.py#L3360)
 
 ### `_local_checkout`
 
@@ -273,7 +273,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:1903`](../../src/orchestrator/plugin/server.py#L1903)
 
 - **Called by** (1): [`one`](../../src/orchestrator/plugin/server.py#L1963)
-- **Calls** (2): [`resolve_level`](../../src/orchestrator/plugin/server.py#L3344), [`scope_denial`](../../src/orchestrator/plugin/server.py#L3560)
+- **Calls** (2): [`resolve_level`](../../src/orchestrator/plugin/server.py#L3360), [`scope_denial`](../../src/orchestrator/plugin/server.py#L3576)
 
 ### `_merged_store`
 
@@ -286,28 +286,28 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 [`src/orchestrator/plugin/server.py:291`](../../src/orchestrator/plugin/server.py#L291)
 
-- **Called by** (4): [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_repo_store`](../../src/orchestrator/plugin/server.py#L342), [`run`](../../src/orchestrator/plugin/server.py#L2688), [`run`](../../src/orchestrator/plugin/server.py#L2728)
+- **Called by** (4): [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_repo_store`](../../src/orchestrator/plugin/server.py#L342), [`run`](../../src/orchestrator/plugin/server.py#L2691), [`run`](../../src/orchestrator/plugin/server.py#L2744)
 
 ### `_outcome`
 
-[`src/orchestrator/plugin/server.py:3660`](../../src/orchestrator/plugin/server.py#L3660)
+[`src/orchestrator/plugin/server.py:3676`](../../src/orchestrator/plugin/server.py#L3676)
 
-- **Called by** (1): [`guarded`](../../src/orchestrator/plugin/server.py#L3587)
-- **Calls** (1): [`_output_adapter`](../../src/orchestrator/plugin/server.py#L3654)
+- **Called by** (1): [`guarded`](../../src/orchestrator/plugin/server.py#L3603)
+- **Calls** (1): [`_output_adapter`](../../src/orchestrator/plugin/server.py#L3670)
 
 ### `_output_adapter`
 
-[`src/orchestrator/plugin/server.py:3654`](../../src/orchestrator/plugin/server.py#L3654)
+[`src/orchestrator/plugin/server.py:3670`](../../src/orchestrator/plugin/server.py#L3670)
 
-- **Called by** (1): [`_outcome`](../../src/orchestrator/plugin/server.py#L3660)
+- **Called by** (1): [`_outcome`](../../src/orchestrator/plugin/server.py#L3676)
 - **Calls** (1): `pydantic.TypeAdapter`
 
 ### `_path_args`
 
-[`src/orchestrator/plugin/server.py:3516`](../../src/orchestrator/plugin/server.py#L3516)
+[`src/orchestrator/plugin/server.py:3532`](../../src/orchestrator/plugin/server.py#L3532)
 
-- **Called by** (1): [`_scoped`](../../src/orchestrator/plugin/server.py#L3577)
-- **Calls** (1): [`path_like_parameters`](../../src/orchestrator/plugin/server.py#L3511)
+- **Called by** (1): [`_scoped`](../../src/orchestrator/plugin/server.py#L3593)
+- **Calls** (1): [`path_like_parameters`](../../src/orchestrator/plugin/server.py#L3527)
 
 ### `_per_repo`
 
@@ -339,36 +339,36 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_register_all`
 
-[`src/orchestrator/plugin/server.py:3797`](../../src/orchestrator/plugin/server.py#L3797)
+[`src/orchestrator/plugin/server.py:3813`](../../src/orchestrator/plugin/server.py#L3813)
 
-- **Called by** (2): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3871), [`build_server`](../../src/orchestrator/plugin/server.py#L3810)
-- **Calls** (4): [`_register_prompts`](../../src/orchestrator/plugin/server.py#L3769), [`_register_resources`](../../src/orchestrator/plugin/server.py#L3785), [`_register_tools`](../../src/orchestrator/plugin/server.py#L3727), [`resolve_level`](../../src/orchestrator/plugin/server.py#L3344)
+- **Called by** (2): [`build_http_server`](../../src/orchestrator/plugin/server.py#L3887), [`build_server`](../../src/orchestrator/plugin/server.py#L3826)
+- **Calls** (4): [`_register_prompts`](../../src/orchestrator/plugin/server.py#L3785), [`_register_resources`](../../src/orchestrator/plugin/server.py#L3801), [`_register_tools`](../../src/orchestrator/plugin/server.py#L3743), [`resolve_level`](../../src/orchestrator/plugin/server.py#L3360)
 
 ### `_register_prompts`
 
-[`src/orchestrator/plugin/server.py:3769`](../../src/orchestrator/plugin/server.py#L3769)
+[`src/orchestrator/plugin/server.py:3785`](../../src/orchestrator/plugin/server.py#L3785)
 
-- **Called by** (1): [`_register_all`](../../src/orchestrator/plugin/server.py#L3797)
+- **Called by** (1): [`_register_all`](../../src/orchestrator/plugin/server.py#L3813)
 
 ### `_register_resources`
 
-[`src/orchestrator/plugin/server.py:3785`](../../src/orchestrator/plugin/server.py#L3785)
+[`src/orchestrator/plugin/server.py:3801`](../../src/orchestrator/plugin/server.py#L3801)
 
-- **Called by** (1): [`_register_all`](../../src/orchestrator/plugin/server.py#L3797)
+- **Called by** (1): [`_register_all`](../../src/orchestrator/plugin/server.py#L3813)
 
 ### `_register_tools`
 
-[`src/orchestrator/plugin/server.py:3727`](../../src/orchestrator/plugin/server.py#L3727)
+[`src/orchestrator/plugin/server.py:3743`](../../src/orchestrator/plugin/server.py#L3743)
 
-- **Called by** (1 production · 1 test): [`_register_all`](../../src/orchestrator/plugin/server.py#L3797), [`test_an_mcp_answer_says_the_graph_is_partial`](../../tests/pkg/test_walk_health.py#L226)
-- **Calls** (6): [`_reporting_level`](../../src/orchestrator/plugin/server.py#L3754), [`_scoped`](../../src/orchestrator/plugin/server.py#L3577), [`_with_walk_health`](../../src/orchestrator/plugin/server.py#L306), `mcp.types.ToolAnnotations`, [`tool_annotations`](../../src/orchestrator/plugin/server.py#L3439), [`tool_scope`](../../src/orchestrator/plugin/server.py#L3534)
+- **Called by** (1 production · 1 test): [`_register_all`](../../src/orchestrator/plugin/server.py#L3813), [`test_an_mcp_answer_says_the_graph_is_partial`](../../tests/pkg/test_walk_health.py#L226)
+- **Calls** (6): [`_reporting_level`](../../src/orchestrator/plugin/server.py#L3770), [`_scoped`](../../src/orchestrator/plugin/server.py#L3593), [`_with_walk_health`](../../src/orchestrator/plugin/server.py#L306), `mcp.types.ToolAnnotations`, [`tool_annotations`](../../src/orchestrator/plugin/server.py#L3455), [`tool_scope`](../../src/orchestrator/plugin/server.py#L3550)
 - **Documented in**: `docs/specs/comprehension-skill-spec.md#what-already-exists-reuse-dont-rebuild`, `docs/specs/mcp-plugin-surface.md#invariants`, `docs/specs/mcp-plugin-surface.md#the-tiers-as-annotations-phase-1`
 
 ### `_registry`
 
-[`src/orchestrator/plugin/server.py:2986`](../../src/orchestrator/plugin/server.py#L2986)
+[`src/orchestrator/plugin/server.py:3002`](../../src/orchestrator/plugin/server.py#L3002)
 
-- **Called by** (4): [`registry_approvals`](../../src/orchestrator/plugin/server.py#L3014), [`registry_decide`](../../src/orchestrator/plugin/server.py#L3026), [`registry_runs`](../../src/orchestrator/plugin/server.py#L3001), [`registry_trace`](../../src/orchestrator/plugin/server.py#L3054)
+- **Called by** (4): [`registry_approvals`](../../src/orchestrator/plugin/server.py#L3030), [`registry_decide`](../../src/orchestrator/plugin/server.py#L3042), [`registry_runs`](../../src/orchestrator/plugin/server.py#L3017), [`registry_trace`](../../src/orchestrator/plugin/server.py#L3070)
 - **Calls** (1): [`registry_client`](../../src/orchestrator/plugin/registry_client.py#L133)
 
 ### `_repo_file`
@@ -387,9 +387,9 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_repo_refusal`
 
-[`src/orchestrator/plugin/server.py:3675`](../../src/orchestrator/plugin/server.py#L3675)
+[`src/orchestrator/plugin/server.py:3691`](../../src/orchestrator/plugin/server.py#L3691)
 
-- **Called by** (1): [`guarded`](../../src/orchestrator/plugin/server.py#L3587)
+- **Called by** (1): [`guarded`](../../src/orchestrator/plugin/server.py#L3603)
 - **Calls** (4): [`current_allow_list`](../../src/orchestrator/plugin/shared.py#L134), `getLogger`, [`refusal`](../../src/orchestrator/plugin/shared.py#L258), [`refused_argument`](../../src/orchestrator/plugin/shared.py#L250)
 
 ### `_repo_store`
@@ -402,9 +402,9 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_reporting_level`
 
-[`src/orchestrator/plugin/server.py:3754`](../../src/orchestrator/plugin/server.py#L3754)
+[`src/orchestrator/plugin/server.py:3770`](../../src/orchestrator/plugin/server.py#L3770)
 
-- **Called by** (1): [`_register_tools`](../../src/orchestrator/plugin/server.py#L3727)
+- **Called by** (1): [`_register_tools`](../../src/orchestrator/plugin/server.py#L3743)
 
 ### `_repos_note`
 
@@ -427,20 +427,20 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_runs_markdown`
 
-[`src/orchestrator/plugin/server.py:3088`](../../src/orchestrator/plugin/server.py#L3088)
+[`src/orchestrator/plugin/server.py:3104`](../../src/orchestrator/plugin/server.py#L3104)
 
-- **Called by** (1): [`go`](../../src/orchestrator/plugin/server.py#L3007)
+- **Called by** (1): [`go`](../../src/orchestrator/plugin/server.py#L3023)
 
 ### `_scoped`
 
-[`src/orchestrator/plugin/server.py:3577`](../../src/orchestrator/plugin/server.py#L3577)
+[`src/orchestrator/plugin/server.py:3593`](../../src/orchestrator/plugin/server.py#L3593)
 
-- **Called by** (1 production · 11 test): [`_register_tools`](../../src/orchestrator/plugin/server.py#L3727), [`test_a_guarded_sync_tool_still_runs_when_allowed`](../../tests/plugin/test_server.py#L1248), [`test_a_guarded_tool_returns_the_denial_instead_of_running`](../../tests/plugin/test_server.py#L1230), [`test_a_refused_approval_is_audited_as_an_error`](../../tests/plugin/test_server.py#L1588), [`test_a_result_its_declared_type_refuses_is_recorded_as_an_error`](../../tests/plugin/test_audit.py#L369), [`test_a_result_that_fits_its_type_is_still_ok`](../../tests/plugin/test_audit.py#L401), [`test_a_tool_that_raises_is_recorded_as_an_error_and_still_raises`](../../tests/plugin/test_audit.py#L385), [`test_an_unreadable_list_at_call_time_refuses_everything`](../../tests/plugin/test_shared_repos.py#L322), [`test_the_guard_records_every_call_and_every_denial`](../../tests/plugin/test_audit.py#L324), [`test_the_guard_refuses_an_unlisted_repository_before_the_tool_runs`](../../tests/plugin/test_shared_repos.py#L267), [`test_understand_repo_cannot_write_outside_the_list`](../../tests/plugin/test_shared_repos.py#L288), [`test_without_a_list_the_laptop_is_unrestricted`](../../tests/plugin/test_shared_repos.py#L310)
-- **Calls** (2): [`_path_args`](../../src/orchestrator/plugin/server.py#L3516), `signature`
+- **Called by** (1 production · 11 test): [`_register_tools`](../../src/orchestrator/plugin/server.py#L3743), [`test_a_guarded_sync_tool_still_runs_when_allowed`](../../tests/plugin/test_server.py#L1248), [`test_a_guarded_tool_returns_the_denial_instead_of_running`](../../tests/plugin/test_server.py#L1230), [`test_a_refused_approval_is_audited_as_an_error`](../../tests/plugin/test_server.py#L1588), [`test_a_result_its_declared_type_refuses_is_recorded_as_an_error`](../../tests/plugin/test_audit.py#L369), [`test_a_result_that_fits_its_type_is_still_ok`](../../tests/plugin/test_audit.py#L401), [`test_a_tool_that_raises_is_recorded_as_an_error_and_still_raises`](../../tests/plugin/test_audit.py#L385), [`test_an_unreadable_list_at_call_time_refuses_everything`](../../tests/plugin/test_shared_repos.py#L322), [`test_the_guard_records_every_call_and_every_denial`](../../tests/plugin/test_audit.py#L324), [`test_the_guard_refuses_an_unlisted_repository_before_the_tool_runs`](../../tests/plugin/test_shared_repos.py#L267), [`test_understand_repo_cannot_write_outside_the_list`](../../tests/plugin/test_shared_repos.py#L288), [`test_without_a_list_the_laptop_is_unrestricted`](../../tests/plugin/test_shared_repos.py#L310)
+- **Calls** (2): [`_path_args`](../../src/orchestrator/plugin/server.py#L3532), `signature`
 
 ### `_signed_in_person`
 
-[`src/orchestrator/plugin/server.py:3550`](../../src/orchestrator/plugin/server.py#L3550)
+[`src/orchestrator/plugin/server.py:3566`](../../src/orchestrator/plugin/server.py#L3566)
 
 - **Called by** (2 production · 2 test): [`_decider`](../../src/orchestrator/plugin/server.py#L2009), [`sdlc_approve`](../../src/orchestrator/plugin/server.py#L1793), [`test_an_introspection_answer_naming_no_person_names_nobody`](../../tests/plugin/test_auth.py#L143), [`test_introspection_names_the_person_the_idp_names`](../../tests/plugin/test_auth.py#L119)
 - **Calls** (1): [`principal_of`](../../src/orchestrator/plugin/audit.py#L50)
@@ -456,7 +456,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 [`src/orchestrator/plugin/server.py:1516`](../../src/orchestrator/plugin/server.py#L1516)
 
-- **Called by** (2): [`root_cause`](../../src/orchestrator/plugin/server.py#L1524), [`run`](../../src/orchestrator/plugin/server.py#L2688)
+- **Called by** (2): [`root_cause`](../../src/orchestrator/plugin/server.py#L1524), [`run`](../../src/orchestrator/plugin/server.py#L2691)
 
 ### `_standing`
 
@@ -466,9 +466,9 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `_trace_markdown`
 
-[`src/orchestrator/plugin/server.py:3112`](../../src/orchestrator/plugin/server.py#L3112)
+[`src/orchestrator/plugin/server.py:3128`](../../src/orchestrator/plugin/server.py#L3128)
 
-- **Called by** (1): [`go`](../../src/orchestrator/plugin/server.py#L3060)
+- **Called by** (1): [`go`](../../src/orchestrator/plugin/server.py#L3076)
 
 ### `_truncation_note`
 
@@ -493,12 +493,12 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 [`src/orchestrator/plugin/server.py:306`](../../src/orchestrator/plugin/server.py#L306)
 
-- **Called by** (1): [`_register_tools`](../../src/orchestrator/plugin/server.py#L3727)
+- **Called by** (1): [`_register_tools`](../../src/orchestrator/plugin/server.py#L3743)
 - **Calls** (1): `iscoroutinefunction`
 
 ### `audit_repo`
 
-[`src/orchestrator/plugin/server.py:2931`](../../src/orchestrator/plugin/server.py#L2931)
+[`src/orchestrator/plugin/server.py:2947`](../../src/orchestrator/plugin/server.py#L2947)
 
 - **Called by** (0 production · 1 test): [`test_audit_repo_needs_a_model_and_then_reports_findings`](../../tests/plugin/test_server.py#L874)
 - **Calls** (3): [`load_local_env`](../../src/orchestrator/core/env.py#L20), [`open_repo`](../../src/orchestrator/plugin/repo_access.py#L16), [`resolve_codegen_model`](../../src/orchestrator/sdlc/codegen.py#L55)
@@ -513,32 +513,32 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `build_http_server`
 
-[`src/orchestrator/plugin/server.py:3871`](../../src/orchestrator/plugin/server.py#L3871)
+[`src/orchestrator/plugin/server.py:3887`](../../src/orchestrator/plugin/server.py#L3887)
 
 - **Called by** (1 production · 8 test): [`main`](../../src/orchestrator/plugin/__main__.py#L70), [`make`](../../tests/plugin/test_http_auth.py#L120), [`test_a_public_server_with_a_list_starts_and_a_bad_list_stops_it`](../../tests/plugin/test_shared_repos.py#L368), [`test_a_public_server_without_a_repository_list_refuses_to_start`](../../tests/plugin/test_shared_repos.py#L356), [`test_an_advertised_scope_with_no_metadata_to_carry_it_stops_the_server`](../../tests/plugin/test_http_auth.py#L271), [`test_http_server_loopback_unauthenticated_is_allowed`](../../tests/plugin/test_server.py#L588), [`test_http_server_refuses_public_bind_without_auth`](../../tests/plugin/test_server.py#L578), [`test_http_server_wires_static_auth`](../../tests/plugin/test_server.py#L598), [`test_the_http_server_takes_the_level_too`](../../tests/plugin/test_levels.py#L143)
-- **Calls** (7): [`HttpServer`](../../src/orchestrator/plugin/server.py#L3823), [`_advertise_scopes`](../../src/orchestrator/plugin/server.py#L3838), [`_check_repo_list`](../../src/orchestrator/plugin/server.py#L3802), [`_import_server_class`](../../src/orchestrator/plugin/server.py#L3712), [`_register_all`](../../src/orchestrator/plugin/server.py#L3797), [`advertised_scopes_from_env`](../../src/orchestrator/plugin/auth.py#L74), [`build_auth_from_env`](../../src/orchestrator/plugin/auth.py#L173)
+- **Calls** (7): [`HttpServer`](../../src/orchestrator/plugin/server.py#L3839), [`_advertise_scopes`](../../src/orchestrator/plugin/server.py#L3854), [`_check_repo_list`](../../src/orchestrator/plugin/server.py#L3818), [`_import_server_class`](../../src/orchestrator/plugin/server.py#L3728), [`_register_all`](../../src/orchestrator/plugin/server.py#L3813), [`advertised_scopes_from_env`](../../src/orchestrator/plugin/auth.py#L74), [`build_auth_from_env`](../../src/orchestrator/plugin/auth.py#L173)
 - **Documented in**: `CHANGELOG.md`, `docs/specs/comprehension-skill-spec.md#what-already-exists-reuse-dont-rebuild`
 
 ### `build_server`
 
-[`src/orchestrator/plugin/server.py:3810`](../../src/orchestrator/plugin/server.py#L3810)
+[`src/orchestrator/plugin/server.py:3826`](../../src/orchestrator/plugin/server.py#L3826)
 
 - **Called by** (1 production · 24 test): [`main`](../../src/orchestrator/plugin/__main__.py#L70), [`test_a_host_receives_the_runners_phases_in_order`](../../tests/plugin/test_progress.py#L110), [`test_a_result_reaches_the_host_structured_with_every_key_kept`](../../tests/plugin/test_outputs.py#L65), [`test_a_tool_with_an_undeclared_path_argument_does_not_register`](../../tests/plugin/test_shared_repos.py#L256), [`test_an_unknown_level_in_env_is_refused_not_ignored`](../../tests/plugin/test_levels.py#L117), [`test_an_unknown_level_is_refused_naming_the_valid_ones`](../../tests/plugin/test_levels.py#L109), [`test_an_untyped_tool_is_refused_at_registration`](../../tests/plugin/test_outputs.py#L38), [`test_annotations_reach_the_host`](../../tests/plugin/test_server.py#L1132), [`test_doctor_reports_the_level_the_server_was_built_with`](../../tests/plugin/test_levels.py#L210), [`test_each_level_registers_exactly_its_tiers`](../../tests/plugin/test_levels.py#L54), [`test_every_tool_advertises_its_output_schema_to_the_host`](../../tests/plugin/test_outputs.py#L52), [`test_levels_nest_and_build_is_every_tool`](../../tests/plugin/test_levels.py#L100), [`test_no_prompt_sends_the_host_to_a_hidden_tool`](../../tests/plugin/test_levels.py#L154), [`test_prompts_reach_the_host_with_their_arguments`](../../tests/plugin/test_prompts.py#L71), [`test_registration_refuses_a_tool_without_a_tier`](../../tests/plugin/test_server.py#L1146), [`test_registration_stays_total_at_every_level`](../../tests/plugin/test_levels.py#L129), [`test_resources_reach_the_host_and_read_back`](../../tests/plugin/test_resources.py#L117), [`test_the_build_document_reaches_the_host_through_the_server`](../../tests/plugin/test_outputs.py#L76), [`test_the_counts_are_twenty_one_twenty_eight_and_all`](../../tests/plugin/test_levels.py#L61), [`test_the_default_level_is_pkg`](../../tests/plugin/test_levels.py#L72), [`test_the_env_setting_chooses_the_level`](../../tests/plugin/test_levels.py#L83), [`test_the_guard_does_not_change_what_a_host_sees`](../../tests/plugin/test_server.py#L1258), [`test_the_level_is_case_and_space_tolerant`](../../tests/plugin/test_levels.py#L92), [`test_the_progress_tools_advertise_the_same_schema_and_hints_as_before`](../../tests/plugin/test_progress.py#L179), [`test_the_stdio_server_checks_a_configured_list_at_start`](../../tests/plugin/test_shared_repos.py#L383)
-- **Calls** (3): [`_check_repo_list`](../../src/orchestrator/plugin/server.py#L3802), [`_import_server_class`](../../src/orchestrator/plugin/server.py#L3712), [`_register_all`](../../src/orchestrator/plugin/server.py#L3797)
+- **Calls** (3): [`_check_repo_list`](../../src/orchestrator/plugin/server.py#L3818), [`_import_server_class`](../../src/orchestrator/plugin/server.py#L3728), [`_register_all`](../../src/orchestrator/plugin/server.py#L3813)
 - **Documented in**: `docs/specs/comprehension-skill-spec.md#design-decisions`, `docs/specs/comprehension-skill-spec.md#the-agent-skill-skillmd`, `docs/specs/comprehension-skill-spec.md#what-already-exists-reuse-dont-rebuild`, `docs/specs/mcp-plugin-surface.md#1-what-is-true-at-3300`, `docs/specs/mcp-plugin-surface.md#invariants`
 
 ### `current_token`
 
-[`src/orchestrator/plugin/server.py:3540`](../../src/orchestrator/plugin/server.py#L3540)
+[`src/orchestrator/plugin/server.py:3556`](../../src/orchestrator/plugin/server.py#L3556)
 
-- **Called by** (4): [`_decider`](../../src/orchestrator/plugin/server.py#L2009), [`guarded`](../../src/orchestrator/plugin/server.py#L3587), [`scope_denial`](../../src/orchestrator/plugin/server.py#L3560), [`sdlc_approve`](../../src/orchestrator/plugin/server.py#L1793)
+- **Called by** (4): [`_decider`](../../src/orchestrator/plugin/server.py#L2009), [`guarded`](../../src/orchestrator/plugin/server.py#L3603), [`scope_denial`](../../src/orchestrator/plugin/server.py#L3576), [`sdlc_approve`](../../src/orchestrator/plugin/server.py#L1793)
 - **Calls** (1): `mcp.server.auth.middleware.auth_context.get_access_token`
 
 ### `design_change`
 
 [`src/orchestrator/plugin/server.py:2647`](../../src/orchestrator/plugin/server.py#L2647)
 
-- **Called by** (0 production · 4 test): [`test_design_change_is_grounded_and_never_writes`](../../tests/plugin/test_server.py#L682), [`test_design_change_refuses_a_bad_spec_naming_the_valid_fields`](../../tests/plugin/test_server.py#L703), [`test_design_change_reports_spent_usd_when_it_used_the_model`](../../tests/test_llm_spend_reporting.py#L97), [`test_design_change_with_llm_needs_a_model`](../../tests/plugin/test_server.py#L711)
+- **Called by** (0 production · 7 test): [`test_design_change_is_grounded_and_never_writes`](../../tests/plugin/test_server.py#L682), [`test_design_change_refuses_a_bad_spec_naming_the_valid_fields`](../../tests/plugin/test_server.py#L703), [`test_design_change_reports_spent_usd_when_it_used_the_model`](../../tests/test_llm_spend_reporting.py#L97), [`test_design_change_says_whether_the_model_design_was_used`](../../tests/test_llm_spend_reporting.py#L287), [`test_design_change_with_llm_needs_a_model`](../../tests/plugin/test_server.py#L711), [`test_design_change_with_llm_reads_what_research_found`](../../tests/test_llm_spend_reporting.py#L222), [`test_design_change_without_llm_calls_no_model_even_with_the_switch_on`](../../tests/test_llm_spend_reporting.py#L241)
 - **Calls** (7): [`BudgetedLLMClient`](../../src/orchestrator/core/llm/budget.py#L167), [`LiteLLMClient`](../../src/orchestrator/core/llm/litellm_client.py#L371), [`RunBudget`](../../src/orchestrator/core/llm/budget.py#L52), [`load_local_env`](../../src/orchestrator/core/env.py#L20), [`open_repo`](../../src/orchestrator/plugin/repo_access.py#L16), [`resolve_codegen_model`](../../src/orchestrator/sdlc/codegen.py#L55), [`validate_spec`](../../src/orchestrator/sdlc/spec_file.py#L61)
 - **Documented in**: `AGENT_GUIDE.md#6-the-tools-spine-exposes`, `CHANGELOG.md`, `docs/evidence/perl-codegen-c4-validation.txt`, `docs/evidence/perl-codegen-c5-validation.txt`, `docs/specs/kotlin-support-roadmap.md#4-testing-the-phases-with-spine-itself`, `docs/specs/mcp-plugin-surface.md#2-the-43-tools-in-three-tiers-plus-an-operator-set`
 
@@ -554,7 +554,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:133`](../../src/orchestrator/plugin/server.py#L133)
 
 - **Called by** (0 production · 4 test): [`test_doctor_names_a_bad_level_instead_of_failing`](../../tests/plugin/test_levels.py#L235), [`test_doctor_reports_the_level_and_how_to_raise_it`](../../tests/plugin/test_levels.py#L223), [`test_doctor_returns_readiness_structure`](../../tests/plugin/test_server.py#L44), [`test_doctor_says_which_install_is_answering`](../../tests/plugin/test_server.py#L51)
-- **Calls** (3): [`_level_report`](../../src/orchestrator/plugin/server.py#L3362), [`run_env_checks`](../../src/orchestrator/doctor.py#L131), [`server_identity`](../../src/orchestrator/doctor.py#L289)
+- **Calls** (3): [`_level_report`](../../src/orchestrator/plugin/server.py#L3378), [`run_env_checks`](../../src/orchestrator/doctor.py#L131), [`server_identity`](../../src/orchestrator/doctor.py#L289)
 
 ### `explain_symbol`
 
@@ -603,9 +603,9 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `path_like_parameters`
 
-[`src/orchestrator/plugin/server.py:3511`](../../src/orchestrator/plugin/server.py#L3511)
+[`src/orchestrator/plugin/server.py:3527`](../../src/orchestrator/plugin/server.py#L3527)
 
-- **Called by** (1 production · 1 test): [`_path_args`](../../src/orchestrator/plugin/server.py#L3516), [`test_every_tool_declares_its_path_arguments`](../../tests/plugin/test_shared_repos.py#L219)
+- **Called by** (1 production · 1 test): [`_path_args`](../../src/orchestrator/plugin/server.py#L3532), [`test_every_tool_declares_its_path_arguments`](../../tests/plugin/test_shared_repos.py#L219)
 - **Calls** (1): `signature`
 
 ### `pkg_grounding`
@@ -640,34 +640,34 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `registry_approvals`
 
-[`src/orchestrator/plugin/server.py:3014`](../../src/orchestrator/plugin/server.py#L3014)
+[`src/orchestrator/plugin/server.py:3030`](../../src/orchestrator/plugin/server.py#L3030)
 
 - **Called by** (0 production · 1 test): [`test_registry_approvals_lists_what_waits`](../../tests/plugin/test_server.py#L941)
-- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L2986)
+- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L3002)
 - **Documented in**: `AGENT_GUIDE.md#6-the-tools-spine-exposes`, `AGENT_GUIDE.md#operating-runs-registry-runs-friends`, `AGENT_GUIDE.md#prompts-and-resources-the-workflow-and-the-documents-through-the-protocol`, `CHANGELOG.md`, `docs/evidence/perl-codegen-c4-validation.txt`, `docs/evidence/perl-codegen-c5-validation.txt`
 
 ### `registry_decide`
 
-[`src/orchestrator/plugin/server.py:3026`](../../src/orchestrator/plugin/server.py#L3026)
+[`src/orchestrator/plugin/server.py:3042`](../../src/orchestrator/plugin/server.py#L3042)
 
 - **Called by** (0 production · 2 test): [`test_registry_decide_posts_the_action`](../../tests/plugin/test_server.py#L967), [`test_registry_decide_refuses_a_bad_action_before_any_call`](../../tests/plugin/test_server.py#L986)
-- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L2986)
+- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L3002)
 - **Documented in**: `AGENT_GUIDE.md#6-the-tools-spine-exposes`, `AGENT_GUIDE.md#operating-runs-registry-runs-friends`, `AGENT_GUIDE.md#prompts-and-resources-the-workflow-and-the-documents-through-the-protocol`, `AGENT_GUIDE.md#who-did-what-over-http`, `CHANGELOG.md`, `docs/evidence/perl-codegen-c4-validation.txt`
 
 ### `registry_runs`
 
-[`src/orchestrator/plugin/server.py:3001`](../../src/orchestrator/plugin/server.py#L3001)
+[`src/orchestrator/plugin/server.py:3017`](../../src/orchestrator/plugin/server.py#L3017)
 
 - **Called by** (0 production · 1 test): [`test_registry_runs_lists_with_a_table`](../../tests/plugin/test_server.py#L919)
-- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L2986)
+- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L3002)
 - **Documented in**: `AGENT_GUIDE.md#6-the-tools-spine-exposes`, `AGENT_GUIDE.md#operating-runs-registry-runs-friends`, `CHANGELOG.md`, `docs/evidence/perl-codegen-c4-validation.txt`, `docs/evidence/perl-codegen-c5-validation.txt`, `docs/specs/mcp-plugin-surface.md#2-the-43-tools-in-three-tiers-plus-an-operator-set`
 
 ### `registry_trace`
 
-[`src/orchestrator/plugin/server.py:3054`](../../src/orchestrator/plugin/server.py#L3054)
+[`src/orchestrator/plugin/server.py:3070`](../../src/orchestrator/plugin/server.py#L3070)
 
 - **Called by** (0 production · 1 test): [`test_registry_trace_is_bounded_and_says_so`](../../tests/plugin/test_server.py#L997)
-- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L2986)
+- **Calls** (1): [`_registry`](../../src/orchestrator/plugin/server.py#L3002)
 - **Documented in**: `AGENT_GUIDE.md#6-the-tools-spine-exposes`, `AGENT_GUIDE.md#operating-runs-registry-runs-friends`, `AGENT_GUIDE.md#prompts-and-resources-the-workflow-and-the-documents-through-the-protocol`, `AGENT_GUIDE.md#who-did-what-over-http`, `CHANGELOG.md`, `docs/evidence/perl-codegen-c4-validation.txt`
 
 ### `regression_gaps`
@@ -680,7 +680,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `requirements_answer`
 
-[`src/orchestrator/plugin/server.py:3143`](../../src/orchestrator/plugin/server.py#L3143)
+[`src/orchestrator/plugin/server.py:3159`](../../src/orchestrator/plugin/server.py#L3159)
 
 - **Called by** (0 production · 9 test): [`test_a_change_with_no_why_questions_gets_its_why_over_mcp_and_says_so`](../../tests/plugin/test_requirements_tools.py#L206), [`test_a_deferral_names_its_owner`](../../tests/plugin/test_requirements_tools.py#L78), [`test_an_answer_is_only_written_into_a_real_change_directory`](../../tests/plugin/test_requirements_tools.py#L166), [`test_an_answer_over_mcp_is_recorded_as_relayed_never_as_a_person`](../../tests/plugin/test_requirements_tools.py#L67), [`test_an_unreadable_design_is_refused_before_an_answer_is_written`](../../tests/plugin/test_option_tools.py#L199), [`test_bad_input_is_an_error_not_an_exception`](../../tests/plugin/test_requirements_tools.py#L99), [`test_neither_tool_can_make_a_model_call`](../../tests/plugin/test_requirements_tools.py#L136), [`test_the_loop_a_host_runs_check_answer_check_reaches_a_passing_gate`](../../tests/plugin/test_requirements_tools.py#L85), [`test_the_mcp_check_and_answer_carry_the_choice`](../../tests/intake/test_option_choice.py#L203)
 - **Calls** (1): [`answer`](../../src/orchestrator/plugin/requirements_tools.py#L108)
@@ -688,7 +688,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `requirements_check`
 
-[`src/orchestrator/plugin/server.py:3129`](../../src/orchestrator/plugin/server.py#L3129)
+[`src/orchestrator/plugin/server.py:3145`](../../src/orchestrator/plugin/server.py#L3145)
 
 - **Called by** (0 production · 9 test): [`test_a_bad_repository_path_is_an_error`](../../tests/plugin/test_requirements_tools.py#L110), [`test_a_change_with_no_why_questions_gets_its_why_over_mcp_and_says_so`](../../tests/plugin/test_requirements_tools.py#L206), [`test_bad_input_is_an_error_not_an_exception`](../../tests/plugin/test_requirements_tools.py#L99), [`test_check_against_a_repository_names_the_criteria_that_already_exist`](../../tests/plugin/test_requirements_tools.py#L115), [`test_check_reports_the_open_items_and_says_it_is_ungrounded`](../../tests/plugin/test_requirements_tools.py#L60), [`test_neither_tool_can_make_a_model_call`](../../tests/plugin/test_requirements_tools.py#L136), [`test_the_fix_line_over_mcp_names_the_changes_absolute_directory`](../../tests/plugin/test_requirements_tools.py#L226), [`test_the_loop_a_host_runs_check_answer_check_reaches_a_passing_gate`](../../tests/plugin/test_requirements_tools.py#L85), [`test_the_mcp_check_and_answer_carry_the_choice`](../../tests/intake/test_option_choice.py#L203)
 - **Calls** (1): [`check`](../../src/orchestrator/plugin/requirements_tools.py#L84)
@@ -696,7 +696,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `requirements_frame`
 
-[`src/orchestrator/plugin/server.py:3186`](../../src/orchestrator/plugin/server.py#L3186)
+[`src/orchestrator/plugin/server.py:3202`](../../src/orchestrator/plugin/server.py#L3202)
 
 - **Called by** (0 production · 12 test): [`_framed`](../../tests/plugin/test_frame_tools.py#L88), [`test_a_framing_that_does_not_pass_is_an_error_that_says_so`](../../tests/plugin/test_frame_tools.py#L139), [`test_a_framing_that_is_a_symlink_is_not_written_through`](../../tests/plugin/test_frame_tools.py#L164), [`test_a_framing_that_passes_drafts_its_capabilities`](../../tests/plugin/test_frame_tools.py#L126), [`test_a_root_given_with_a_tilde_is_the_home_directory`](../../tests/plugin/test_frame_tools.py#L203), [`test_an_idea_drafts_the_framing_change`](../../tests/plugin/test_frame_tools.py#L120), [`test_an_idea_whose_framing_directory_is_a_symlink_is_not_written_through`](../../tests/plugin/test_frame_tools.py#L193), [`test_drafting_the_list_again_drafts_only_what_is_new_and_keeps_the_answers`](../../tests/plugin/test_frame_tools.py#L173), [`test_generation_on_a_framing_that_does_not_pass_calls_nothing`](../../tests/plugin/test_frame_tools.py#L258), [`test_inputs_the_tool_cannot_take_are_errors_not_exceptions`](../../tests/plugin/test_frame_tools.py#L157), [`test_the_cli_and_the_tool_return_the_same_report`](../../tests/plugin/test_frame_tools.py#L272), [`test_with_no_capabilities_the_framing_list_is_drafted`](../../tests/plugin/test_frame_tools.py#L132)
 - **Calls** (1): [`frame`](../../src/orchestrator/plugin/requirements_tools.py#L206)
@@ -704,7 +704,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `requirements_generate_capabilities`
 
-[`src/orchestrator/plugin/server.py:3204`](../../src/orchestrator/plugin/server.py#L3204)
+[`src/orchestrator/plugin/server.py:3220`](../../src/orchestrator/plugin/server.py#L3220)
 
 - **Called by** (0 production · 4 test): [`test_a_refused_generation_names_the_estimate_and_calls_nothing`](../../tests/plugin/test_frame_tools.py#L246), [`test_generation_on_a_framing_that_does_not_pass_calls_nothing`](../../tests/plugin/test_frame_tools.py#L258), [`test_generation_proposes_the_list_and_drafts_no_change`](../../tests/plugin/test_frame_tools.py#L239), [`test_generation_refuses_a_framing_id_that_is_not_bare`](../../tests/plugin/test_frame_tools.py#L264)
 - **Calls** (1): [`generate_capabilities`](../../src/orchestrator/plugin/requirements_tools.py#L226)
@@ -712,7 +712,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `requirements_generate_options`
 
-[`src/orchestrator/plugin/server.py:3171`](../../src/orchestrator/plugin/server.py#L3171)
+[`src/orchestrator/plugin/server.py:3187`](../../src/orchestrator/plugin/server.py#L3187)
 
 - **Called by** (0 production · 4 test): [`test_a_failure_reading_the_change_is_an_error_not_an_exception`](../../tests/plugin/test_option_tools.py#L185), [`test_a_refused_generation_writes_nothing_and_says_how_to_approve`](../../tests/plugin/test_option_tools.py#L252), [`test_generation_appends_the_options_and_reports_them_measured`](../../tests/plugin/test_option_tools.py#L236), [`test_generation_is_only_written_into_a_real_change_directory`](../../tests/plugin/test_option_tools.py#L269)
 - **Calls** (1): [`generate_options`](../../src/orchestrator/plugin/requirements_tools.py#L155)
@@ -720,7 +720,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `requirements_options`
 
-[`src/orchestrator/plugin/server.py:3158`](../../src/orchestrator/plugin/server.py#L3158)
+[`src/orchestrator/plugin/server.py:3174`](../../src/orchestrator/plugin/server.py#L3174)
 
 - **Called by** (0 production · 4 test): [`test_a_failure_reading_the_change_is_an_error_not_an_exception`](../../tests/plugin/test_option_tools.py#L185), [`test_bad_input_is_an_error_not_an_exception`](../../tests/plugin/test_option_tools.py#L217), [`test_the_cli_and_the_tool_render_the_same_report`](../../tests/plugin/test_option_tools.py#L222), [`test_the_comparison_makes_no_model_call`](../../tests/plugin/test_option_tools.py#L141)
 - **Calls** (1): [`options`](../../src/orchestrator/plugin/requirements_tools.py#L142)
@@ -728,9 +728,9 @@ _29 of the symbols other code depends on here have no test path the graph can se
 
 ### `resolve_level`
 
-[`src/orchestrator/plugin/server.py:3344`](../../src/orchestrator/plugin/server.py#L3344)
+[`src/orchestrator/plugin/server.py:3360`](../../src/orchestrator/plugin/server.py#L3360)
 
-- **Called by** (4): [`_level_report`](../../src/orchestrator/plugin/server.py#L3362), [`_may_approve`](../../src/orchestrator/plugin/server.py#L1903), [`_register_all`](../../src/orchestrator/plugin/server.py#L3797), [`main`](../../src/orchestrator/plugin/__main__.py#L70)
+- **Called by** (4): [`_level_report`](../../src/orchestrator/plugin/server.py#L3378), [`_may_approve`](../../src/orchestrator/plugin/server.py#L1903), [`_register_all`](../../src/orchestrator/plugin/server.py#L3813), [`main`](../../src/orchestrator/plugin/__main__.py#L70)
 - **Calls** (1): `getenv`
 
 ### `root_cause`
@@ -745,7 +745,7 @@ _+20 more functions not shown (see the graph)._
 
 ## Imports
 
-`__future__.annotations`, `collections.abc.Callable`, `collections.abc.Iterator`, `collections.abc.Mapping`, `contextlib.contextmanager`, `contextvars.ContextVar`, `dataclasses.dataclass`, `datetime`, `functools`, `inspect`, `json`, `logging`, `mcp.server.MCPServer`, `mcp.server.auth.middleware.auth_context.get_access_token`, `mcp.server.auth.routes.build_resource_metadata_url`, `mcp.server.auth.routes.create_protected_resource_routes`, `mcp.server.mcpserver.Context`, `mcp.types.ToolAnnotations`, [`orchestrator.catalog.profile`](../../src/orchestrator/catalog/profile.py#L1), [`orchestrator.core.env`](../../src/orchestrator/core/env.py#L1), [`orchestrator.core.llm.budget`](../../src/orchestrator/core/llm/budget.py#L1), [`orchestrator.core.llm.litellm_client`](orchestrator.core.llm.litellm_client.md), [`orchestrator.doctor`](../../src/orchestrator/doctor.py#L1), [`orchestrator.evals.agent_corpus`](../../src/orchestrator/evals/agent_corpus.py#L1), [`orchestrator.intake.factory`](../../src/orchestrator/intake/factory.py#L1), [`orchestrator.intake.service`](../../src/orchestrator/intake/service.py#L1), [`orchestrator.intake.specs`](../../src/orchestrator/intake/specs.py#L1), [`orchestrator.knowledge.access`](../../src/orchestrator/knowledge/access.py#L1), [`orchestrator.knowledge.current_state`](orchestrator.knowledge.current_state.md), [`orchestrator.knowledge.understand`](../../src/orchestrator/knowledge/understand.py#L1), [`orchestrator.personas.auditor`](../../src/orchestrator/personas/auditor.py#L1), [`orchestrator.pkg.doc_link`](../../src/orchestrator/pkg/doc_link.py#L1), [`orchestrator.pkg.doc_source`](orchestrator.pkg.doc_source.md), [`orchestrator.pkg.embed`](../../src/orchestrator/pkg/embed.py#L1), [`orchestrator.pkg.external_docs`](orchestrator.pkg.external_docs.md), [`orchestrator.pkg.facts`](../../src/orchestrator/pkg/facts.py#L1), [`orchestrator.pkg.hybrid`](../../src/orchestrator/pkg/hybrid.py#L1), [`orchestrator.pkg.joins_propose`](../../src/orchestrator/pkg/joins_propose.py#L1), [`orchestrator.pkg.overview`](../../src/orchestrator/pkg/overview.py#L1), [`orchestrator.pkg.persistence`](orchestrator.pkg.persistence.md), [`orchestrator.pkg.repos`](../../src/orchestrator/pkg/repos.py#L1), [`orchestrator.pkg.scoping`](../../src/orchestrator/pkg/scoping.py#L1), [`orchestrator.pkg.store`](../../src/orchestrator/pkg/store.py#L1), [`orchestrator.pkg.untraced`](../../src/orchestrator/pkg/untraced.py#L1), [`orchestrator.plugin.audit`](../../src/orchestrator/plugin/audit.py#L1), [`orchestrator.plugin.auth`](../../src/orchestrator/plugin/auth.py#L1), [`orchestrator.plugin.graph_memo`](../../src/orchestrator/plugin/graph_memo.py#L1), [`orchestrator.plugin.outputs`](orchestrator.plugin.outputs.md), [`orchestrator.plugin.progress`](../../src/orchestrator/plugin/progress.py#L1), [`orchestrator.plugin.prompts`](../../src/orchestrator/plugin/prompts.py#L1), [`orchestrator.plugin.registry_client`](../../src/orchestrator/plugin/registry_client.py#L1), [`orchestrator.plugin.repo_access`](../../src/orchestrator/plugin/repo_access.py#L1), [`orchestrator.plugin.requirements_tools`](../../src/orchestrator/plugin/requirements_tools.py#L1), [`orchestrator.plugin.resources`](../../src/orchestrator/plugin/resources.py#L1), [`orchestrator.plugin.shared`](../../src/orchestrator/plugin/shared.py#L1), [`orchestrator.registry.api.config`](../../src/orchestrator/registry/api/config.py#L1), [`orchestrator.registry.api.workspace`](../../src/orchestrator/registry/api/workspace.py#L1), [`orchestrator.sdlc.builddoc`](orchestrator.sdlc.builddoc.md), [`orchestrator.sdlc.codegen`](orchestrator.sdlc.codegen.md), [`orchestrator.sdlc.complete`](../../src/orchestrator/sdlc/complete.py#L1), [`orchestrator.sdlc.coverage`](../../src/orchestrator/sdlc/coverage.py#L1), [`orchestrator.sdlc.design`](orchestrator.sdlc.design.md), [`orchestrator.sdlc.editor_builds`](orchestrator.sdlc.editor_builds.md), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`orchestrator.sdlc.grounding`](../../src/orchestrator/sdlc/grounding.py#L1), [`orchestrator.sdlc.investigate`](../../src/orchestrator/sdlc/investigate.py#L1), [`orchestrator.sdlc.localize`](../../src/orchestrator/sdlc/localize.py#L1), [`orchestrator.sdlc.plan_source`](../../src/orchestrator/sdlc/plan_source.py#L1), [`orchestrator.sdlc.rca`](orchestrator.sdlc.rca.md), [`orchestrator.sdlc.review_response`](../../src/orchestrator/sdlc/review_response.py#L1), [`orchestrator.sdlc.run_control`](../../src/orchestrator/sdlc/run_control.py#L1), [`orchestrator.sdlc.runstate`](../../src/orchestrator/sdlc/runstate.py#L1), [`orchestrator.sdlc.spec_file`](../../src/orchestrator/sdlc/spec_file.py#L1), [`orchestrator.sdlc.worker`](../../src/orchestrator/sdlc/worker.py#L1), [`orchestrator.spine.drift`](../../src/orchestrator/spine/drift.py#L1), [`orchestrator.spine.execute`](../../src/orchestrator/spine/execute.py#L1), [`orchestrator.spine.remediation`](../../src/orchestrator/spine/remediation.py#L1), [`orchestrator.spine.store`](../../src/orchestrator/spine/store.py#L1), `os`, `pathlib.Path`, `pydantic.TypeAdapter`, `pydantic.ValidationError`, `re`, `typing.Any`, `typing.Literal`, `typing.TYPE_CHECKING`, `typing.overload`, `urllib.parse.urlparse`, `urllib.parse.urlsplit`
+`__future__.annotations`, `collections.abc.Callable`, `collections.abc.Iterator`, `collections.abc.Mapping`, `contextlib.contextmanager`, `contextvars.ContextVar`, `dataclasses.dataclass`, `datetime`, `functools`, `inspect`, `json`, `logging`, `mcp.server.MCPServer`, `mcp.server.auth.middleware.auth_context.get_access_token`, `mcp.server.auth.routes.build_resource_metadata_url`, `mcp.server.auth.routes.create_protected_resource_routes`, `mcp.server.mcpserver.Context`, `mcp.types.ToolAnnotations`, [`orchestrator.catalog.profile`](../../src/orchestrator/catalog/profile.py#L1), [`orchestrator.core.env`](../../src/orchestrator/core/env.py#L1), [`orchestrator.core.llm.budget`](../../src/orchestrator/core/llm/budget.py#L1), [`orchestrator.core.llm.litellm_client`](orchestrator.core.llm.litellm_client.md), [`orchestrator.doctor`](../../src/orchestrator/doctor.py#L1), [`orchestrator.evals.agent_corpus`](../../src/orchestrator/evals/agent_corpus.py#L1), [`orchestrator.intake.factory`](../../src/orchestrator/intake/factory.py#L1), [`orchestrator.intake.service`](../../src/orchestrator/intake/service.py#L1), [`orchestrator.intake.specs`](../../src/orchestrator/intake/specs.py#L1), [`orchestrator.knowledge.access`](../../src/orchestrator/knowledge/access.py#L1), [`orchestrator.knowledge.current_state`](orchestrator.knowledge.current_state.md), [`orchestrator.knowledge.understand`](../../src/orchestrator/knowledge/understand.py#L1), [`orchestrator.personas.auditor`](../../src/orchestrator/personas/auditor.py#L1), [`orchestrator.pkg.doc_link`](../../src/orchestrator/pkg/doc_link.py#L1), [`orchestrator.pkg.doc_source`](orchestrator.pkg.doc_source.md), [`orchestrator.pkg.embed`](../../src/orchestrator/pkg/embed.py#L1), [`orchestrator.pkg.external_docs`](orchestrator.pkg.external_docs.md), [`orchestrator.pkg.facts`](../../src/orchestrator/pkg/facts.py#L1), [`orchestrator.pkg.hybrid`](../../src/orchestrator/pkg/hybrid.py#L1), [`orchestrator.pkg.joins_propose`](../../src/orchestrator/pkg/joins_propose.py#L1), [`orchestrator.pkg.overview`](../../src/orchestrator/pkg/overview.py#L1), [`orchestrator.pkg.persistence`](orchestrator.pkg.persistence.md), [`orchestrator.pkg.repos`](../../src/orchestrator/pkg/repos.py#L1), [`orchestrator.pkg.scoping`](../../src/orchestrator/pkg/scoping.py#L1), [`orchestrator.pkg.store`](../../src/orchestrator/pkg/store.py#L1), [`orchestrator.pkg.untraced`](../../src/orchestrator/pkg/untraced.py#L1), [`orchestrator.plugin.audit`](../../src/orchestrator/plugin/audit.py#L1), [`orchestrator.plugin.auth`](../../src/orchestrator/plugin/auth.py#L1), [`orchestrator.plugin.graph_memo`](../../src/orchestrator/plugin/graph_memo.py#L1), [`orchestrator.plugin.outputs`](orchestrator.plugin.outputs.md), [`orchestrator.plugin.progress`](../../src/orchestrator/plugin/progress.py#L1), [`orchestrator.plugin.prompts`](../../src/orchestrator/plugin/prompts.py#L1), [`orchestrator.plugin.registry_client`](../../src/orchestrator/plugin/registry_client.py#L1), [`orchestrator.plugin.repo_access`](../../src/orchestrator/plugin/repo_access.py#L1), [`orchestrator.plugin.requirements_tools`](../../src/orchestrator/plugin/requirements_tools.py#L1), [`orchestrator.plugin.resources`](../../src/orchestrator/plugin/resources.py#L1), [`orchestrator.plugin.shared`](../../src/orchestrator/plugin/shared.py#L1), [`orchestrator.registry.api.config`](../../src/orchestrator/registry/api/config.py#L1), [`orchestrator.registry.api.workspace`](../../src/orchestrator/registry/api/workspace.py#L1), [`orchestrator.sdlc.builddoc`](orchestrator.sdlc.builddoc.md), [`orchestrator.sdlc.codegen`](orchestrator.sdlc.codegen.md), [`orchestrator.sdlc.complete`](../../src/orchestrator/sdlc/complete.py#L1), [`orchestrator.sdlc.coverage`](../../src/orchestrator/sdlc/coverage.py#L1), [`orchestrator.sdlc.design`](../../src/orchestrator/sdlc/design.py#L1), [`orchestrator.sdlc.editor_builds`](orchestrator.sdlc.editor_builds.md), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`orchestrator.sdlc.grounding`](../../src/orchestrator/sdlc/grounding.py#L1), [`orchestrator.sdlc.investigate`](../../src/orchestrator/sdlc/investigate.py#L1), [`orchestrator.sdlc.localize`](../../src/orchestrator/sdlc/localize.py#L1), [`orchestrator.sdlc.model_design`](../../src/orchestrator/sdlc/model_design.py#L1), [`orchestrator.sdlc.plan_source`](../../src/orchestrator/sdlc/plan_source.py#L1), [`orchestrator.sdlc.rca`](orchestrator.sdlc.rca.md), [`orchestrator.sdlc.review_response`](../../src/orchestrator/sdlc/review_response.py#L1), [`orchestrator.sdlc.run_control`](../../src/orchestrator/sdlc/run_control.py#L1), [`orchestrator.sdlc.runstate`](../../src/orchestrator/sdlc/runstate.py#L1), [`orchestrator.sdlc.spec_file`](../../src/orchestrator/sdlc/spec_file.py#L1), [`orchestrator.sdlc.worker`](../../src/orchestrator/sdlc/worker.py#L1), [`orchestrator.spine.drift`](../../src/orchestrator/spine/drift.py#L1), [`orchestrator.spine.execute`](../../src/orchestrator/spine/execute.py#L1), [`orchestrator.spine.remediation`](../../src/orchestrator/spine/remediation.py#L1), [`orchestrator.spine.store`](../../src/orchestrator/spine/store.py#L1), `os`, `pathlib.Path`, `pydantic.TypeAdapter`, `pydantic.ValidationError`, `re`, `typing.Any`, `typing.Literal`, `typing.TYPE_CHECKING`, `typing.overload`, `urllib.parse.urlparse`, `urllib.parse.urlsplit`
 
 ## Imported by
 

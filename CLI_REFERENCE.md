@@ -44,7 +44,7 @@ Set up your environment and run the platform.
 Prints the installed version **and the path it is running from**:
 
 ```
-Spine 3.73.0  (synaptixs-spine)
+Spine 3.74.0  (synaptixs-spine)
   running from /path/to/site-packages/orchestrator
 ```
 
@@ -757,8 +757,9 @@ Grounded feature design: spec × knowledge graph → a design with blast radius.
 Produces the M2 design for one feature anchored to the repo's real structure,
 and annotates it with its **blast radius** (which modules it touches, who
 depends on them, the call hotspots) and any **unverified references** (named
-paths absent from the graph). Deterministic by default; `--llm` writes the
-prose. `path` may be a local path or a git URL cloned on demand.
+paths absent from the graph). Deterministic by default; with `--llm` research runs
+first and a model writes the design from its landing sites and the code, with the
+rules design as the floor. `path` may be a local path or a git URL cloned on demand.
 
 ```
 orchestrator design [PATH] [OPTIONS]
@@ -775,7 +776,7 @@ orchestrator design [PATH] [OPTIONS]
 | `--criterion`, `-c` | Acceptance criterion (repeatable). |
 | `--spec` | Read the spec from JSON ({title,summary,acceptance_criteria}) or a .md file. |
 | `--out` | Write design.md here (default: print to stdout). |
-| `--llm` | Let an LLM write the design (needs a provider; else heuristic). What it spent is printed on stderr. |
+| `--llm` | Let a model write the design from what research found and the code (needs a provider; else heuristic). What it spent is printed on stderr. |
 | `--refresh` | Re-extract the PKG instead of using the commit cache. |
 | `--dialect` | SQL dialect; default: auto-detect. |
 

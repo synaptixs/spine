@@ -2650,7 +2650,8 @@ async def design_change(repo_path: str, spec: dict[str, Any], use_llm: bool = Fa
     depends on them, call hotspots) and any **unverified references** (paths the spec names
     that the graph does not have). Takes the same ``spec`` object as ``sdlc_plan``
     (``intent_id``, ``title``, ``summary``, ``acceptance_criteria``), validated the same way.
-    **Deterministic by default**; ``use_llm=true`` lets a model write the prose (needs
+    **Deterministic by default**; ``use_llm=true`` runs research first and lets a model write the
+    design from its landing sites and the code, with the rules design as the floor (needs
     ``ORCHESTRATOR_INTAKE_MODEL``), and the answer then carries ``spent_usd`` and ``spent_estimated``.
     With hybrid search on and the semantic extra, ranks depend on
     the pinned embedding model, which is bge-small-en-v1.5 unless ``SPINE_EMBED_MODEL`` names
@@ -2678,10 +2679,12 @@ async def design_change(repo_path: str, spec: dict[str, Any], use_llm: bool = Fa
                 "error": "use_llm=true needs a model — set ORCHESTRATOR_INTAKE_MODEL (or SDLC_CODEGEN_MODEL)."
             }
         from orchestrator.core.llm import BudgetedLLMClient, LiteLLMClient, RunBudget
+        from orchestrator.sdlc.model_design import DESIGN_TIMEOUT_SECONDS
 
         budget = RunBudget(max_cost_usd=0.0)
         try:
-            client = BudgetedLLMClient(LiteLLMClient(), budget)
+            # The design prompt carries whole files, as autorun's does, so it gets the same timeout.
+            client = BudgetedLLMClient(LiteLLMClient(request_timeout_seconds=DESIGN_TIMEOUT_SECONDS), budget)
         except ValueError as exc:  # a malformed SDLC_UNPRICED_USD_PER_MTOK, read at construction
             return {"error": str(exc)}
 
@@ -2690,6 +2693,7 @@ async def design_change(repo_path: str, spec: dict[str, Any], use_llm: bool = Fa
         from orchestrator.pkg.overview import build_overview
         from orchestrator.sdlc.design import design_bank, produce_design, render_design_md
 
+        model_record: list[dict[str, Any]] = []
         batch = load_or_extract(repo)
         _note_walk_health(batch)
         design = await produce_design(
@@ -2699,15 +2703,27 @@ async def design_change(repo_path: str, spec: dict[str, Any], use_llm: bool = Fa
             store=FactStore(batch),
             llm=client,
             root=repo,
+            model_record=model_record if client is not None else None,
         )
         unverified = (design.get("blast_radius") or {}).get("unverified_references") or []
-        return {
-            "title": resolved.get("title"),
-            "design": design,
-            "unverified_references": unverified,
-            "used_llm": client is not None,
-            "markdown": render_design_md(resolved, design),
-        } | _spend_fields(budget)
+        # `used_llm` says a model was asked; these say whether its design was used, and why not when it was
+        # not, so a fallback to the rules design is never read as the model's work.
+        outcome: dict[str, Any] = {}
+        if model_record:
+            outcome["model_design_outcome"] = model_record[0].get("outcome", "")
+            if model_record[0].get("error"):
+                outcome["model_design_error"] = model_record[0]["error"]
+        return (
+            {
+                "title": resolved.get("title"),
+                "design": design,
+                "unverified_references": unverified,
+                "used_llm": client is not None,
+                "markdown": render_design_md(resolved, design),
+            }
+            | outcome
+            | _spend_fields(budget)
+        )
 
     from orchestrator.registry.api.workspace import RepoPathError, RepoSourceError
 

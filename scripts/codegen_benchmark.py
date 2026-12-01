@@ -1612,7 +1612,8 @@ def grade(ticket: Ticket, written: list[str], root: Path) -> tuple[bool, dict[st
 #   none          — no design stage at all. What Run 2 measured, and the default, so that
 #                   run stays reproducible from this file.
 #   deterministic — the skeleton `produce_design` writes with no model.
-#   llm           — `_llm_design`, with the fact fields supplied from Evidence and the output
+#   llm           — `_llm_design`: since SSPN-442 the model reads Evidence (research's landing
+#                   sites, the RCA) and the code, and builds on the rules design; the output is
 #                   checked by `design_validator` before it is allowed near codegen.
 #
 # `deterministic` vs `llm` is the comparison the promotion rule asks for. `none` is the third
@@ -1659,11 +1660,12 @@ async def build_design(
         design_spec,
         overview=build_overview(batch),
         store=store,
-        # The model writes `approach`, `interfaces`, `data_changes` and `test_strategy`; the
-        # fact fields come from Evidence and are not the model's to invent.
+        # The model reads Evidence and the code and writes the design on top of the rules design
+        # (SSPN-442); the blast radius comes from Evidence and is not the model's to invent.
         llm=llm if arm == "llm" else None,
         root=repo_root,
         blast_radius=evidence.blast_radius,
+        evidence=evidence if arm == "llm" else None,
     )
     validation = validate_design(design, store=store, root=repo_root)
     # `produce_design` catches every exception and returns the deterministic design, so an
