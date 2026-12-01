@@ -11,7 +11,8 @@ Checks (each prints `[STALE]`, `[MISSING]`, or `[INFO]` lines; `--strict` exits 
 STALE/MISSING):
 
 1. front-end count — every "N front-ends" / "N language front-ends" claim (digit or word) in
-   the user documents vs the length of `FRONT_ENDS` in `pkg/capabilities.py`. A line that
+   the user documents vs the rows of `LANGUAGES` in `language_spec.py` (from which
+   `pkg/capabilities.py`'s `FRONT_ENDS` is derived). A line that
    carries a date or a `**x.y.z**` release stamp is history and reported as INFO; the rest as
    STALE.
 2. language enumerations — a line naming four or more registered languages and omitting one.
@@ -20,7 +21,8 @@ STALE/MISSING):
 3. optional extras — every language extra in `pyproject.toml` (a `tree-sitter-<grammar>` or
    `sqlglot` extra) must appear at all of its registration sites: `SETUP.md`, the
    `languages` meta-extra, `ci.yml`'s sync line (or the `dev` extra CI installs),
-   `doctor.EXTRA_PROBES`, `persistence._GRAMMAR_MODULES` (grammar extras), and the mypy
+   `doctor.EXTRA_PROBES` and `persistence._GRAMMAR_MODULES` (both derived from a
+   `language_spec.py` row's `extra=` / `grammar=`, or written literally there), and the mypy
    `ignore_missing_imports` override.
 4. CLI commands — every `.command("name")` under `cli/` is mentioned in `CLI_REFERENCE.md`.
 5. MCP tools — every key of `plugin/outputs.py:OUTPUTS` is mentioned in `AGENT_GUIDE.md`
@@ -157,7 +159,21 @@ def user_docs() -> list[str]:
     return out
 
 
+#: The language registry: one ``LanguageSpec("<language>", ..., extra="x", grammar="y")`` row per
+#: front-end, from which ``FRONT_ENDS``, ``doctor.EXTRA_PROBES`` and ``persistence._GRAMMAR_MODULES``
+#: are derived. A tree from before it existed is read the old way, from each literal list.
+_REGISTRY = "src/orchestrator/language_spec.py"
+
+
+def _registry_rows() -> str:
+    text = _read(_REGISTRY)
+    return text.split("LANGUAGES:", 1)[1] if "LANGUAGES:" in text else ""
+
+
 def front_ends() -> list[str]:
+    rows = _registry_rows()
+    if rows:
+        return re.findall(r'LanguageSpec\(\s*"([a-z]+)"', rows)
     text = _read("src/orchestrator/pkg/capabilities.py")
     if "FRONT_ENDS" not in text:
         return []
@@ -232,6 +248,10 @@ def check_extras() -> list[str]:
     grammar_block = ""
     if "_GRAMMAR_MODULES = (" in persist:
         grammar_block = persist.split("_GRAMMAR_MODULES = (", 1)[1].split(")", 1)[0]
+    # Language extras and grammars registered in the registry reach both lists by derivation.
+    rows = _registry_rows()
+    registry_extras = set(re.findall(r'extra="([a-z-]+)"', rows))
+    grammar_block += " " + " ".join(re.findall(r'grammar="([a-z_.]+)"', rows))
     py = _read("pyproject.toml")
     mypy = re.search(r"\[\[tool\.mypy\.overrides\]\]\nmodule = \[(.*?)\]", py, re.S)
     mypy_mods = mypy.group(1) if mypy else ""
@@ -250,8 +270,10 @@ def check_extras() -> list[str]:
             out.append(
                 f"[MISSING] extra {extra!r}: absent from ci.yml's `uv sync` line (its tests skip in CI)"
             )
-        if f'"{extra}":' not in doctor:
-            out.append(f"[MISSING] extra {extra!r}: absent from doctor.EXTRA_PROBES")
+        if f'"{extra}":' not in doctor and extra not in registry_extras:
+            out.append(
+                f"[MISSING] extra {extra!r}: absent from doctor.EXTRA_PROBES (no `extra=` row in {_REGISTRY})"
+            )
         if module and module not in grammar_block:
             out.append(
                 f"[MISSING] extra {extra!r}: {module} absent from persistence._GRAMMAR_MODULES — "

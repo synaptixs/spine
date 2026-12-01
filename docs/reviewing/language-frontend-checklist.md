@@ -20,8 +20,8 @@ not reverse-engineered from it afterward.
 
 A second-parser semantic pass enriches an existing front-end. Review its wiring,
 optional dependency/fingerprint, bounding, deterministic flags, corpus behavior,
-and real-repository measurements. The `default_extractors()` / `FRONT_ENDS` rows
-below do not apply when no new language front-end is registered. For the clang
+and real-repository measurements. The `language_spec.py` `LANGUAGES` row below
+does not apply when no new language front-end is registered. For the clang
 pass, check identical node sets with the extra absent/present, grounded endpoints
 for every added edge, and narrow C++ routing of included `.h` files. Packaging and
 applicable documentation obligations still apply.
@@ -31,10 +31,7 @@ applicable documentation obligations still apply.
 | Site | What | Failure if missed |
 |---|---|---|
 | `pkg/<lang>_extractor.py` | `language`, `suffixes`, `module_name`, `extract`, optional `finalize`; lazy `_<lang>_parser()`; `TYPE_CHECKING`-guarded `TSNode` | — |
-| `pkg/extractor.py` `default_extractors()` | gated append: `find_spec` **before** a function-local import | base install imports the grammar |
-| `pkg/capabilities.py` `FRONT_ENDS` | entry in registry order | capability matrix omits the language; `test_capabilities` fixtures |
-| `doctor.py` `EXTRA_PROBES` | extra → probe module | `doctor` cannot report the extra |
-| `pkg/persistence.py` `_GRAMMAR_MODULES` | the grammar module | **cache key ignores the extra: a warm cache serves a graph without the language forever** |
+| `language_spec.py` `LANGUAGES` | **one row**, in registration order: language, module, class, `extra=`, `grammar=`, `suffixes` (equal to the class's own). `default_extractors()`, `capabilities.FRONT_ENDS`, `doctor.EXTRA_PROBES`, `persistence._GRAMMAR_MODULES` and `extractor.FRONT_END_EXTRA_BY_SUFFIX` are all derived from it — until P0 of the Ruby track (SSPN-450) these were five hand-kept lists | the front-end never loads; `test_language_spec` fails if the row's suffixes differ from the class's |
 | `catalog/profile.py` | suffix → language; manifest marker file; framework needles; test runner | repo profiles as no language; `state` "Stack" line wrong |
 | `pkg/scope.py` | `WALKERS[lang]` or `NOT_APPLICABLE[lang]` with a reason | invention oracle reports an unmeasured zero as clean; `test_scope` roster test |
 | `pkg/import_link.py` | a matcher, or a documented reason none is needed | orphan-rate / external-ratio errors in `pkg verify` |

@@ -27,6 +27,7 @@ import ast
 from dataclasses import dataclass
 from pathlib import Path
 
+from orchestrator.language_spec import LANGUAGES
 from orchestrator.pkg.facts import EdgeKind, NodeKind
 
 
@@ -39,24 +40,10 @@ class FrontEnd:
     cls: str
 
 
-# In the order ``default_extractors()`` builds them: Python first because it is the only one
-# that is always on (stdlib ``ast``, no extra), then the tree-sitter languages, then SQL.
-FRONT_ENDS: tuple[FrontEnd, ...] = (
-    FrontEnd("python", "extractor.py", "PythonExtractor"),
-    FrontEnd("java", "java_extractor.py", "JavaExtractor"),
-    FrontEnd("typescript", "typescript_extractor.py", "TypeScriptExtractor"),
-    FrontEnd("javascript", "js_extractor.py", "JavaScriptExtractor"),
-    FrontEnd("csharp", "csharp_extractor.py", "CSharpExtractor"),
-    FrontEnd("c", "c_extractor.py", "CExtractor"),
-    FrontEnd("cpp", "cpp_extractor.py", "CppExtractor"),
-    FrontEnd("go", "go_extractor.py", "GoExtractor"),
-    FrontEnd("rust", "rust_extractor.py", "RustExtractor"),
-    FrontEnd("php", "php_extractor.py", "PhpExtractor"),
-    FrontEnd("perl", "perl_extractor.py", "PerlExtractor"),
-    FrontEnd("kotlin", "kotlin_extractor.py", "KotlinExtractor"),
-    FrontEnd("gradle", "gradle_extractor.py", "GradleExtractor"),
-    FrontEnd("sql", "sql_extractor.py", "SqlExtractor"),
-)
+# One per row of ``language_spec.LANGUAGES``, in the order ``default_extractors()`` builds them:
+# Python first because it is the only one that is always on (stdlib ``ast``, no extra), then the
+# tree-sitter languages, then SQL.
+FRONT_ENDS: tuple[FrontEnd, ...] = tuple(FrontEnd(s.language, s.module, s.cls) for s in LANGUAGES)
 
 # Whole-repo passes, with explicit conditions: their kinds belong in no front-end column.
 # Without them the matrix reads as "no language can do docs", which is exactly backwards.
