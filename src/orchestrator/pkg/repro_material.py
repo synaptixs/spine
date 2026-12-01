@@ -42,14 +42,17 @@ one definition.
 **A name the ticket's example uses (B204, SSPN-446).** Across the whole ticket, B94 counted only what
 the ticket *defines*. Real reports show their example by *using* names: a keyword argument
 (`filter(product_id="")`), an attribute their own class reads (`self.random_attr`), a table in the SQL
-they quote, a frame in their traceback. :func:`reporter_example_names` reads those, from example
-*material* only: a prompt line, a line that parses as a statement (in a fence or not), an upper-case
-SQL statement, a traceback frame, and the quoted names of an error line. Never prose, a markdown
-heading, a bullet list, a name alone on its line, or a link, which is where a false premise is stated;
-nor a fence's console output (D13), where the program, not the reporter, is talking. In a
-criterion, :func:`example_quoted_names` reads a quoted name after "e.g.", "for example" or "such as".
-The cost, stated here so it stays visible: an example that calls a repository function that does not
-exist, with a criterion that claims it, no longer parks. The binder alone uses these; the intake
+they quote, a frame in their traceback. :func:`reporter_example_names` reads those from example
+*code* only: a line that parses as a statement (in a fence or not), the code after a prompt, an
+upper-case SQL statement, a traceback frame's file stem and function. Never prose, a markdown heading,
+a label (`Component: GhostTotals`), a bullet list, a name alone on its line, or a link, which is where a
+false premise is stated; nor program output (a session's output, an error line, a fence's log), where
+the program, not the reporter, is talking. The binder matches these names *exactly*: a used
+`OrderTotals` does not cover a claim about `OrderTotals.ghost_recompute`. In a criterion,
+:func:`example_quoted_names` reads a name in quote marks (not backticks, which is how a criterion
+writes a claim) in the clause after "e.g.", "for example" or "such as". The cost, stated here so it
+stays visible: an example that calls a repository function that does not exist, with a criterion
+that claims exactly that name, no longer parks. The binder alone uses these; the intake
 scorer keeps :func:`reporter_defined_names`, so its past scores stay comparable, and may adopt this
 later.
 
@@ -121,9 +124,10 @@ def reporter_defined_names(text: str) -> frozenset[str]:
     """Names ``text`` *defines*: assignment targets, `def`/`class` names and their parameters.
 
     The narrow half of :func:`reporter_owned_names`, for text that is not one criterion. Run over a
-    whole ticket, quotes in error lines, URLs and SQL would also mark a standard-library name that
-    the ticket merely links to (`.../constants.html#None`) as the reporter's, so only a definition
-    counts there (B94).
+    whole ticket, quotes in error lines and URLs would also mark a standard-library name that the
+    ticket merely links to (`.../constants.html#None`) as the reporter's, so only a definition counts
+    there (B94). What the ticket's example code *uses* is :func:`reporter_example_names` (B204),
+    which the binder matches exactly rather than by first segment.
     """
     defined: set[str] = set()
     for match in _ASSIGN.finditer(text):
@@ -274,65 +278,98 @@ def partition_reproduction(criteria: Iterable[str]) -> tuple[list[str], list[str
 # A traceback frame: `File "/app/x/cycle_data.py", line 62, in handle`.
 _FRAME = re.compile(r'^[ \t]*File "([^"\n]+)", line \d+(?:, in ([A-Za-z_<>][A-Za-z0-9_<>]*))?')
 _ERROR_LINE_START = re.compile(rf"^[ \t]*{_ERROR_LINE}")
-_EXAMPLE_MARKER = re.compile(r"(?<![A-Za-z])(?:e\.g\.?|eg\b\.?|for example|such as)", re.IGNORECASE)
-# The clause a marker governs ends at a closing bracket, a semicolon, a line end or a full stop.
-_CLAUSE_END = re.compile(r"[)\];\n]|\.(?:\s|$)")
-_ANY_QUOTE = "'\"`\u2018\u2019\u201c\u201d"
+_EXAMPLE_MARKER = re.compile(r"(?<![A-Za-z])(?:e\.g\.?|eg\b\.?|for example\b|such as\b)", re.IGNORECASE)
+# The clause a marker governs ends at a closing bracket, a comma, a semicolon, a line end or a full stop.
+_CLAUSE_END = re.compile(r"[)\],;\n]|\.(?:\s|$)")
+# Quote marks, not the backtick: a criterion writes its *claims* in backticks (`GhostTotals.recompute`).
+_ANY_QUOTE = "'\"\u2018\u2019\u201c\u201d"
+# A markdown bullet: `- GhostTotals.recompute` parses as a unary minus, but it is a list item.
+_BULLET = re.compile(r"^[-*+][ \t]")
 _QUOTED_NAME = re.compile(rf"[{_ANY_QUOTE}]({_IDENT}(?:\.{_IDENT})*)[{_ANY_QUOTE}]")
 
 
 def _sql_statement(lines: list[str], start: int) -> tuple[str, int]:
-    """The statement opening at ``lines[start]``, through the line its brackets balance on."""
+    """The statement opening at ``lines[start]``: through the line its brackets balance on, and never past
+    a blank line or a fence, so a truncated `IN (1, 2, 3` does not take the rest of the ticket with it."""
     depth, end = 0, start
-    for end in range(start, len(lines)):
-        depth += lines[end].count("(") - lines[end].count(")")
+    for index in range(start, len(lines)):
+        if index > start and (not lines[index].strip() or _FENCE.match(lines[index])):
+            break
+        end = index
+        depth += lines[index].count("(") - lines[index].count(")")
         if depth <= 0:
             break
     return "\n".join(lines[start : end + 1]), end
 
 
-def reporter_example_names(text: str) -> frozenset[str]:
-    """Names the ticket's example *material* uses: the reporter's, though nothing defines them (B204).
+def _example_statement(stripped: str) -> bool:
+    """A statement of example code, not a label (`Component: GhostTotals`) or a bullet that happens to parse.
 
-    Read from: a prompt line (`>>>`, `...`, `In [n]:`, `$ `); a line that parses as a statement
-    (:func:`_parses_as_code` refuses a bare name, constant or comparison, so `GhostTotals is broken` is
-    prose); an upper-case SQL statement through its closing bracket; a traceback frame's path and
-    function; and the quoted names of an error line. Not read: prose, a markdown heading, a bullet list,
-    a link, where a false premise is stated; nor a fence's console output (D13). A fence is read by the
-    same rules as any other line: its code is the reporter's example, its log is the program talking,
-    and a log can name the repository's own symbols (`failed to import GhostTotals`).
+    `Name: anything` with no value parses as a bare annotation; in a ticket it is a label or a sentence
+    (`Note: GhostTotals is broken`), so it is refused here and only here (``is_reproduction`` keeps its rule).
+    """
+    if _BULLET.match(stripped):
+        return False
+    try:
+        body = ast.parse(stripped).body
+    except (SyntaxError, ValueError):
+        body = []
+    if len(body) == 1 and isinstance(body[0], ast.AnnAssign) and body[0].value is None:
+        return False
+    return _is_statement(stripped)
+
+
+def _frame_names(path: str, function: str | None) -> set[str]:
+    """A traceback frame's file stem and function (`cycle_data`, `handle`); not its directories, which
+    name packages (`django`, `db`) that a criterion's real claims hang off."""
+    stem = re.split(r"[\\/]", path)[-1].rsplit(".", 1)[0]
+    return {name for name in (stem, function) if name and _IDENT_RE.fullmatch(name)}
+
+
+def reporter_example_names(text: str) -> frozenset[str]:
+    """Names the ticket's example *code* uses: the reporter's, though nothing defines them (B204).
+
+    Read from: a line that parses as a statement, in a fence or not (:func:`_parses_as_code` refuses a
+    bare name, constant or comparison, so `GhostTotals is broken` is prose; a label such as
+    `Component: GhostTotals` and a bullet are refused too); the code after a prompt (`>>>`, `In [n]:`,
+    `$ `, and `...` inside a session); an upper-case SQL statement, not past a blank line; and a
+    traceback frame's file stem and function. Not read: prose, a markdown heading, a bullet list, a link,
+    where a false premise is stated; nor program output (D13, D14): a session's output, an error line, a
+    fence's log, which can name the repository's own symbols (`failed to import GhostTotals`).
+
+    The binder matches these names exactly. B94's first-segment rule (`custom_coord.prop`) is for names
+    the ticket *defines*; a used name such as `OrderTotals` must not cover `OrderTotals.ghost_recompute`.
     """
     names: set[str] = set()
     lines = text.splitlines()
     skip_to = -1
+    session = False  # the lines after a prompt are its output, up to a blank line or a fence
     for i, line in enumerate(lines):
-        if i <= skip_to or _FENCE.match(line):
+        if i <= skip_to:
+            continue
+        stripped = line.strip()
+        if not stripped or _FENCE.match(line):
+            session = False
             continue
         frame = _FRAME.match(line)
         if frame:
-            names.update(_IDENT_RE.findall(frame.group(1)))
-            if frame.group(2):
-                names.add(frame.group(2))
-            continue
-        if _ERROR_LINE_START.match(line):
-            for quoted in _QUOTED.findall(line):
-                names.update(_IDENT_RE.findall(quoted))
-            continue
-        stripped = line.strip()
-        if not stripped:
+            names.update(_frame_names(frame.group(1), frame.group(2)))
             continue
         prompt = _PROMPT.match(line)
         if prompt:
-            if not stripped.startswith("Out["):
+            continuation = stripped.startswith("...")
+            if not stripped.startswith("Out[") and (session or not continuation):
                 names.update(_IDENT_RE.findall(line[prompt.end() :]))
+            session = session or not continuation
             continue
+        if session or _ERROR_LINE_START.match(line):
+            continue  # program output, not the reporter's code (D14)
         sql = _SQL.match(line)
-        if sql and sql.group(0).strip().isupper():
+        if sql and sql.group(0).strip().isupper() and not line[sql.end() :].lstrip().startswith(":"):
             statement, skip_to = _sql_statement(lines, i)
             names.update(_IDENT_RE.findall(statement))
             continue
-        # A `#` line (a markdown heading) needs no test of its own: a comment parses as no statement.
-        if _is_statement(stripped):
+        if _example_statement(stripped):
             names.update(_IDENT_RE.findall(stripped))
     return frozenset(names)
 
