@@ -30,6 +30,7 @@ only on a ticket whose subject is code that already exists:
 | names a symbol/file with **code intent** that resolves to nothing | `unbound` | **on a bug** |
 | prose, or a mention that cannot carry code intent | `no-claim` | no |
 | the reporter's own example: a name defined, error-quoted, in a URL or in SQL | `no-claim` | no |
+| a name the ticket's example code uses (exactly), or one quoted after "e.g." (B204) | `no-claim` | no |
 | a name that cannot be the repository's: a builtin, a stdlib name, a non-source path | `no-claim` | no |
 
 The middle row is a false premise on a bug and the *deliverable* on an enhancement — the same
@@ -60,8 +61,10 @@ from orchestrator.pkg import FactStore
 from orchestrator.pkg.docs import DocPage, DocReconciler, MentionKind, extract_mentions
 from orchestrator.pkg.repro_material import (
     classify_name,
+    example_quoted_names,
     is_reproduction,
     reporter_defined_names,
+    reporter_example_names,
     reporter_owned_names,
 )
 
@@ -213,8 +216,10 @@ def bind_criteria(
 
     ``ticket_text`` is the whole ticket as the source wrote it (B94). A name the reporter *defines*
     (an assignment target, a `def` or `class`) anywhere in it — not only inside one criterion — is
-    the reporter's example in every criterion that uses it; ownership still only ever removes an
-    *unresolved* name.
+    the reporter's example in every criterion that uses it, and so is a dotted name hanging off it.
+    A name the ticket's example *code* uses (B204: a keyword argument, an attribute, a SQL table, a
+    traceback frame) is the reporter's too, matched exactly; so is a name quoted after "e.g." in the
+    criterion. Ownership still only ever removes an *unresolved* name.
 
     ``evidence_files`` are the files the ticket's Evidence says it lands on; an anchor inside
     one is flagged, because a criterion that binds *where the ticket actually is* is stronger
@@ -226,7 +231,11 @@ def bind_criteria(
 
     reconciler = DocReconciler.from_nodes(store.nodes, repo_root=root)
     landing = {str(f) for f in evidence_files}
+    # B94: what the ticket defines (matched whole or by first segment, `custom_coord.prop`).
     ticket_owned = reporter_defined_names(ticket_text) if ticket_text else frozenset()
+    # B204: what its example code uses, matched *exactly*: a used `OrderTotals` must not cover the claim
+    # `OrderTotals.ghost_recompute`. Prose and program output never count.
+    ticket_example = reporter_example_names(ticket_text) if ticket_text else frozenset()
     rows: list[CriterionBinding] = []
 
     for text in criteria:
@@ -238,6 +247,8 @@ def bind_criteria(
         foreign: list[str] = []
         had_claim = False
         owned = reporter_owned_names(text) | ticket_owned
+        # B204: and a name quoted after "e.g." in the criterion illustrates a shape; it claims nothing.
+        example = example_quoted_names(text) | ticket_example
 
         for mention in mentions:
             binding = reconciler.bind(mention)
@@ -246,9 +257,10 @@ def bind_criteria(
             # module exists to avoid.
             claimable = reconciler._can_drift(mention)  # noqa: SLF001
             # B93: a name the criterion itself defines, quotes in an error line, or takes from a
-            # URL or a SQL statement is the reporter's example, not a claim about this repository.
+            # URL or a SQL statement is the reporter's example, not a claim about this repository;
+            # B94/B204: so is one the ticket defines, or its example code uses (that one exactly).
             # Only an *unresolved* name is affected: one the graph holds still binds.
-            reporters_name = claimable and _is_reporters(mention.text, owned)
+            reporters_name = claimable and (mention.text in example or _is_reporters(mention.text, owned))
             # SSPN-218: an unresolved builtin, standard-library name or non-source path is not code this
             # repository could hold, so it is no claim about it. Asked of unresolved names only.
             not_repos = (
