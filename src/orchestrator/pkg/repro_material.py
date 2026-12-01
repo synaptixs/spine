@@ -14,7 +14,7 @@ false premise ("`OrderTotals` is recalculated" against a repo with no `OrderTota
 here guesses from a criterion's *shape*. A name is the reporter's only when the criterion text
 itself shows it: it is **defined** there (an assignment target, a `def`/`class` name or its
 parameters), **quoted in an error line** (`'custom_coord' object ...`), part of a **URL**, or
-inside a **SQL statement**. A name that is merely *used* (`ghost_helper` in
+inside a **SQL statement**. A name the criterion merely *uses* (`ghost_helper` in
 `result = ghost_helper(x)`) stays a claim, and ownership only ever removes an *unresolved* name:
 a repository symbol quoted in an error line still binds.
 
@@ -39,6 +39,20 @@ that looks like repository code (`ghost_helper`, `django/db/nope.py`) stays a cl
 name is ever asked: a repository symbol named `format` still binds. The scorer and the gate share this
 one definition.
 
+**A name the ticket's example uses (B204, SSPN-446).** Across the whole ticket, B94 counted only what
+the ticket *defines*. Real reports show their example by *using* names: a keyword argument
+(`filter(product_id="")`), an attribute their own class reads (`self.random_attr`), a table in the SQL
+they quote, a frame in their traceback. :func:`reporter_example_names` reads those, from example
+*material* only: a prompt line, a line that parses as a statement (in a fence or not), an upper-case
+SQL statement, a traceback frame, and the quoted names of an error line. Never prose, a markdown
+heading, a bullet list, a name alone on its line, or a link, which is where a false premise is stated;
+nor a fence's console output (D13), where the program, not the reporter, is talking. In a
+criterion, :func:`example_quoted_names` reads a quoted name after "e.g.", "for example" or "such as".
+The cost, stated here so it stays visible: an example that calls a repository function that does not
+exist, with a criterion that claims it, no longer parks. The binder alone uses these; the intake
+scorer keeps :func:`reporter_defined_names`, so its past scores stay comparable, and may adopt this
+later.
+
 Pure functions, no I/O: same text in, same answer out.
 """
 
@@ -54,10 +68,12 @@ from typing import Literal
 __all__ = [
     "Origin",
     "classify_name",
+    "example_quoted_names",
     "is_reproduction",
     "is_transcript",
     "partition_reproduction",
     "reporter_defined_names",
+    "reporter_example_names",
     "reporter_owned_names",
 ]
 
@@ -186,6 +202,18 @@ def _parses_as_code(source: str) -> bool:
     return any(isinstance(node, _CODE_NODES) for node in ast.walk(tree))
 
 
+def _is_statement(stripped: str) -> bool:
+    """Does one stripped line parse as a statement, a block header (`with x():`) included?"""
+    if _parses_as_code(stripped):
+        return True
+    if stripped.endswith(":") or re.search(r":[ \t]*#", stripped):
+        # `if value in allowed: # note` — a block header with its comment; a dummy body makes it parse.
+        header = re.sub(r"[ \t]*#.*$", "", stripped).rstrip()
+        if header.endswith(":") and _parses_as_code(header + "\n pass"):
+            return True
+    return False
+
+
 def _is_code_line(line: str, *, session: bool) -> bool:
     stripped = line.strip()
     if not stripped:
@@ -194,13 +222,8 @@ def _is_code_line(line: str, *, session: bool) -> bool:
         return True
     if _TRANSCRIPT_LINE.match(line):
         return True
-    if _parses_as_code(stripped):
+    if _is_statement(stripped):
         return True
-    if stripped.endswith(":") or re.search(r":[ \t]*#", stripped):
-        # `if value in allowed: # note` — a block header with its comment; a dummy body makes it parse.
-        header = re.sub(r"[ \t]*#.*$", "", stripped).rstrip()
-        if header.endswith(":") and _parses_as_code(header + "\n pass"):
-            return True
     # Inside a session or a fence the lines between prompts are output: values, reprs, words.
     # Three plain words in a row is a sentence, not output: `which should be` ends the session.
     words = [w for w in stripped.split() if re.fullmatch(r"[A-Za-z]+[,.]?", w)]
@@ -246,6 +269,88 @@ def partition_reproduction(criteria: Iterable[str]) -> tuple[list[str], list[str
     for item in criteria:
         (reproduction if is_reproduction(item) else requirements).append(item)
     return requirements, reproduction
+
+
+# A traceback frame: `File "/app/x/cycle_data.py", line 62, in handle`.
+_FRAME = re.compile(r'^[ \t]*File "([^"\n]+)", line \d+(?:, in ([A-Za-z_<>][A-Za-z0-9_<>]*))?')
+_ERROR_LINE_START = re.compile(rf"^[ \t]*{_ERROR_LINE}")
+_EXAMPLE_MARKER = re.compile(r"(?<![A-Za-z])(?:e\.g\.?|eg\b\.?|for example|such as)", re.IGNORECASE)
+# The clause a marker governs ends at a closing bracket, a semicolon, a line end or a full stop.
+_CLAUSE_END = re.compile(r"[)\];\n]|\.(?:\s|$)")
+_ANY_QUOTE = "'\"`\u2018\u2019\u201c\u201d"
+_QUOTED_NAME = re.compile(rf"[{_ANY_QUOTE}]({_IDENT}(?:\.{_IDENT})*)[{_ANY_QUOTE}]")
+
+
+def _sql_statement(lines: list[str], start: int) -> tuple[str, int]:
+    """The statement opening at ``lines[start]``, through the line its brackets balance on."""
+    depth, end = 0, start
+    for end in range(start, len(lines)):
+        depth += lines[end].count("(") - lines[end].count(")")
+        if depth <= 0:
+            break
+    return "\n".join(lines[start : end + 1]), end
+
+
+def reporter_example_names(text: str) -> frozenset[str]:
+    """Names the ticket's example *material* uses: the reporter's, though nothing defines them (B204).
+
+    Read from: a prompt line (`>>>`, `...`, `In [n]:`, `$ `); a line that parses as a statement
+    (:func:`_parses_as_code` refuses a bare name, constant or comparison, so `GhostTotals is broken` is
+    prose); an upper-case SQL statement through its closing bracket; a traceback frame's path and
+    function; and the quoted names of an error line. Not read: prose, a markdown heading, a bullet list,
+    a link, where a false premise is stated; nor a fence's console output (D13). A fence is read by the
+    same rules as any other line: its code is the reporter's example, its log is the program talking,
+    and a log can name the repository's own symbols (`failed to import GhostTotals`).
+    """
+    names: set[str] = set()
+    lines = text.splitlines()
+    skip_to = -1
+    for i, line in enumerate(lines):
+        if i <= skip_to or _FENCE.match(line):
+            continue
+        frame = _FRAME.match(line)
+        if frame:
+            names.update(_IDENT_RE.findall(frame.group(1)))
+            if frame.group(2):
+                names.add(frame.group(2))
+            continue
+        if _ERROR_LINE_START.match(line):
+            for quoted in _QUOTED.findall(line):
+                names.update(_IDENT_RE.findall(quoted))
+            continue
+        stripped = line.strip()
+        if not stripped:
+            continue
+        prompt = _PROMPT.match(line)
+        if prompt:
+            if not stripped.startswith("Out["):
+                names.update(_IDENT_RE.findall(line[prompt.end() :]))
+            continue
+        sql = _SQL.match(line)
+        if sql and sql.group(0).strip().isupper():
+            statement, skip_to = _sql_statement(lines, i)
+            names.update(_IDENT_RE.findall(statement))
+            continue
+        # A `#` line (a markdown heading) needs no test of its own: a comment parses as no statement.
+        if _is_statement(stripped):
+            names.update(_IDENT_RE.findall(stripped))
+    return frozenset(names)
+
+
+def example_quoted_names(criterion: str) -> frozenset[str]:
+    """Names quoted, in any quote mark, in the clause after "e.g.", "for example" or "such as" (B204).
+
+    `the fully qualified field name (e.g. “my_table”.”my_field”)` illustrates a shape; the names in it
+    are placeholders, not claims. A quote before the marker, or after "like", is not read.
+    """
+    names: set[str] = set()
+    for marker in _EXAMPLE_MARKER.finditer(criterion):
+        rest = criterion[marker.end() :]
+        end = _CLAUSE_END.search(rest)
+        for quoted in _QUOTED_NAME.findall(rest[: end.start()] if end else rest):
+            names.add(quoted)
+            names.update(_IDENT_RE.findall(quoted))
+    return frozenset(names)
 
 
 def _is_data_path(name: str) -> bool:

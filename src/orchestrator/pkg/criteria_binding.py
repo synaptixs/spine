@@ -60,8 +60,10 @@ from orchestrator.pkg import FactStore
 from orchestrator.pkg.docs import DocPage, DocReconciler, MentionKind, extract_mentions
 from orchestrator.pkg.repro_material import (
     classify_name,
+    example_quoted_names,
     is_reproduction,
     reporter_defined_names,
+    reporter_example_names,
     reporter_owned_names,
 )
 
@@ -226,7 +228,12 @@ def bind_criteria(
 
     reconciler = DocReconciler.from_nodes(store.nodes, repo_root=root)
     landing = {str(f) for f in evidence_files}
-    ticket_owned = reporter_defined_names(ticket_text) if ticket_text else frozenset()
+    # B94: what the ticket defines; B204: and what its example material uses. Prose never counts.
+    ticket_owned = (
+        reporter_defined_names(ticket_text) | reporter_example_names(ticket_text)
+        if ticket_text
+        else frozenset()
+    )
     rows: list[CriterionBinding] = []
 
     for text in criteria:
@@ -237,7 +244,8 @@ def bind_criteria(
         reporters: list[str] = []
         foreign: list[str] = []
         had_claim = False
-        owned = reporter_owned_names(text) | ticket_owned
+        # B204: a name quoted after "e.g." in the criterion illustrates a shape, it claims nothing.
+        owned = reporter_owned_names(text) | example_quoted_names(text) | ticket_owned
 
         for mention in mentions:
             binding = reconciler.bind(mention)
