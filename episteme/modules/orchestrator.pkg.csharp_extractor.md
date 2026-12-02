@@ -117,7 +117,7 @@
 
 [`src/orchestrator/pkg/csharp_extractor.py:1393`](../../src/orchestrator/pkg/csharp_extractor.py#L1393)
 
-- **Called by** (2): [`_extract_source`](../../src/orchestrator/pkg/csharp_extractor.py#L220), [`_parser_for`](../../src/orchestrator/pkg/scope.py#L662)
+- **Called by** (2): [`_extract_source`](../../src/orchestrator/pkg/csharp_extractor.py#L220), [`_parser_for`](../../src/orchestrator/pkg/scope.py#L768)
 - **Calls** (3): `language`, `tree_sitter.Language`, `tree_sitter.Parser`
 
 ### `_endpoint_edges`

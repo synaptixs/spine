@@ -50,7 +50,7 @@
 
 [`src/orchestrator/pkg/c_extractor.py:546`](../../src/orchestrator/pkg/c_extractor.py#L546)
 
-- **Called by** (3): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L662), [`extract`](../../src/orchestrator/pkg/c_extractor.py#L83), [`infer_include_roots`](../../src/orchestrator/pkg/clang_includes.py#L16)
+- **Called by** (3): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L768), [`extract`](../../src/orchestrator/pkg/c_extractor.py#L83), [`infer_include_roots`](../../src/orchestrator/pkg/clang_includes.py#L16)
 - **Calls** (3): `language`, `tree_sitter.Language`, `tree_sitter.Parser`
 
 ### `_calls_in`
@@ -165,7 +165,7 @@
 
 [`src/orchestrator/pkg/c_extractor.py:567`](../../src/orchestrator/pkg/c_extractor.py#L567)
 
-- **Called by** (2 production · 2 test): [`extract`](../../src/orchestrator/pkg/extractor.py#L811), [`language_file_counts`](../../src/orchestrator/catalog/profile.py#L115), [`test_c_only_header_routing_is_unchanged`](../../tests/pkg/test_c_extractor.py#L203), [`test_header_routing_angle_includes_and_ambiguous_names`](../../tests/pkg/test_cpp_extractor.py#L206)
+- **Called by** (2 production · 2 test): [`extract`](../../src/orchestrator/pkg/extractor.py#L815), [`language_file_counts`](../../src/orchestrator/catalog/profile.py#L119), [`test_c_only_header_routing_is_unchanged`](../../tests/pkg/test_c_extractor.py#L203), [`test_header_routing_angle_includes_and_ambiguous_names`](../../tests/pkg/test_cpp_extractor.py#L206)
 - **Calls** (4): [`_cpp_parser`](../../src/orchestrator/pkg/cpp_extractor.py#L560), [`_resolve_include`](../../src/orchestrator/pkg/c_extractor.py#L342), [`_text`](../../src/orchestrator/pkg/c_extractor.py#L540), `pathlib.Path`
 - **Documented in**: `docs/evals/clang-semantic-ab-harness.txt`, `docs/evals/clang-semantic-step3b-harness.txt`, `docs/evals/clang-semantic-step45-gap-review.md#codeql-discussions`
 

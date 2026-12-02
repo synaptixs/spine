@@ -5,7 +5,7 @@
 
 **Source:** [`src/orchestrator/pkg/scope.py`](../../src/orchestrator/pkg/scope.py)
 
-12 types · 11 functions · python
+13 types · 14 functions · python
 
 ## Changing this safely
 
@@ -13,16 +13,16 @@
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`_text`](../../src/orchestrator/pkg/scope.py#L139) — reaches **19** symbols · **no test path visible**
-- [`_Open`](../../src/orchestrator/pkg/scope.py#L144) — reaches **4** symbols
-- [`FileScopes`](../../src/orchestrator/pkg/scope.py#L94) — reaches **3** symbols
-- [`Scope`](../../src/orchestrator/pkg/scope.py#L64) — reaches **3** symbols
-- [`_declarator_name`](../../src/orchestrator/pkg/scope.py#L498) — reaches **2** symbols · **no test path visible**
-- [`_named_fields`](../../src/orchestrator/pkg/scope.py#L215) — reaches **2** symbols · **no test path visible**
-- [`_own_name`](../../src/orchestrator/pkg/scope.py#L329) — reaches **2** symbols · **no test path visible**
-- [`_parser_for`](../../src/orchestrator/pkg/scope.py#L662) — reaches **2** symbols
+- [`_text`](../../src/orchestrator/pkg/scope.py#L140) — reaches **24** symbols · **no test path visible**
+- [`_Open`](../../src/orchestrator/pkg/scope.py#L145) — reaches **4** symbols
+- [`FileScopes`](../../src/orchestrator/pkg/scope.py#L95) — reaches **3** symbols
+- [`Scope`](../../src/orchestrator/pkg/scope.py#L65) — reaches **3** symbols
+- [`_declarator_name`](../../src/orchestrator/pkg/scope.py#L499) — reaches **2** symbols · **no test path visible**
+- [`_named_fields`](../../src/orchestrator/pkg/scope.py#L216) — reaches **2** symbols · **no test path visible**
+- [`_own_name`](../../src/orchestrator/pkg/scope.py#L330) — reaches **2** symbols · **no test path visible**
+- [`_parser_for`](../../src/orchestrator/pkg/scope.py#L768) — reaches **2** symbols
 
-_10 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
+_13 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
 ## Documented in
 
@@ -32,81 +32,87 @@ _10 of the symbols other code depends on here have no test path the graph can se
 
 ### `BareCall`
 
-[`src/orchestrator/pkg/scope.py:82`](../../src/orchestrator/pkg/scope.py#L82)
+[`src/orchestrator/pkg/scope.py:83`](../../src/orchestrator/pkg/scope.py#L83)
 
-- **Called by** (1): [`visit`](../../src/orchestrator/pkg/scope.py#L160)
+- **Called by** (1): [`visit`](../../src/orchestrator/pkg/scope.py#L161)
 - **Fields**: `line`, `name`
 
 ### `Binding`
 
-[`src/orchestrator/pkg/scope.py:43`](../../src/orchestrator/pkg/scope.py#L43)
+[`src/orchestrator/pkg/scope.py:44`](../../src/orchestrator/pkg/scope.py#L44)
 
-- **Called by** (1): [`visit`](../../src/orchestrator/pkg/scope.py#L160)
+- **Called by** (1): [`visit`](../../src/orchestrator/pkg/scope.py#L161)
 - **Fields**: `line`, `name`
 
 ### `FileScopes`
 
-[`src/orchestrator/pkg/scope.py:94`](../../src/orchestrator/pkg/scope.py#L94)
+[`src/orchestrator/pkg/scope.py:95`](../../src/orchestrator/pkg/scope.py#L95)
 
-- **Called by** (1): [`collect`](../../src/orchestrator/pkg/scope.py#L151)
+- **Called by** (1): [`collect`](../../src/orchestrator/pkg/scope.py#L152)
 - **Fields**: `calls`, `scopes`
 
 ### `Scope`
 
-[`src/orchestrator/pkg/scope.py:64`](../../src/orchestrator/pkg/scope.py#L64)
+[`src/orchestrator/pkg/scope.py:65`](../../src/orchestrator/pkg/scope.py#L65)
 
-- **Called by** (1): [`collect`](../../src/orchestrator/pkg/scope.py#L151)
+- **Called by** (1): [`collect`](../../src/orchestrator/pkg/scope.py#L152)
 - **Fields**: `bindings`, `end`, `local`, `start`
 
 ### `_CFamily`
 
-[`src/orchestrator/pkg/scope.py:530`](../../src/orchestrator/pkg/scope.py#L530)
+[`src/orchestrator/pkg/scope.py:531`](../../src/orchestrator/pkg/scope.py#L531)
 
 - **Fields**: `call_nodes`, `scope_nodes`
 - **Documented in**: `docs/specs/kotlin-support-roadmap.md#maintainer-review-2026-09-17-the-fabrication-class`
 
 ### `_CSharp`
 
-[`src/orchestrator/pkg/scope.py:438`](../../src/orchestrator/pkg/scope.py#L438)
+[`src/orchestrator/pkg/scope.py:439`](../../src/orchestrator/pkg/scope.py#L439)
 
 - **Fields**: `call_nodes`, `scope_nodes`
 
 ### `_Go`
 
-[`src/orchestrator/pkg/scope.py:298`](../../src/orchestrator/pkg/scope.py#L298)
+[`src/orchestrator/pkg/scope.py:299`](../../src/orchestrator/pkg/scope.py#L299)
 
 - **Fields**: `call_nodes`, `scope_nodes`
 
 ### `_Kotlin`
 
-[`src/orchestrator/pkg/scope.py:343`](../../src/orchestrator/pkg/scope.py#L343)
+[`src/orchestrator/pkg/scope.py:344`](../../src/orchestrator/pkg/scope.py#L344)
 
 - **Fields**: `call_nodes`, `scope_nodes`
 - **Documented in**: `docs/specs/kotlin-support-roadmap.md#0-decisions-surfaced-up-front`, `docs/specs/kotlin-support-roadmap.md#32-calls-p2-the-typed-receiver-language`, `docs/specs/kotlin-support-roadmap.md#5-phases-the-living-table`
 
 ### `_Lang`
 
-[`src/orchestrator/pkg/scope.py:121`](../../src/orchestrator/pkg/scope.py#L121)
+[`src/orchestrator/pkg/scope.py:122`](../../src/orchestrator/pkg/scope.py#L122)
 
 - **Extends** (1): `typing.Protocol`
 - **Fields**: `call_nodes`, `scope_nodes`
 
 ### `_Open`
 
-[`src/orchestrator/pkg/scope.py:144`](../../src/orchestrator/pkg/scope.py#L144)
+[`src/orchestrator/pkg/scope.py:145`](../../src/orchestrator/pkg/scope.py#L145)
 
-- **Called by** (2): [`collect`](../../src/orchestrator/pkg/scope.py#L151), [`visit`](../../src/orchestrator/pkg/scope.py#L160)
+- **Called by** (2): [`collect`](../../src/orchestrator/pkg/scope.py#L152), [`visit`](../../src/orchestrator/pkg/scope.py#L161)
 - **Fields**: `bindings`, `end`, `local`, `start`
+
+### `_Ruby`
+
+[`src/orchestrator/pkg/scope.py:688`](../../src/orchestrator/pkg/scope.py#L688)
+
+- **Fields**: `call_nodes`, `scope_nodes`
 
 ### `_Rust`
 
-[`src/orchestrator/pkg/scope.py:566`](../../src/orchestrator/pkg/scope.py#L566)
+[`src/orchestrator/pkg/scope.py:567`](../../src/orchestrator/pkg/scope.py#L567)
 
 - **Fields**: `call_nodes`, `scope_nodes`
 
 ### `_TypeScript`
 
-[`src/orchestrator/pkg/scope.py:250`](../../src/orchestrator/pkg/scope.py#L250)
+[`src/orchestrator/pkg/scope.py:251`](../../src/orchestrator/pkg/scope.py#L251)
 
 - **Fields**: `call_nodes`, `scope_nodes`
 
@@ -114,82 +120,102 @@ _10 of the symbols other code depends on here have no test path the graph can se
 
 ### `_c_parameters`
 
-[`src/orchestrator/pkg/scope.py:517`](../../src/orchestrator/pkg/scope.py#L517)
+[`src/orchestrator/pkg/scope.py:518`](../../src/orchestrator/pkg/scope.py#L518)
 
-- **Called by** (1): [`params`](../../src/orchestrator/pkg/scope.py#L536)
+- **Called by** (1): [`params`](../../src/orchestrator/pkg/scope.py#L537)
 
 ### `_declarator_name`
 
-[`src/orchestrator/pkg/scope.py:498`](../../src/orchestrator/pkg/scope.py#L498)
+[`src/orchestrator/pkg/scope.py:499`](../../src/orchestrator/pkg/scope.py#L499)
 
-- **Called by** (2): [`declares`](../../src/orchestrator/pkg/scope.py#L547), [`params`](../../src/orchestrator/pkg/scope.py#L536)
-- **Calls** (1): [`_text`](../../src/orchestrator/pkg/scope.py#L139)
+- **Called by** (2): [`declares`](../../src/orchestrator/pkg/scope.py#L548), [`params`](../../src/orchestrator/pkg/scope.py#L537)
+- **Calls** (1): [`_text`](../../src/orchestrator/pkg/scope.py#L140)
 
 ### `_idents`
 
-[`src/orchestrator/pkg/scope.py:199`](../../src/orchestrator/pkg/scope.py#L199)
+[`src/orchestrator/pkg/scope.py:200`](../../src/orchestrator/pkg/scope.py#L200)
 
-- **Called by** (2): [`_idents`](../../src/orchestrator/pkg/scope.py#L199), [`declares`](../../src/orchestrator/pkg/scope.py#L314)
-- **Calls** (2): [`_idents`](../../src/orchestrator/pkg/scope.py#L199), [`_text`](../../src/orchestrator/pkg/scope.py#L139)
+- **Called by** (2): [`_idents`](../../src/orchestrator/pkg/scope.py#L200), [`declares`](../../src/orchestrator/pkg/scope.py#L315)
+- **Calls** (2): [`_idents`](../../src/orchestrator/pkg/scope.py#L200), [`_text`](../../src/orchestrator/pkg/scope.py#L140)
 
 ### `_named_fields`
 
-[`src/orchestrator/pkg/scope.py:215`](../../src/orchestrator/pkg/scope.py#L215)
+[`src/orchestrator/pkg/scope.py:216`](../../src/orchestrator/pkg/scope.py#L216)
 
-- **Called by** (2): [`declares`](../../src/orchestrator/pkg/scope.py#L314), [`params`](../../src/orchestrator/pkg/scope.py#L302)
-- **Calls** (1): [`_text`](../../src/orchestrator/pkg/scope.py#L139)
+- **Called by** (2): [`declares`](../../src/orchestrator/pkg/scope.py#L315), [`params`](../../src/orchestrator/pkg/scope.py#L303)
+- **Calls** (1): [`_text`](../../src/orchestrator/pkg/scope.py#L140)
 
 ### `_own_name`
 
-[`src/orchestrator/pkg/scope.py:329`](../../src/orchestrator/pkg/scope.py#L329)
+[`src/orchestrator/pkg/scope.py:330`](../../src/orchestrator/pkg/scope.py#L330)
 
-- **Called by** (2): [`declares`](../../src/orchestrator/pkg/scope.py#L412), [`params`](../../src/orchestrator/pkg/scope.py#L375)
-- **Calls** (1): [`_text`](../../src/orchestrator/pkg/scope.py#L139)
+- **Called by** (2): [`declares`](../../src/orchestrator/pkg/scope.py#L413), [`params`](../../src/orchestrator/pkg/scope.py#L376)
+- **Calls** (1): [`_text`](../../src/orchestrator/pkg/scope.py#L140)
 
 ### `_parser_for`
 
-[`src/orchestrator/pkg/scope.py:662`](../../src/orchestrator/pkg/scope.py#L662)
+[`src/orchestrator/pkg/scope.py:768`](../../src/orchestrator/pkg/scope.py#L768)
 
-- **Called by** (1): [`scopes_for_source`](../../src/orchestrator/pkg/scope.py#L695)
-- **Calls** (7): [`_c_parser`](../../src/orchestrator/pkg/c_extractor.py#L546), [`_cpp_parser`](../../src/orchestrator/pkg/cpp_extractor.py#L560), [`_csharp_parser`](../../src/orchestrator/pkg/csharp_extractor.py#L1393), [`_go_parser`](../../src/orchestrator/pkg/go_extractor.py#L514), [`_kotlin_parser`](../../src/orchestrator/pkg/kotlin_extractor.py#L2116), [`_parser`](../../src/orchestrator/pkg/rust_extractor.py#L22), [`_ts_parser`](../../src/orchestrator/pkg/typescript_extractor.py#L1376)
+- **Called by** (1): [`scopes_for_source`](../../src/orchestrator/pkg/scope.py#L805)
+- **Calls** (8): [`_c_parser`](../../src/orchestrator/pkg/c_extractor.py#L546), [`_cpp_parser`](../../src/orchestrator/pkg/cpp_extractor.py#L560), [`_csharp_parser`](../../src/orchestrator/pkg/csharp_extractor.py#L1393), [`_go_parser`](../../src/orchestrator/pkg/go_extractor.py#L514), [`_kotlin_parser`](../../src/orchestrator/pkg/kotlin_extractor.py#L2116), [`_parser`](../../src/orchestrator/pkg/rust_extractor.py#L22), [`_ruby_parser`](../../src/orchestrator/pkg/ruby_extractor.py#L1057), [`_ts_parser`](../../src/orchestrator/pkg/typescript_extractor.py#L1376)
+
+### `_ruby_param_names`
+
+[`src/orchestrator/pkg/scope.py:657`](../../src/orchestrator/pkg/scope.py#L657)
+
+- **Called by** (2): [`_ruby_param_names`](../../src/orchestrator/pkg/scope.py#L657), [`params`](../../src/orchestrator/pkg/scope.py#L708)
+- **Calls** (2): [`_ruby_param_names`](../../src/orchestrator/pkg/scope.py#L657), [`_text`](../../src/orchestrator/pkg/scope.py#L140)
+
+### `_ruby_targets`
+
+[`src/orchestrator/pkg/scope.py:673`](../../src/orchestrator/pkg/scope.py#L673)
+
+- **Called by** (3): [`_ruby_targets`](../../src/orchestrator/pkg/scope.py#L673), [`declares`](../../src/orchestrator/pkg/scope.py#L713), [`params`](../../src/orchestrator/pkg/scope.py#L708)
+- **Calls** (2): [`_ruby_targets`](../../src/orchestrator/pkg/scope.py#L673), [`_text`](../../src/orchestrator/pkg/scope.py#L140)
 
 ### `_rust_pattern_names`
 
-[`src/orchestrator/pkg/scope.py:619`](../../src/orchestrator/pkg/scope.py#L619)
+[`src/orchestrator/pkg/scope.py:620`](../../src/orchestrator/pkg/scope.py#L620)
 
-- **Called by** (3): [`_rust_pattern_names`](../../src/orchestrator/pkg/scope.py#L619), [`declares`](../../src/orchestrator/pkg/scope.py#L603), [`params`](../../src/orchestrator/pkg/scope.py#L570)
-- **Calls** (1): [`_rust_pattern_names`](../../src/orchestrator/pkg/scope.py#L619)
+- **Called by** (3): [`_rust_pattern_names`](../../src/orchestrator/pkg/scope.py#L620), [`declares`](../../src/orchestrator/pkg/scope.py#L604), [`params`](../../src/orchestrator/pkg/scope.py#L571)
+- **Calls** (1): [`_rust_pattern_names`](../../src/orchestrator/pkg/scope.py#L620)
+
+### `_same`
+
+[`src/orchestrator/pkg/scope.py:684`](../../src/orchestrator/pkg/scope.py#L684)
+
+- **Called by** (1): [`callee`](../../src/orchestrator/pkg/scope.py#L720)
 
 ### `_text`
 
-[`src/orchestrator/pkg/scope.py:139`](../../src/orchestrator/pkg/scope.py#L139)
+[`src/orchestrator/pkg/scope.py:140`](../../src/orchestrator/pkg/scope.py#L140)
 
-- **Called by** (13): [`_declarator_name`](../../src/orchestrator/pkg/scope.py#L498), [`_idents`](../../src/orchestrator/pkg/scope.py#L199), [`_named_fields`](../../src/orchestrator/pkg/scope.py#L215), [`_own_name`](../../src/orchestrator/pkg/scope.py#L329), [`_ts_pattern_names`](../../src/orchestrator/pkg/scope.py#L234), [`callee`](../../src/orchestrator/pkg/scope.py#L425), [`declares`](../../src/orchestrator/pkg/scope.py#L464), [`declares`](../../src/orchestrator/pkg/scope.py#L603), [`declares`](../../src/orchestrator/pkg/scope.py#L283), [`params`](../../src/orchestrator/pkg/scope.py#L453), [`params`](../../src/orchestrator/pkg/scope.py#L375), [`params`](../../src/orchestrator/pkg/scope.py#L570), [`visit`](../../src/orchestrator/pkg/scope.py#L160)
+- **Called by** (17): [`_declarator_name`](../../src/orchestrator/pkg/scope.py#L499), [`_idents`](../../src/orchestrator/pkg/scope.py#L200), [`_named_fields`](../../src/orchestrator/pkg/scope.py#L216), [`_own_name`](../../src/orchestrator/pkg/scope.py#L330), [`_ruby_param_names`](../../src/orchestrator/pkg/scope.py#L657), [`_ruby_targets`](../../src/orchestrator/pkg/scope.py#L673), [`_ts_pattern_names`](../../src/orchestrator/pkg/scope.py#L235), [`callee`](../../src/orchestrator/pkg/scope.py#L426), [`callee`](../../src/orchestrator/pkg/scope.py#L720), [`declares`](../../src/orchestrator/pkg/scope.py#L465), [`declares`](../../src/orchestrator/pkg/scope.py#L713), [`declares`](../../src/orchestrator/pkg/scope.py#L604), [`declares`](../../src/orchestrator/pkg/scope.py#L284), [`params`](../../src/orchestrator/pkg/scope.py#L454), [`params`](../../src/orchestrator/pkg/scope.py#L376), [`params`](../../src/orchestrator/pkg/scope.py#L571), [`visit`](../../src/orchestrator/pkg/scope.py#L161)
 
 ### `_ts_pattern_names`
 
-[`src/orchestrator/pkg/scope.py:234`](../../src/orchestrator/pkg/scope.py#L234)
+[`src/orchestrator/pkg/scope.py:235`](../../src/orchestrator/pkg/scope.py#L235)
 
-- **Called by** (3): [`_ts_pattern_names`](../../src/orchestrator/pkg/scope.py#L234), [`declares`](../../src/orchestrator/pkg/scope.py#L283), [`params`](../../src/orchestrator/pkg/scope.py#L264)
-- **Calls** (2): [`_text`](../../src/orchestrator/pkg/scope.py#L139), [`_ts_pattern_names`](../../src/orchestrator/pkg/scope.py#L234)
+- **Called by** (3): [`_ts_pattern_names`](../../src/orchestrator/pkg/scope.py#L235), [`declares`](../../src/orchestrator/pkg/scope.py#L284), [`params`](../../src/orchestrator/pkg/scope.py#L265)
+- **Calls** (2): [`_text`](../../src/orchestrator/pkg/scope.py#L140), [`_ts_pattern_names`](../../src/orchestrator/pkg/scope.py#L235)
 
 ### `collect`
 
-[`src/orchestrator/pkg/scope.py:151`](../../src/orchestrator/pkg/scope.py#L151)
+[`src/orchestrator/pkg/scope.py:152`](../../src/orchestrator/pkg/scope.py#L152)
 
-- **Called by** (1): [`scopes_for_source`](../../src/orchestrator/pkg/scope.py#L695)
-- **Calls** (3): [`FileScopes`](../../src/orchestrator/pkg/scope.py#L94), [`Scope`](../../src/orchestrator/pkg/scope.py#L64), [`_Open`](../../src/orchestrator/pkg/scope.py#L144)
+- **Called by** (1): [`scopes_for_source`](../../src/orchestrator/pkg/scope.py#L805)
+- **Calls** (3): [`FileScopes`](../../src/orchestrator/pkg/scope.py#L95), [`Scope`](../../src/orchestrator/pkg/scope.py#L65), [`_Open`](../../src/orchestrator/pkg/scope.py#L145)
 
 ### `scopes_for_source`
 
-[`src/orchestrator/pkg/scope.py:695`](../../src/orchestrator/pkg/scope.py#L695)
+[`src/orchestrator/pkg/scope.py:805`](../../src/orchestrator/pkg/scope.py#L805)
 
-- **Called by** (1 production · 2 test): [`scopes_for`](../../src/orchestrator/pkg/invention.py#L289), [`_bare`](../../tests/pkg/test_scope.py#L44), [`_shadowed`](../../tests/pkg/test_scope.py#L38)
-- **Calls** (2): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L662), [`collect`](../../src/orchestrator/pkg/scope.py#L151)
+- **Called by** (1 production · 2 test): [`scopes_for`](../../src/orchestrator/pkg/invention.py#L289), [`_bare`](../../tests/pkg/test_scope.py#L46), [`_shadowed`](../../tests/pkg/test_scope.py#L40)
+- **Calls** (2): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L768), [`collect`](../../src/orchestrator/pkg/scope.py#L152)
 
 ## Imports
 
-`__future__.annotations`, `collections.abc.Iterable`, `collections.abc.Iterator`, `dataclasses.dataclass`, `dataclasses.field`, [`orchestrator.pkg.c_extractor`](orchestrator.pkg.c_extractor.md), [`orchestrator.pkg.cpp_extractor`](../../src/orchestrator/pkg/cpp_extractor.py#L1), [`orchestrator.pkg.csharp_extractor`](orchestrator.pkg.csharp_extractor.md), [`orchestrator.pkg.go_extractor`](../../src/orchestrator/pkg/go_extractor.py#L1), [`orchestrator.pkg.kotlin_extractor`](orchestrator.pkg.kotlin_extractor.md), [`orchestrator.pkg.rust_extractor`](../../src/orchestrator/pkg/rust_extractor.py#L1), [`orchestrator.pkg.typescript_extractor`](orchestrator.pkg.typescript_extractor.md), `tree_sitter.Node`, `typing.Any`, `typing.Protocol`, `typing.TYPE_CHECKING`
+`__future__.annotations`, `collections.abc.Iterable`, `collections.abc.Iterator`, `dataclasses.dataclass`, `dataclasses.field`, [`orchestrator.pkg.c_extractor`](orchestrator.pkg.c_extractor.md), [`orchestrator.pkg.cpp_extractor`](../../src/orchestrator/pkg/cpp_extractor.py#L1), [`orchestrator.pkg.csharp_extractor`](orchestrator.pkg.csharp_extractor.md), [`orchestrator.pkg.go_extractor`](../../src/orchestrator/pkg/go_extractor.py#L1), [`orchestrator.pkg.kotlin_extractor`](orchestrator.pkg.kotlin_extractor.md), [`orchestrator.pkg.ruby_extractor`](orchestrator.pkg.ruby_extractor.md), [`orchestrator.pkg.rust_extractor`](../../src/orchestrator/pkg/rust_extractor.py#L1), [`orchestrator.pkg.typescript_extractor`](orchestrator.pkg.typescript_extractor.md), `tree_sitter.Node`, `typing.Any`, `typing.Protocol`, `typing.TYPE_CHECKING`
 
 ## Imported by
 

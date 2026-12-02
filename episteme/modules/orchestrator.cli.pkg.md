@@ -13,14 +13,14 @@
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`_pct`](../../src/orchestrator/cli/pkg.py#L356) — reaches **2** symbols · reached through CLI dispatch — not traced
-- [`_unresolved_by_repo`](../../src/orchestrator/cli/pkg.py#L264) — reaches **2** symbols · **no test path visible**
-- [`_comprehension_oracle`](../../src/orchestrator/cli/pkg.py#L464) — reaches **1** symbol · reached through CLI dispatch — not traced
-- [`_drift_oracle`](../../src/orchestrator/cli/pkg.py#L604) — reaches **1** symbol · reached through CLI dispatch — not traced
-- [`_extract_repos`](../../src/orchestrator/cli/pkg.py#L141) — reaches **1** symbol · reached through CLI dispatch — not traced
-- [`_invention_oracle`](../../src/orchestrator/cli/pkg.py#L646) — reaches **1** symbol · reached through CLI dispatch — not traced
-- [`_joins_check`](../../src/orchestrator/cli/pkg.py#L215) — reaches **1** symbol · **no test path visible**
-- [`_joins_propose`](../../src/orchestrator/cli/pkg.py#L187) — reaches **1** symbol · **no test path visible**
+- [`_pct`](../../src/orchestrator/cli/pkg.py#L360) — reaches **2** symbols · reached through CLI dispatch — not traced
+- [`_unresolved_by_repo`](../../src/orchestrator/cli/pkg.py#L268) — reaches **2** symbols · **no test path visible**
+- [`_comprehension_oracle`](../../src/orchestrator/cli/pkg.py#L468) — reaches **1** symbol · reached through CLI dispatch — not traced
+- [`_drift_oracle`](../../src/orchestrator/cli/pkg.py#L608) — reaches **1** symbol · reached through CLI dispatch — not traced
+- [`_extract_repos`](../../src/orchestrator/cli/pkg.py#L145) — reaches **1** symbol · reached through CLI dispatch — not traced
+- [`_invention_oracle`](../../src/orchestrator/cli/pkg.py#L650) — reaches **1** symbol · reached through CLI dispatch — not traced
+- [`_joins_check`](../../src/orchestrator/cli/pkg.py#L219) — reaches **1** symbol · **no test path visible**
+- [`_joins_propose`](../../src/orchestrator/cli/pkg.py#L191) — reaches **1** symbol · **no test path visible**
 
 _3 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
@@ -32,101 +32,101 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 ### `_comprehension_oracle`
 
-[`src/orchestrator/cli/pkg.py:464`](../../src/orchestrator/cli/pkg.py#L464)
+[`src/orchestrator/cli/pkg.py:468`](../../src/orchestrator/cli/pkg.py#L468)
 
-- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L971)
+- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L975)
 - **Calls** (9): `Exit`, `TemporaryDirectory`, [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, [`load_labels`](../../src/orchestrator/evals/labels.py#L104), [`load_manifest`](../../src/orchestrator/evals/corpus_fetch.py#L63), [`materialize`](../../src/orchestrator/evals/corpus_fetch.py#L105), [`score_comprehension`](../../src/orchestrator/pkg/accuracy.py#L570), [`score_localization`](../../src/orchestrator/evals/localization.py#L109)
 
 ### `_drift_oracle`
 
-[`src/orchestrator/cli/pkg.py:604`](../../src/orchestrator/cli/pkg.py#L604)
+[`src/orchestrator/cli/pkg.py:608`](../../src/orchestrator/cli/pkg.py#L608)
 
-- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L971)
+- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L975)
 - **Calls** (4): `Exit`, [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, [`score_drift`](../../src/orchestrator/pkg/accuracy.py#L540)
 
 ### `_extract_repos`
 
-[`src/orchestrator/cli/pkg.py:141`](../../src/orchestrator/cli/pkg.py#L141)
+[`src/orchestrator/cli/pkg.py:145`](../../src/orchestrator/cli/pkg.py#L145)
 
 - **Called by** (1): [`pkg_extract`](../../src/orchestrator/cli/pkg.py#L20)
 - **Calls** (2): [`RepoCodeExtractor`](../../src/orchestrator/pkg/extractor.py#L739), [`_merged_store`](../../src/orchestrator/cli/_common.py#L96)
 
 ### `_invention_oracle`
 
-[`src/orchestrator/cli/pkg.py:646`](../../src/orchestrator/cli/pkg.py#L646)
+[`src/orchestrator/cli/pkg.py:650`](../../src/orchestrator/cli/pkg.py#L650)
 
-- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L971)
+- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L975)
 - **Calls** (8): [`EdgeKind`](../../src/orchestrator/pkg/facts.py#L59), `Exit`, [`RepoCodeExtractor`](../../src/orchestrator/pkg/extractor.py#L739), [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, `pathlib.Path`, [`sample_edges`](../../src/orchestrator/pkg/invention.py#L401), [`score_invention`](../../src/orchestrator/pkg/invention.py#L422)
 
 ### `_joins_check`
 
-[`src/orchestrator/cli/pkg.py:215`](../../src/orchestrator/cli/pkg.py#L215)
+[`src/orchestrator/cli/pkg.py:219`](../../src/orchestrator/cli/pkg.py#L219)
 
-- **Called by** (1): [`pkg_joins`](../../src/orchestrator/cli/pkg.py#L152)
+- **Called by** (1): [`pkg_joins`](../../src/orchestrator/cli/pkg.py#L156)
 - **Calls** (2): [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`
 
 ### `_joins_propose`
 
-[`src/orchestrator/cli/pkg.py:187`](../../src/orchestrator/cli/pkg.py#L187)
+[`src/orchestrator/cli/pkg.py:191`](../../src/orchestrator/cli/pkg.py#L191)
 
-- **Called by** (1): [`pkg_joins`](../../src/orchestrator/cli/pkg.py#L152)
-- **Calls** (5): [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_unresolved_by_repo`](../../src/orchestrator/cli/pkg.py#L264), `echo`, [`propose`](../../src/orchestrator/pkg/joins_propose.py#L73), [`render`](../../src/orchestrator/pkg/joins_propose.py#L226)
+- **Called by** (1): [`pkg_joins`](../../src/orchestrator/cli/pkg.py#L156)
+- **Calls** (5): [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_unresolved_by_repo`](../../src/orchestrator/cli/pkg.py#L268), `echo`, [`propose`](../../src/orchestrator/pkg/joins_propose.py#L73), [`render`](../../src/orchestrator/pkg/joins_propose.py#L226)
 
 ### `_parity_oracle`
 
-[`src/orchestrator/cli/pkg.py:414`](../../src/orchestrator/cli/pkg.py#L414)
+[`src/orchestrator/cli/pkg.py:418`](../../src/orchestrator/cli/pkg.py#L418)
 
-- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L971)
+- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L975)
 - **Calls** (4): `Exit`, [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, [`score_parity`](../../src/orchestrator/pkg/accuracy.py#L496)
 
 ### `_pct`
 
-[`src/orchestrator/cli/pkg.py:356`](../../src/orchestrator/cli/pkg.py#L356)
+[`src/orchestrator/cli/pkg.py:360`](../../src/orchestrator/cli/pkg.py#L360)
 
-- **Called by** (2): [`_runtime_oracle`](../../src/orchestrator/cli/pkg.py#L361), [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L971)
+- **Called by** (2): [`_runtime_oracle`](../../src/orchestrator/cli/pkg.py#L365), [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L975)
 
 ### `_runtime_oracle`
 
-[`src/orchestrator/cli/pkg.py:361`](../../src/orchestrator/cli/pkg.py#L361)
+[`src/orchestrator/cli/pkg.py:365`](../../src/orchestrator/cli/pkg.py#L365)
 
-- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L971)
-- **Calls** (5): `Exit`, [`_pct`](../../src/orchestrator/cli/pkg.py#L356), [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, [`score_runtime`](../../src/orchestrator/pkg/runtime_oracle.py#L308)
+- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L975)
+- **Calls** (5): `Exit`, [`_pct`](../../src/orchestrator/cli/pkg.py#L360), [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, [`score_runtime`](../../src/orchestrator/pkg/runtime_oracle.py#L308)
 
 ### `_scoreboard`
 
-[`src/orchestrator/cli/pkg.py:738`](../../src/orchestrator/cli/pkg.py#L738)
+[`src/orchestrator/cli/pkg.py:742`](../../src/orchestrator/cli/pkg.py#L742)
 
-- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L971)
+- **Called by** (1): [`pkg_accuracy`](../../src/orchestrator/cli/pkg.py#L975)
 - **Calls** (11): `Exit`, [`_print`](../../src/orchestrator/cli/_common.py#L62), [`build_scoreboard`](../../src/orchestrator/pkg/accuracy.py#L777), [`compare_scoreboard`](../../src/orchestrator/pkg/accuracy.py#L933), `dumps`, `echo`, `loads`, [`measure_pinned`](../../src/orchestrator/evals/localization.py#L128), `pathlib.Path`, [`scoreboard_explained_drops`](../../src/orchestrator/pkg/accuracy.py#L1109), [`scoreboard_improvements`](../../src/orchestrator/pkg/accuracy.py#L1144)
 
 ### `_unresolved_by_repo`
 
-[`src/orchestrator/cli/pkg.py:264`](../../src/orchestrator/cli/pkg.py#L264)
+[`src/orchestrator/cli/pkg.py:268`](../../src/orchestrator/cli/pkg.py#L268)
 
-- **Called by** (1): [`_joins_propose`](../../src/orchestrator/cli/pkg.py#L187)
+- **Called by** (1): [`_joins_propose`](../../src/orchestrator/cli/pkg.py#L191)
 - **Calls** (1): [`unresolved_by_repo`](../../src/orchestrator/pkg/joins_propose.py#L237)
 
 ### `pkg_accuracy`
 
-[`src/orchestrator/cli/pkg.py:971`](../../src/orchestrator/cli/pkg.py#L971)
+[`src/orchestrator/cli/pkg.py:975`](../../src/orchestrator/cli/pkg.py#L975)
 
-- **Calls** (11): `Exit`, [`_comprehension_oracle`](../../src/orchestrator/cli/pkg.py#L464), [`_drift_oracle`](../../src/orchestrator/cli/pkg.py#L604), [`_invention_oracle`](../../src/orchestrator/cli/pkg.py#L646), [`_parity_oracle`](../../src/orchestrator/cli/pkg.py#L414), [`_pct`](../../src/orchestrator/cli/pkg.py#L356), [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_runtime_oracle`](../../src/orchestrator/cli/pkg.py#L361), [`_scoreboard`](../../src/orchestrator/cli/pkg.py#L738), `echo`, [`score_corpus`](../../src/orchestrator/pkg/accuracy.py#L421)
+- **Calls** (11): `Exit`, [`_comprehension_oracle`](../../src/orchestrator/cli/pkg.py#L468), [`_drift_oracle`](../../src/orchestrator/cli/pkg.py#L608), [`_invention_oracle`](../../src/orchestrator/cli/pkg.py#L650), [`_parity_oracle`](../../src/orchestrator/cli/pkg.py#L418), [`_pct`](../../src/orchestrator/cli/pkg.py#L360), [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_runtime_oracle`](../../src/orchestrator/cli/pkg.py#L365), [`_scoreboard`](../../src/orchestrator/cli/pkg.py#L742), `echo`, [`score_corpus`](../../src/orchestrator/pkg/accuracy.py#L421)
 
 ### `pkg_capabilities`
 
-[`src/orchestrator/cli/pkg.py:272`](../../src/orchestrator/cli/pkg.py#L272)
+[`src/orchestrator/cli/pkg.py:276`](../../src/orchestrator/cli/pkg.py#L276)
 
 - **Calls** (5): `Exit`, `dumps`, `echo`, [`front_end_capabilities`](../../src/orchestrator/pkg/capabilities.py#L157), [`render_markdown`](../../src/orchestrator/pkg/capabilities.py#L221)
 
 ### `pkg_docs`
 
-[`src/orchestrator/cli/pkg.py:1313`](../../src/orchestrator/cli/pkg.py#L1313)
+[`src/orchestrator/cli/pkg.py:1317`](../../src/orchestrator/cli/pkg.py#L1317)
 
-- **Calls** (7): [`DocPage`](../../src/orchestrator/pkg/docs.py#L116), [`DocReconciler`](../../src/orchestrator/pkg/docs.py#L219), `Exit`, [`_repo_arg`](../../src/orchestrator/cli/_common.py#L67), `echo`, [`load_or_extract`](../../src/orchestrator/pkg/persistence.py#L393), `pathlib.Path`
+- **Calls** (7): [`DocPage`](../../src/orchestrator/pkg/docs.py#L120), [`DocReconciler`](../../src/orchestrator/pkg/docs.py#L223), `Exit`, [`_repo_arg`](../../src/orchestrator/cli/_common.py#L67), `echo`, [`load_or_extract`](../../src/orchestrator/pkg/persistence.py#L393), `pathlib.Path`
 
 ### `pkg_export`
 
-[`src/orchestrator/cli/pkg.py:1157`](../../src/orchestrator/cli/pkg.py#L1157)
+[`src/orchestrator/cli/pkg.py:1161`](../../src/orchestrator/cli/pkg.py#L1161)
 
 - **Calls** (10): `Exit`, [`RepoCodeExtractor`](../../src/orchestrator/pkg/extractor.py#L739), [`_repo_arg`](../../src/orchestrator/cli/_common.py#L67), `echo`, [`existing_bank_dir`](../../src/orchestrator/knowledge/understand.py#L49), [`export_sqlite`](../../src/orchestrator/pkg/export.py#L131), [`link_docs`](../../src/orchestrator/pkg/doc_link.py#L51), [`link_intents`](../../src/orchestrator/pkg/intent_link.py#L172), `pathlib.Path`, [`write_vault`](../../src/orchestrator/knowledge/wikilinks.py#L84)
 
@@ -134,31 +134,31 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 [`src/orchestrator/cli/pkg.py:20`](../../src/orchestrator/cli/pkg.py#L20)
 
-- **Calls** (7): [`FactStore`](../../src/orchestrator/pkg/store.py#L37), [`RepoCodeExtractor`](../../src/orchestrator/pkg/extractor.py#L739), [`_extract_repos`](../../src/orchestrator/cli/pkg.py#L141), [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_repo_arg`](../../src/orchestrator/cli/_common.py#L67), `echo`, [`extract`](../../src/orchestrator/pkg/extractor.py#L811)
+- **Calls** (7): [`FactStore`](../../src/orchestrator/pkg/store.py#L37), [`RepoCodeExtractor`](../../src/orchestrator/pkg/extractor.py#L739), [`_extract_repos`](../../src/orchestrator/cli/pkg.py#L145), [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_repo_arg`](../../src/orchestrator/cli/_common.py#L67), `echo`, [`extract`](../../src/orchestrator/pkg/extractor.py#L815)
 
 ### `pkg_fix_sites`
 
-[`src/orchestrator/cli/pkg.py:833`](../../src/orchestrator/cli/pkg.py#L833)
+[`src/orchestrator/cli/pkg.py:837`](../../src/orchestrator/cli/pkg.py#L837)
 
 - **Calls** (8): `Exit`, `TemporaryDirectory`, [`_git`](../../src/orchestrator/core/pinned_checkout.py#L42), [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, [`load_manifest`](../../src/orchestrator/evals/corpus_fetch.py#L63), [`materialize_at`](../../src/orchestrator/core/pinned_checkout.py#L79), `pathlib.Path`
 
 ### `pkg_joins`
 
-[`src/orchestrator/cli/pkg.py:152`](../../src/orchestrator/cli/pkg.py#L152)
+[`src/orchestrator/cli/pkg.py:156`](../../src/orchestrator/cli/pkg.py#L156)
 
-- **Calls** (5): `Exit`, [`_joins_check`](../../src/orchestrator/cli/pkg.py#L215), [`_joins_propose`](../../src/orchestrator/cli/pkg.py#L187), [`_merged_store`](../../src/orchestrator/cli/_common.py#L96), `echo`
+- **Calls** (5): `Exit`, [`_joins_check`](../../src/orchestrator/cli/pkg.py#L219), [`_joins_propose`](../../src/orchestrator/cli/pkg.py#L191), [`_merged_store`](../../src/orchestrator/cli/_common.py#L96), `echo`
 
 ### `pkg_labels`
 
-[`src/orchestrator/cli/pkg.py:896`](../../src/orchestrator/cli/pkg.py#L896)
+[`src/orchestrator/cli/pkg.py:900`](../../src/orchestrator/cli/pkg.py#L900)
 
 - **Calls** (9): `Exit`, `TemporaryDirectory`, [`_print`](../../src/orchestrator/cli/_common.py#L62), `echo`, [`load_labels`](../../src/orchestrator/evals/labels.py#L104), [`load_manifest`](../../src/orchestrator/evals/corpus_fetch.py#L63), [`materialize_at`](../../src/orchestrator/core/pinned_checkout.py#L79), `pathlib.Path`, [`unresolvable_paths`](../../src/orchestrator/evals/labels.py#L199)
 
 ### `pkg_verify`
 
-[`src/orchestrator/cli/pkg.py:312`](../../src/orchestrator/cli/pkg.py#L312)
+[`src/orchestrator/cli/pkg.py:316`](../../src/orchestrator/cli/pkg.py#L316)
 
-- **Calls** (7): `Exit`, [`RepoCodeExtractor`](../../src/orchestrator/pkg/extractor.py#L739), [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_repo_arg`](../../src/orchestrator/cli/_common.py#L67), `echo`, [`extract`](../../src/orchestrator/pkg/extractor.py#L811), [`verify_batch`](../../src/orchestrator/pkg/verify.py#L678)
+- **Calls** (7): `Exit`, [`RepoCodeExtractor`](../../src/orchestrator/pkg/extractor.py#L739), [`_print`](../../src/orchestrator/cli/_common.py#L62), [`_repo_arg`](../../src/orchestrator/cli/_common.py#L67), `echo`, [`extract`](../../src/orchestrator/pkg/extractor.py#L815), [`verify_batch`](../../src/orchestrator/pkg/verify.py#L720)
 - **Documented in**: `docs/specs/build-documents/PKG-ACC-1-build.md#4-pkg-what-the-graph-knows`, `docs/specs/build-documents/PKG-ACC-1-build.md#63-the-command-pkg-accuracy-in-clipy`, `docs/specs/build-documents/PKG-ACC-1-build.md#7-files`, `docs/specs/build-documents/PKG-ACC-1-build.md#9-facts-the-generator-needs`
 
 ## Imports

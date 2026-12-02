@@ -99,7 +99,7 @@
 [`src/orchestrator/pkg/external_docs.py:541`](../../src/orchestrator/pkg/external_docs.py#L541)
 
 - **Called by** (1 production · 4 test): [`_bind_external`](../../src/orchestrator/plugin/server.py#L589), [`test_a_page_naming_a_symbol_binds_with_the_unique_anchor_rule`](../../tests/pkg/test_external_docs.py#L208), [`test_a_rename_after_the_pull_drops_the_mention_without_a_re_pull`](../../tests/pkg/test_external_docs.py#L253), [`test_an_identical_section_collapses_into_the_repo_doc`](../../tests/pkg/test_external_docs.py#L237), [`test_no_sources_or_nothing_pulled_binds_nothing`](../../tests/pkg/test_external_docs.py#L263)
-- **Calls** (16): [`Edge`](../../src/orchestrator/pkg/facts.py#L156), [`ExternalBinding`](../../src/orchestrator/pkg/external_docs.py#L492), [`Node`](../../src/orchestrator/pkg/facts.py#L132), [`Provenance`](../../src/orchestrator/pkg/facts.py#L92), [`_now`](../../src/orchestrator/pkg/external_docs.py#L87), [`_repo_files`](../../src/orchestrator/pkg/external_docs.py#L465), [`_repo_sections`](../../src/orchestrator/pkg/external_docs.py#L426), [`doc_pages`](../../src/orchestrator/pkg/external_docs.py#L405), [`from_nodes`](../../src/orchestrator/pkg/docs.py#L231), [`normalized`](../../src/orchestrator/pkg/external_docs.py#L421), [`read_doc_pages`](../../src/orchestrator/pkg/doc_source.py#L198), [`read_source`](../../src/orchestrator/pkg/external_docs.py#L345), [`repo_relative`](../../src/orchestrator/pkg/external_docs.py#L439), [`source_cache_dir`](../../src/orchestrator/pkg/external_docs.py#L112), [`standing`](../../src/orchestrator/pkg/external_docs.py#L380), [`symbolish_drift`](../../src/orchestrator/pkg/doc_link.py#L40)
+- **Calls** (16): [`Edge`](../../src/orchestrator/pkg/facts.py#L156), [`ExternalBinding`](../../src/orchestrator/pkg/external_docs.py#L492), [`Node`](../../src/orchestrator/pkg/facts.py#L132), [`Provenance`](../../src/orchestrator/pkg/facts.py#L92), [`_now`](../../src/orchestrator/pkg/external_docs.py#L87), [`_repo_files`](../../src/orchestrator/pkg/external_docs.py#L465), [`_repo_sections`](../../src/orchestrator/pkg/external_docs.py#L426), [`doc_pages`](../../src/orchestrator/pkg/external_docs.py#L405), [`from_nodes`](../../src/orchestrator/pkg/docs.py#L235), [`normalized`](../../src/orchestrator/pkg/external_docs.py#L421), [`read_doc_pages`](../../src/orchestrator/pkg/doc_source.py#L198), [`read_source`](../../src/orchestrator/pkg/external_docs.py#L345), [`repo_relative`](../../src/orchestrator/pkg/external_docs.py#L439), [`source_cache_dir`](../../src/orchestrator/pkg/external_docs.py#L112), [`standing`](../../src/orchestrator/pkg/external_docs.py#L380), [`symbolish_drift`](../../src/orchestrator/pkg/doc_link.py#L40)
 
 ### `chunk_id`
 
@@ -120,7 +120,7 @@
 [`src/orchestrator/pkg/external_docs.py:405`](../../src/orchestrator/pkg/external_docs.py#L405)
 
 - **Called by** (2 production · 2 test): [`bind_external`](../../src/orchestrator/pkg/external_docs.py#L541), [`collapse_stats`](../../src/orchestrator/pkg/external_docs.py#L474), [`test_a_chunk_is_one_doc_never_split_by_heading`](../../tests/pkg/test_external_docs.py#L328), [`test_confluence_pages_split_by_heading_with_d18_ids_jira_stays_whole`](../../tests/pkg/test_external_docs.py#L168)
-- **Calls** (2): [`DocPage`](../../src/orchestrator/pkg/docs.py#L116), [`split_sections`](../../src/orchestrator/pkg/doc_source.py#L136)
+- **Calls** (2): [`DocPage`](../../src/orchestrator/pkg/docs.py#L120), [`split_sections`](../../src/orchestrator/pkg/doc_source.py#L136)
 
 ### `docs_cache_root`
 
