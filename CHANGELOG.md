@@ -6,12 +6,6 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## Unreleased
 
-### Changed
-
-- **A language front-end is registered in one place: `orchestrator/language_spec.py` ([SSPN-450](https://fibonacci-solutions.atlassian.net/browse/SSPN-450)).** Five lists used to spell out parts of the same row — `default_extractors()`, `capabilities.FRONT_ENDS`, `persistence._GRAMMAR_MODULES`, `doctor.EXTRA_PROBES` and `FRONT_END_EXTRA_BY_SUFFIX` — and a language added to four of them shipped a cache that never noticed it (the PHP omission, #334). Each is now derived from one `LanguageSpec` row per front-end, so the next language is one row.
-  - **Nothing a user sees changes.** The same front-ends load in the same order, the cache key lists the same grammars in the same order, and `doctor` reports the same extras in the same order; `tests/pkg/test_language_spec.py` pins each derived list to the literal it replaced. `scripts/docs_audit.py` reads the registry and gives the same report as before. Cached graphs are rebuilt once, as after any extractor change.
-  - **Why the file sits outside `pkg/`.** `doctor` reads it when it loads, and importing anything under `orchestrator.pkg` loads the whole extractor stack (about 0.28 s, against 0.03 s for `doctor`). Its source is hashed into the cache fingerprint, so editing a row still invalidates cached graphs.
-
 ## 3.74.1 — 2026-12-01
 
 ### Fixed
@@ -21,6 +15,12 @@ All notable changes to this project are documented here. Format loosely follows
   - **What still parks.** A name that appears only in prose, a markdown heading, a label (`Component: X`), a bullet list, a link or on a line of its own; one that appears only in program output (a session's output, an error line, a fenced log), which can name the repository's own symbols; a member of a name the example uses (`OrderTotals.ghost_recompute`); a backticked name after "e.g." (backticks are how a criterion writes a claim).
   - **The cost, stated plainly.** If the example calls a repository function that does not exist, and a criterion claims exactly that function, the run now proceeds where it used to park. B94 deliberately parked that case; this change reverses it for names in example code.
   - **Measured** on every past `CRITERIA_WRONG` park under the benchmark runs, replayed through the real binder and validity check at no cost (56 of 59 had their inputs saved). On 3.74.0, 32 still park; with this change, 21. The 8 runs this fix targets proceed (4 issues), and so do 3 more (2 issues) whose names appear in their example code; the 11 runs that should keep parking all still park; no criterion that bound before changed. The other 10 still-parking runs are a separate defect ([SSPN-447](https://fibonacci-solutions.atlassian.net/browse/SSPN-447)): 4 name repository code that the source-text check (B101) does not find (a module-level variable, a bare standard-library function name), and 6 name the reporter's own files, which the repository does not hold. The intake-quality scorer is unchanged, so its past scores stay comparable.
+
+### Changed
+
+- **A language front-end is registered in one place: `orchestrator/language_spec.py` ([SSPN-450](https://fibonacci-solutions.atlassian.net/browse/SSPN-450)).** Five lists used to spell out parts of the same row — `default_extractors()`, `capabilities.FRONT_ENDS`, `persistence._GRAMMAR_MODULES`, `doctor.EXTRA_PROBES` and `FRONT_END_EXTRA_BY_SUFFIX` — and a language added to four of them shipped a cache that never noticed it (the PHP omission, #334). Each is now derived from one `LanguageSpec` row per front-end, so the next language is one row.
+  - **Nothing a user sees changes.** The same front-ends load in the same order, the cache key lists the same grammars in the same order, and `doctor` reports the same extras in the same order; `tests/pkg/test_language_spec.py` pins each derived list to the literal it replaced. `scripts/docs_audit.py` reads the registry and gives the same report as before. Cached graphs are rebuilt once, as after any extractor change.
+  - **Why the file sits outside `pkg/`.** `doctor` reads it when it loads, and importing anything under `orchestrator.pkg` loads the whole extractor stack (about 0.28 s, against 0.03 s for `doctor`). Its source is hashed into the cache fingerprint, so editing a row still invalidates cached graphs.
 
 ## 3.74.0 — 2026-12-01
 
