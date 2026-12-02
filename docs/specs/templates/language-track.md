@@ -59,7 +59,7 @@ recommendation with a reason, not a recommendation with no alternative shown.*
 | Fact | File | Consequence |
 |---|---|---|
 | `<ext>` is not in the profiler's suffix map | `catalog/profile.py` | A `<LANGUAGE>` repo profiles as `languages=∅` |
-| No `<lang>_extractor.py`, no `<lang>` extra, no grammar probe, no `_GRAMMAR_MODULES` entry | `pkg/`, `pyproject.toml`, `doctor.py`, `persistence.py` | **Zero graph nodes**; a warm cache would not notice the extra |
+| No `<lang>_extractor.py`, no `<lang>` extra, no `LANGUAGES` row in `language_spec.py` (which derives the grammar probe and the `_GRAMMAR_MODULES` entry) | `pkg/`, `pyproject.toml`, `language_spec.py` | **Zero graph nodes** |
 | `--language <lang>` is rejected (exit 2) | `feature_runner.py` | Correct until the codegen track (if any) adds the machinery |
 
 ---
@@ -76,7 +76,7 @@ NOT CHEAP
 
 **Reused verbatim:** [name the pieces genuinely shared across every tree-sitter front-end —
 lazy parser factory, `TYPE_CHECKING`-guarded CST node type, gated append in
-`default_extractors()`, the two-pass CALLS pattern, `finalize` repoint, the corpus method,
+registration as one `language_spec.LANGUAGES` row, the two-pass CALLS pattern, `finalize` repoint, the corpus method,
 the per-front-end freshness test.]
 
 ---
@@ -129,7 +129,7 @@ stated per row where invention is possible (a guessed target is worse than a mis
 `tests/pkg/test_<lang>_extractor.py`; `corpus/<lang>/*`; this file.
 
 **Modified (P1):** `pkg/extractor.py`, `pkg/capabilities.py`, `pkg/persistence.py`,
-`doctor.py`, `catalog/profile.py`, `pkg/scope.py`, `pkg/import_link.py`,
+`language_spec.py`, `catalog/profile.py`, `pkg/scope.py`, `pkg/import_link.py`,
 `knowledge/insights.py`, `pkg/docs.py`, `pkg/doc_link.py`, `pyproject.toml` (+ `uv.lock`),
 `.github/workflows/ci.yml`, the registry tests; docs per §6.1.
 
@@ -158,8 +158,8 @@ a count that moved is a reason to re-read the callers, not to skip them.
 
 | Symbol | Callers | Touches | What the phase must respect |
 |---|---|---|---|
-| `pkg.extractor.default_extractors` | | | the gated append is read by the corpus scorer, the freshness verifier and the matrix test |
-| `pkg.persistence.extractor_fingerprint` | | | the grammar module belongs in `_GRAMMAR_MODULES` or a warm cache never notices the language |
+| `pkg.extractor.default_extractors` | | | built from `language_spec.LANGUAGES`; read by the corpus scorer, the freshness verifier and the matrix test |
+| `pkg.persistence.extractor_fingerprint` | | | the `LANGUAGES` row's `grammar=` reaches `_GRAMMAR_MODULES` by derivation; the registry's source is hashed too |
 | `pkg.import_link.link_imports` | | | whether this language's ids join `_DOTTED_PREFIXES` or need a path-suffix matcher (D3-dependent) |
 
 ---

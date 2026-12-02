@@ -31,6 +31,7 @@ if TYPE_CHECKING:
     from orchestrator.pkg.join_link import JoinReport
     from orchestrator.pkg.repos import RepoSet
 
+from orchestrator.language_spec import grammar_modules
 from orchestrator.pkg.extractor import RepoCodeExtractor
 from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
 from orchestrator.pkg.python_reexport import ModuleExports, exports_from_dict, exports_to_dict
@@ -209,21 +210,15 @@ def default_cache_dir() -> Path:
 # same commit without it yields none — so the *available* front-ends are part of the
 # cache key, not just the code. Probed with ``find_spec`` (no import), because this
 # runs on the cache-*hit* path where loading a grammar would be pure cost.
-_GRAMMAR_MODULES = (
-    "tree_sitter",
-    "tree_sitter_java",
-    "tree_sitter_typescript",
-    "tree_sitter_c_sharp",
-    "tree_sitter_c",
-    "tree_sitter_cpp",
-    "tree_sitter_go",
-    "tree_sitter_rust_orchard",
-    "tree_sitter_php",
-    "tree_sitter_perl",
-    "tree_sitter_kotlin",
-    "sqlglot",
-    "clang",
-)
+#
+# The tree-sitter core, then every front-end's grammar from ``language_spec.LANGUAGES`` in its
+# order (a grammar missing here was the PHP omission, #334 — now impossible by construction), then
+# ``clang``, which is not a front-end but changes the graph (the C/C++ semantic pass). The order is
+# hashed, so it must not move.
+_GRAMMAR_MODULES = ("tree_sitter", *grammar_modules(), "clang")
+
+#: The registry's source file, hashed into the fingerprint (see ``extractor_fingerprint``).
+_REGISTRY_SOURCE = Path(__file__).resolve().parent.parent / "language_spec.py"
 
 _FINGERPRINT: str | None = None
 
@@ -237,11 +232,15 @@ def extractor_fingerprint(*, package_dir: Path | None = None) -> str:
     added 71 ``Endpoint`` nodes to this repo, and every warm cache kept answering
     "no endpoints" while ``pkg verify`` called the cached graph healthy.
 
-    Two things go into it:
+    Three things go into it:
 
     - the **source** of every module in ``pkg/`` (sorted, name + bytes), so any change
       to a front-end, the vocabulary, or a post-pass invalidates by construction, with
       nobody remembering to bump a constant;
+    - the **language registry**'s source (``orchestrator/language_spec.py``), which says
+      which front-end each grammar loads and in what order — it lives outside ``pkg/`` only
+      to keep ``doctor`` light, and a row edited there must invalidate exactly as if it
+      were inside;
     - the **available grammars**, because the same code with a different set of
       installed extras extracts a different graph.
 
@@ -260,6 +259,9 @@ def extractor_fingerprint(*, package_dir: Path | None = None) -> str:
         digest.update(b"\0")
         digest.update(path.read_bytes())
         digest.update(b"\0")
+    digest.update(b"language_spec.py\0")
+    digest.update(_REGISTRY_SOURCE.read_bytes())
+    digest.update(b"\0")
     available = [name for name in _GRAMMAR_MODULES if importlib.util.find_spec(name) is not None]
     digest.update(",".join(available).encode("utf-8"))
     if "clang" in available:

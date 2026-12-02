@@ -22,6 +22,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import NamedTuple, Protocol
 
+from orchestrator.language_spec import LANGUAGES, extra_by_suffix
 from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
 from orchestrator.pkg.module_files import module_member_files
 from orchestrator.pkg.python_cli import CliState
@@ -632,109 +633,44 @@ class PythonExtractor:
 
 
 def default_extractors(*, sql_dialect: str | None = None) -> list[LanguageExtractor]:
-    """The language front-ends used when none are passed explicitly.
+    """The language front-ends used when none are passed explicitly — one per row of
+    :data:`~orchestrator.language_spec.LANGUAGES`, in its order.
 
-    Always Python (stdlib ``ast``). Java, TypeScript, JavaScript, C#, C, C++, Go, PHP, Perl,
-    and Kotlin are added **only when their tree-sitter grammar is importable** (the ``java`` /
-    ``typescript`` / ``csharp`` / ``c`` / ``cpp`` / ``go`` / ``php`` / ``perl`` /
-    ``kotlin`` extras — JavaScript rides ``typescript``) so the base install stays stdlib-only —
-    this is what makes
-    ``understand`` / grounding / ``pkg extract`` multi-language without forcing
-    the parser dependency on everyone. ``sql_dialect`` pins the SQL front-end to a
-    dialect (``None`` = auto-detect per file).
+    Always Python (stdlib ``ast``). Every other front-end is added **only when its grammar is
+    importable** — its extra is installed — and its module is imported only after that
+    ``find_spec`` probe, so the base install stays stdlib-only. This is what makes
+    ``understand`` / grounding / ``pkg extract`` multi-language without forcing the parser
+    dependency on everyone. ``sql_dialect`` pins the SQL front-end to a dialect (``None`` =
+    auto-detect per file).
+
+    Each class is loaded by name from its registry row, so Spine's own graph does not see this
+    function create the front-ends: ``blast_radius`` on, say, ``PerlExtractor`` lists its tests
+    but not this caller. Accepted for P0 of the Ruby track (SSPN-450) to keep registration to
+    one row; ``tests/pkg/test_language_spec.py`` holds every row to a class that exists.
     """
+    import importlib
     import importlib.util
 
     has_tree_sitter = importlib.util.find_spec("tree_sitter") is not None
-    extractors: list[LanguageExtractor] = [PythonExtractor()]
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_java"):
-        from orchestrator.pkg.java_extractor import JavaExtractor
-
-        extractors.append(JavaExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_typescript"):
-        from orchestrator.pkg.js_extractor import JavaScriptExtractor
-        from orchestrator.pkg.typescript_extractor import TypeScriptExtractor
-
-        extractors.append(TypeScriptExtractor())
-        # JavaScript rides the same grammar and the same extra, as Gradle rides Kotlin's:
-        # `.js`/`.jsx`/`.mjs`/`.cjs`, read with CommonJS on top (javascript-support-roadmap D5).
-        extractors.append(JavaScriptExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_c_sharp"):
-        from orchestrator.pkg.csharp_extractor import CSharpExtractor
-
-        extractors.append(CSharpExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_c"):
-        from orchestrator.pkg.c_extractor import CExtractor
-
-        extractors.append(CExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_cpp"):
-        from orchestrator.pkg.cpp_extractor import CppExtractor
-
-        extractors.append(CppExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_go"):
-        from orchestrator.pkg.go_extractor import GoExtractor
-
-        extractors.append(GoExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_rust_orchard"):
-        from orchestrator.pkg.rust_extractor import RustExtractor
-
-        extractors.append(RustExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_php"):
-        from orchestrator.pkg.php_extractor import PhpExtractor
-
-        extractors.append(PhpExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_perl"):
-        from orchestrator.pkg.perl_extractor import PerlExtractor
-
-        extractors.append(PerlExtractor())
-    if has_tree_sitter and importlib.util.find_spec("tree_sitter_kotlin"):
-        from orchestrator.pkg.gradle_extractor import GradleExtractor
-        from orchestrator.pkg.kotlin_extractor import KotlinExtractor
-
-        extractors.append(KotlinExtractor())
-        # `.kts` build scripts ride the same grammar but are a different reading:
-        # Gradle configuration, not Kotlin source (kotlin-support-roadmap.md D11).
-        extractors.append(GradleExtractor())
-    # SQL uses sqlglot (pure-Python, no tree-sitter) behind the ``sql`` extra.
-    if importlib.util.find_spec("sqlglot"):
-        from orchestrator.pkg.sql_extractor import SqlExtractor
-
-        extractors.append(SqlExtractor(dialect=sql_dialect))
+    extractors: list[LanguageExtractor] = []
+    for spec in LANGUAGES:
+        if spec.grammar is not None:
+            if spec.tree_sitter and not has_tree_sitter:
+                continue
+            if importlib.util.find_spec(spec.grammar) is None:
+                continue
+        module = importlib.import_module(f"orchestrator.pkg.{spec.module.removesuffix('.py')}")
+        cls = getattr(module, spec.cls)
+        extractors.append(cls(dialect=sql_dialect) if spec.language == "sql" else cls())
     return extractors
 
 
 #: Which install extra reads each suffix that needs one (B107). A file whose suffix is here but which no
 #: registered front-end claims is counted in ``WalkHealth.missing_grammars`` under that extra, so an
 #: install without ``[typescript]`` says "2 TypeScript files unread" instead of mapping to nothing.
-#: ``tests/pkg/test_walk_health.py`` checks it against every front-end's own ``suffixes``.
-FRONT_END_EXTRA_BY_SUFFIX: dict[str, str] = {
-    ".java": "java",
-    ".ts": "typescript",
-    ".tsx": "typescript",
-    ".js": "typescript",
-    ".jsx": "typescript",
-    ".mjs": "typescript",
-    ".cjs": "typescript",
-    ".cs": "csharp",
-    ".razor": "csharp",
-    ".c": "c",
-    ".h": "c",
-    ".cc": "cpp",
-    ".cpp": "cpp",
-    ".cxx": "cpp",
-    ".hh": "cpp",
-    ".hpp": "cpp",
-    ".hxx": "cpp",
-    ".go": "go",
-    ".rs": "rust",
-    ".php": "php",
-    ".pl": "perl",
-    ".pm": "perl",
-    ".t": "perl",
-    ".kt": "kotlin",
-    ".kts": "kotlin",
-    ".sql": "sql",
-}
+#: Derived from :data:`~orchestrator.language_spec.LANGUAGES`, whose rows a test holds equal to
+#: every front-end's own ``suffixes``.
+FRONT_END_EXTRA_BY_SUFFIX: dict[str, str] = extra_by_suffix()
 
 
 class ExportMap(NamedTuple):

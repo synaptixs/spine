@@ -6,6 +6,12 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## Unreleased
 
+### Changed
+
+- **A language front-end is registered in one place: `orchestrator/language_spec.py` ([SSPN-450](https://fibonacci-solutions.atlassian.net/browse/SSPN-450)).** Five lists used to spell out parts of the same row — `default_extractors()`, `capabilities.FRONT_ENDS`, `persistence._GRAMMAR_MODULES`, `doctor.EXTRA_PROBES` and `FRONT_END_EXTRA_BY_SUFFIX` — and a language added to four of them shipped a cache that never noticed it (the PHP omission, #334). Each is now derived from one `LanguageSpec` row per front-end, so the next language is one row.
+  - **Nothing a user sees changes.** The same front-ends load in the same order, the cache key lists the same grammars in the same order, and `doctor` reports the same extras in the same order; `tests/pkg/test_language_spec.py` pins each derived list to the literal it replaced. `scripts/docs_audit.py` reads the registry and gives the same report as before. Cached graphs are rebuilt once, as after any extractor change.
+  - **Why the file sits outside `pkg/`.** `doctor` reads it when it loads, and importing anything under `orchestrator.pkg` loads the whole extractor stack (about 0.28 s, against 0.03 s for `doctor`). Its source is hashed into the cache fingerprint, so editing a row still invalidates cached graphs.
+
 ## 3.74.1 — 2026-12-01
 
 ### Fixed

@@ -29,7 +29,7 @@ are design records and count separately.
 These appear as prose and rot silently. After any change to what they count, grep for the
 digit **and** the word:
 
-- number of language front-ends (`FRONT_ENDS` in `pkg/capabilities.py`)
+- number of language front-ends (rows of `LANGUAGES` in `language_spec.py`, from which `FRONT_ENDS` in `pkg/capabilities.py` is derived)
 - number of corpus fixture cases (`ls corpus/*/*/expected.json | wc -l`)
 - number of MCP tools; number of CLI commands; number of specs; test counts
 - "N node kinds · M edge kinds" in the architecture SVG

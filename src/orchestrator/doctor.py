@@ -16,6 +16,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from orchestrator.language_spec import extra_probes as language_extra_probes
+
 
 @dataclass(frozen=True)
 class EnvVar:
@@ -191,29 +193,32 @@ def check_models(env: Mapping[str, str] | None = None) -> CheckResult:
     )
 
 
+def _extra_probes() -> dict[str, str]:
+    """``mcp``, then every language extra from :data:`orchestrator.language_spec.LANGUAGES` in
+    registry order — with ``clang``, the C/C++ semantic pass, listed beside ``cpp`` — then the
+    extras that are not languages. The order is what ``doctor`` reports in."""
+    probes = {"mcp": "mcp"}
+    for extra, module in language_extra_probes().items():
+        probes[extra] = module
+        if extra == "cpp":
+            probes["clang"] = "clang"
+    probes.update(
+        {
+            "docs": "pypdf",
+            "office": "docx",
+            "sdlc": "pytest",
+            "security": "semgrep",
+            "otel": "opentelemetry.sdk",
+        }
+    )
+    return probes
+
+
 #: Which importable module proves an optional extra is installed. One probe per extra —
 #: the first package the extra pulls in that nothing else does — so the answer is
-#: "is this extra present", not "is some dependency present".
-EXTRA_PROBES: Mapping[str, str] = {
-    "mcp": "mcp",
-    "java": "tree_sitter_java",
-    "typescript": "tree_sitter_typescript",
-    "csharp": "tree_sitter_c_sharp",
-    "c": "tree_sitter_c",
-    "cpp": "tree_sitter_cpp",
-    "clang": "clang",
-    "go": "tree_sitter_go",
-    "rust": "tree_sitter_rust_orchard",
-    "php": "tree_sitter_php",
-    "perl": "tree_sitter_perl",
-    "kotlin": "tree_sitter_kotlin",
-    "sql": "sqlglot",
-    "docs": "pypdf",
-    "office": "docx",
-    "sdlc": "pytest",
-    "security": "semgrep",
-    "otel": "opentelemetry.sdk",
-}
+#: "is this extra present", not "is some dependency present". Language extras come from the
+#: language registry, so a new front-end cannot be missing here.
+EXTRA_PROBES: Mapping[str, str] = _extra_probes()
 
 PACKAGE = "synaptixs-spine"
 
