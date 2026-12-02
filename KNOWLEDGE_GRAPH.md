@@ -810,3 +810,72 @@ ordinary code.
 - [README capability table](README.md#capabilities) — where the PKG sits among Spine's capabilities.
 - [OPERATIONS.md](OPERATIONS.md#the-semantic-spine) — the optional ontomesh domain layer.
 - [CLI_REFERENCE.md](CLI_REFERENCE.md) — every flag on `understand`, `state` and `pkg *`.
+
+
+## Frozen snapshot retrieval (Python API)
+
+The additive `orchestrator.pkg.unified_retrieval.UnifiedRetriever` API searches code
+and **independent document sections**, including prose that names no code symbol.
+It takes a `FactStore`, immutable source text keyed by `(Provenance.repo, file)` and
+an explicit set of allowed native entity IDs. It never reads a live checkout,
+authenticates, downloads a model or calls an embedding/LLM service. Prepare the
+index from an already validated snapshot before starting a retrieval deadline.
+
+```python
+from orchestrator.pkg.unified_retrieval import UnifiedRetriever, RetrievalLimits
+
+# store, frozen_sources and selected_ids come from your admitted snapshot manifest.
+retriever = UnifiedRetriever(store, frozen_sources, allowed_ids=selected_ids)
+result = retriever.search(
+    "parent directory privacy",
+    limits=RetrievalLimits(top_k=8, max_hops=2, max_visited=100, timeout_ms=10000),
+)
+for hit in result.hits:
+    print(hit.node.id, hit.node.provenance, hit.matched_terms)
+    for hop in hit.path:
+        print(hop.edge.src, hop.edge.kind, hop.edge.dst, hop.forward)
+```
+
+Code uses the existing recipe B within its native span; unknown end_line permits
+only the declaration line and excludes adjacent code/leading context. Docs use their
+native section spans.
+Excluded sections still bound their neighbours, so a selected section cannot swallow
+unselected prose. Missing source text or invalid admitted spans refuses index creation,
+with no names-only fallback. Canonical `Node.test`/`external`/kind facts decide eligibility;
+`include_tests=True` is explicit. Source repository keys keep same-path docs distinct.
+The source text is copied into the prepared index, so later caller/checkout changes do
+not change a query. The caller remains responsible for validating snapshot identities.
+
+The new API uses BM25 over labels and content, reciprocal-rank fusion, and personalized
+PageRank over a **bounded visited subgraph**. It prefers direct sources matching all
+query terms over connected partial matches; the original RRF score orders candidates
+within that lexical tier. `matched_terms` and `all_terms` explain that choice; neither
+is proof of factual support. This API does not inherit localization benchmark claims
+or change the pre-registered legacy name ranker. `model` is always `None` and the
+reported legs are name, content and graph. Existing `HybridRetriever`/MCP `search_graph`
+remain code-only; documentation is not silently added to their landing sites.
+
+Limits may be lowered, never raised above top20, two hops,100 visited nodes and a
+shared10000ms cooperative query deadline. There is also a10000-edge work cap. Scope
+is applied **before** indexing and expansion; excluded entities cannot serve as graph
+bridges. PageRank runs only over observed admitted edges. Deadline/cancellation checks
+cover postings, traversal and graph scoring; timeout raises `TimeoutError` and a
+true `cancelled` callback raises `RetrievalCancelledError`, with no successful partial
+result, retry or model dispatch. Fixed limits are bounds, not latency guarantees.
+
+`UnifiedResult` reports visited count, pool/seed/hop/visit/edge-limit flags and unresolved
+in-scope edges whose provenance could not support a trace. `complete` is conservative:
+any such omission makes it false. `total`/`truncated` stay `None` when the method could
+not establish an exact candidate total; a normal top-k cut has an exact method total
+only when none of those coverage limits fired. These are scoped method counts, not
+counts of every relevant fact in a system. A returned path retains the original native
+Edge endpoints/kind/provenance plus walk direction; reverse traversal does not reverse
+the fact, and graph proximity does not establish causality.
+
+The graph leg starts from at most20 lexical seeds. Further lexical candidates remain
+eligible direct hits, but `seed_limited=True` discloses that their graph neighbourhoods
+were not all explored. Invalid edge start/end spans refuse snapshot construction.
+
+This is an unreleased library capability. It does not upgrade an installed server or
+change Synqo's pinned3.74.1 module profile. A release and reviewed adapter/profile
+handoff are separate gates before Synqo can use it through its frozen contract.

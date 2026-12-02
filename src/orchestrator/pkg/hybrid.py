@@ -41,7 +41,7 @@ import sys
 import time
 import weakref
 from array import array
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
@@ -208,7 +208,12 @@ def _adjacency(store: FactStore) -> _Adjacency:
 
 
 def personalized_pagerank(
-    store: FactStore, seeds: Mapping[str, float], *, restart: float = 0.15, iterations: int = 30
+    store: FactStore,
+    seeds: Mapping[str, float],
+    *,
+    restart: float = 0.15,
+    iterations: int = 30,
+    check: Callable[[], None] | None = None,
 ) -> dict[str, float]:
     """Personalized PageRank by power iteration over :data:`TRAVERSAL_EDGES`, both directions.
 
@@ -218,6 +223,8 @@ def personalized_pagerank(
     numbers.
     Only nodes with a positive score are returned.
     """
+    if check is not None:
+        check()
     adj = _adjacency(store)
     total = sum(w for nid, w in seeds.items() if nid in adj.index and w > 0)
     if total <= 0:
@@ -226,6 +233,8 @@ def personalized_pagerank(
     p = dict(s)
     keep = 1.0 - restart
     for _ in range(iterations):
+        if check is not None:
+            check()
         new: dict[int, float] = {i: restart * w for i, w in s.items()}
         dangling = 0.0
         for u in sorted(p):
@@ -236,11 +245,15 @@ def personalized_pagerank(
                 continue
             share = keep * mass / len(nb)
             for v, _kind in nb:
+                if check is not None:
+                    check()
                 new[v] = new.get(v, 0.0) + share
         if dangling:
             for i, w in s.items():
                 new[i] = new.get(i, 0.0) + keep * dangling * w
         p = new
+    if check is not None:
+        check()
     return {adj.ids[i]: round(v, _PPR_PLACES) for i, v in p.items() if v > 0}
 
 

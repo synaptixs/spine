@@ -42,6 +42,12 @@ All notable changes to this project are documented here. Format loosely follows
   - **Models.** A table an ancestor's or an enclosing module's setting may change (`self.table_name_prefix` on `ApplicationRecord`, a `table_name` on an abstract base, a computed module prefix), a model nested in a class whose superclass a gem declares, and a class naming its table twice are named `::Const` and counted, never given a guessed table.
   - **Corpus relabel.** True facts filed as refusals are now labelled and counted as misses, so the published recall is honest: `Endpoint` 26 of 29, `EXPOSES` 22 of 25, `REFERENCES` 16 of 18, `Entity` 17 of 18, `Function` 81 of 83, `Type` 60 of 61, `CONTAINS` 159 of 163. Precision stays 1.00 on every kind.
   - **Measured** against the same clones before and after. mastodon: endpoints (709, 673 with `EXPOSES`), models (159) and `REFERENCES` (239) unchanged; `CALLS` 16,529 → 16,399 — 133 calls to `ENV` and 2 to a top-level `Translation` where Ruby finds an ancestor's own `TranslationService::Translation` are gone, 5 singleton-side calls through `class << self; include` are new; one class whose namespace only a gem declares is refused and one serializer is renamed to its real `Account::FieldSerializer`; 51 calls in other-`self` blocks refused; 102 associations in blocks counted. rubocop: `CALLS` 15,125 → 15,113 — 41 to `ENV`/`ARGV`/`STDOUT` and 5 to constants an included module declares are gone, 34 through `class << self; include` are new. `pkg verify` reports 0 errors on both, as before.
+- **Frozen-snapshot code/document retrieval** via the additive Python `UnifiedRetriever` API.
+  It ranks independent Doc sections and code with shared BM25/RRF/PageRank machinery,
+  enforces explicit scope, hop/node/edge-work bounds, and returns native directed traces
+  with coverage limits. It uses no model or live filesystem reads; existing code-only
+  `HybridRetriever` and MCP `search_graph` behavior remain unchanged. See the
+  [snapshot API guide](KNOWLEDGE_GRAPH.md#frozen-snapshot-retrieval-python-api).
 
 ## 3.74.1 — 2026-12-01
 

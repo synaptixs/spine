@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import math
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 
 from orchestrator.pkg.retrieval import word_tokens
@@ -47,19 +47,27 @@ class BM25Index:
                 self._postings.setdefault(term, []).append((doc_id, tf))
         self._avgdl = (sum(self._len.values()) / self._n) if self._n else 0.0
 
-    def ranked(self, query: Iterable[str], *, limit: int | None = None) -> list[tuple[str, float]]:
+    def ranked(
+        self, query: Iterable[str], *, limit: int | None = None, check: Callable[[], None] | None = None
+    ) -> list[tuple[str, float]]:
         """``(doc id, score)`` for every doc sharing a word with ``query``, best first, ties by id."""
+        if check is not None:
+            check()
         if not self._n:
             return []
         k1, b = self._p.k1, self._p.b
         scores: dict[str, float] = {}
         for term in sorted(set(query)):
+            if check is not None:
+                check()
             postings = self._postings.get(term)
             if not postings:
                 continue
             df = len(postings)
             idf = math.log(1 + (self._n - df + 0.5) / (df + 0.5))
             for doc_id, tf in postings:
+                if check is not None:
+                    check()
                 norm = self._len[doc_id] / self._avgdl if self._avgdl else 1.0
                 scores[doc_id] = scores.get(doc_id, 0.0) + idf * tf * (k1 + 1) / (
                     tf + k1 * (1 - b + b * norm)
@@ -67,6 +75,8 @@ class BM25Index:
         ranked = sorted(
             ((d, round(s, _SCORE_PLACES)) for d, s in scores.items()), key=lambda r: (-r[1], r[0])
         )
+        if check is not None:
+            check()
         return ranked[:limit] if limit is not None else ranked
 
 
