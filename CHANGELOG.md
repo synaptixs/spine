@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## Unreleased
 
+## 3.75.0 — 2026-12-02
+
 ### Added
 
 - **Ruby comprehension: a fifteenth front-end, behind the new `ruby` extra ([SSPN-451](https://fibonacci-solutions.atlassian.net/browse/SSPN-451), P1 of the Ruby-on-Rails track).** `pkg extract` now reads `.rb`, `.rake`, `.gemspec` and `.ru` files with tree-sitter-ruby 0.23.1 (`uv pip install 'synaptixs-spine[ruby]'`, also in `[languages]`). A file is a `Module` keyed on its path (`rb:app/models/user.rb`). A `class` or `module` is a `Type` named by the constant its nesting composes (`rb:Admin::User`). Methods use Ruby's own notation: `rb:Admin::User#save` for an instance method, `rb:Admin::User.find` for `def self.find` or a `def` inside `class << self`. Literal `attr_reader`/`attr_writer`/`attr_accessor` names are fields. A literal superclass and `include`/`extend`/`prepend` of a constant are `IMPLEMENTS`; a literal `require`/`require_relative` is `IMPORTS`. Call edges follow in the entry below.
