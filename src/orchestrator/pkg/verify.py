@@ -13,7 +13,10 @@ Checks, cheapest first:
   to a real file and a line inside it.
 - **orphan-rate** (error) — the share of first-party modules no other
   first-party module imports. Rust semantic child modules are reachable through
-  ``CONTAINS`` and do not need an import. 91% of a Python package being "never
+  ``CONTAINS`` and do not need an import. Ruby files are also reached by
+  *constant reference* (a superclass, an ``include``, a call into the class): a Rails
+  app autoloads by constant name and a gem often loads through its own loader, so
+  ``require`` alone names almost none of them. 91% of a Python package being "never
   imported" is how the original bug looked from the outside.
 - **external-ratio** (error) — the share of ``IMPORTS`` edges still pointing
   at ``external`` targets. Near-100% on a multi-module repo means resolution
@@ -235,6 +238,15 @@ def _check_phantom_symbols(batch: FactBatch) -> list[VerifyIssue]:
     ]
 
 
+# Languages whose code is loaded by naming a constant, not by importing a file. For them a
+# reference to a class reaches the file that declares it. Ruby only: a Rails app autoloads
+# through Zeitwerk and a gem often through its own loader, so `require` names few files.
+# Python, Java and the rest load by import, and counting an inherited class there would let a
+# broken import resolver hide behind inheritance that resolved anyway.
+_REACHED_BY_CONSTANT = frozenset({"ruby"})
+_CONSTANT_REFERENCE_EDGES = (EdgeKind.IMPLEMENTS, EdgeKind.CALLS)
+
+
 def _check_rates(batch: FactBatch, nodes: dict[str, Node]) -> list[VerifyIssue]:
     # Which module an import's end belongs to is the store's one answer (KG track P5). This used
     # its own walk, taking a child's *first* CONTAINS parent where every other surface takes the
@@ -242,15 +254,20 @@ def _check_rates(batch: FactBatch, nodes: dict[str, Node]) -> list[VerifyIssue]:
     # source file) the two could disagree.
     store = FactStore(batch)
     contained_modules: set[str] = set()
+    # symbol id -> every module that directly CONTAINS it. A reopened Ruby class is one Type
+    # under each file that opens it, and a reference to it reaches all of them.
+    declaring_modules: dict[str, set[str]] = {}
     for edge in batch.edges:
         if (
             edge.kind is EdgeKind.CONTAINS
             and nodes.get(edge.src) is not None
             and nodes[edge.src].kind is NodeKind.MODULE
             and nodes.get(edge.dst) is not None
-            and nodes[edge.dst].kind is NodeKind.MODULE
         ):
-            contained_modules.add(edge.dst)
+            if nodes[edge.dst].kind is NodeKind.MODULE:
+                contained_modules.add(edge.dst)
+            else:
+                declaring_modules.setdefault(edge.dst, set()).add(edge.src)
 
     modules_by_lang: dict[str, list[Node]] = {}
     for node in batch.nodes:
@@ -276,6 +293,23 @@ def _check_rates(batch: FactBatch, nodes: dict[str, Node]) -> list[VerifyIssue]:
         if dst_mod is not None and dst_mod.grounded and dst_mod.id != src_mod.id:
             imported.setdefault(dst_mod.id, set()).add(src_mod.id)
 
+    for edge in batch.edges:
+        if edge.kind not in _CONSTANT_REFERENCE_EDGES:
+            continue
+        target = nodes.get(edge.dst)
+        if target is None or target.external or target.language not in _REACHED_BY_CONSTANT:
+            continue
+        src_mod = store.owning_module(edge.src)
+        if src_mod is None:
+            continue
+        reached = declaring_modules.get(edge.dst)
+        if reached is None:
+            owner = store.owning_module(edge.dst)
+            reached = {owner.id} if owner is not None and owner.grounded else set()
+        for mod_id in reached:
+            if mod_id != src_mod.id:
+                imported.setdefault(mod_id, set()).add(src_mod.id)
+
     issues: list[VerifyIssue] = []
     for lang, modules in sorted(modules_by_lang.items()):
         total_edges = edges_by_lang.get(lang, 0)
@@ -286,13 +320,20 @@ def _check_rates(batch: FactBatch, nodes: dict[str, Node]) -> list[VerifyIssue]:
         ]
         orphan_rate = len(orphans) / len(modules)
         if orphan_rate >= ORPHAN_RATE_LIMIT:
+            reach = (
+                " or module containment"
+                if lang == "rust"
+                else " or constant references"
+                if lang in _REACHED_BY_CONSTANT
+                else ""
+            )
             issues.append(
                 VerifyIssue(
                     "orphan-rate",
                     "error",
                     f"{lang}: {len(orphans)} of {len(modules)} first-party modules "
                     f"({orphan_rate:.0%}) are unreachable through imports"
-                    f"{' or module containment' if lang == 'rust' else ''} — resolution is "
+                    f"{reach} — resolution is "
                     f"likely broken. E.g. {_examples([m.id for m in orphans])}",
                 )
             )

@@ -579,7 +579,7 @@ orchestrator pkg verify [PATH] [OPTIONS]
 |---|---|---|
 | `dangling-edge` | error | does every edge endpoint exist as a node? |
 | `stale-provenance` | error | does every `file:line` resolve to a real line? |
-| `orphan-rate` | error | are first-party modules implausibly unimported? |
+| `orphan-rate` | error | are first-party modules implausibly unimported? (Ruby files also count as reached by a constant reference — a superclass, mixin or call — since Rails autoloads by name) |
 | `external-ratio` | error | are `IMPORTS` implausibly all-external? |
 | `phantom-module` | warning | does an `external` module shadow a first-party one? |
 | `phantom-symbol` | warning | does an `external` node carry calls while a first-party symbol of the same name lives under the same path (an unresolved re-export)? |
