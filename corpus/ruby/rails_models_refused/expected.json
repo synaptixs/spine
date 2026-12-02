@@ -183,19 +183,38 @@
       "src": "rb:entity:Post",
       "dst": "rb:entity:Tagging",
       "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Post",
+      "dst": "rb:entity:Tag",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Post",
+      "dst": "rb:entity:Comment",
+      "kind": "REFERENCES"
     }
   ],
-  "known_gaps": [],
-  "false_positives": [],
-  "refusals": [
+  "known_gaps": [
     {
       "edge": {
         "src": "rb:entity:Post",
         "dst": "rb:entity:Tag",
         "kind": "REFERENCES"
       },
-      "why": "`through:` (D10)."
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: `through:` (D10)."
     },
+    {
+      "edge": {
+        "src": "rb:entity:Post",
+        "dst": "rb:entity:Comment",
+        "kind": "REFERENCES"
+      },
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: inside a concern's `included do` block (D10)."
+    }
+  ],
+  "false_positives": [],
+  "refusals": [
     {
       "edge": {
         "src": "rb:entity:Post",
@@ -211,14 +230,6 @@
         "kind": "REFERENCES"
       },
       "why": "inferred and undeclared: a guess (D29)."
-    },
-    {
-      "edge": {
-        "src": "rb:entity:Post",
-        "dst": "rb:entity:Comment",
-        "kind": "REFERENCES"
-      },
-      "why": "inside a concern's `included do` block (D10)."
     },
     {
       "edge": {

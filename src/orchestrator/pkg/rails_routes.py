@@ -31,7 +31,10 @@ The same verb and path defined twice: the first definition wins, as in Rails's r
 **What is not, and is counted (D10):** ``mount``; the routes a ``concern`` adds; anything inside a
 lambda or object constraint; a computed path, ``only:`` or ``draw`` name; ``via: :all`` (no ``ANY``
 endpoint, ever); gem macros and any other DSL call (``devise_for``, ``use_doorkeeper``,
-``authenticate … do``). :attr:`RoutesReader.gaps` holds the counts — a side-channel, never facts.
+``authenticate … do``); an option the reader does not compute (``path_names:``, ``shallow_path:``,
+``format: true``, …, see ``_ALLOWED_OPTIONS``) and ``root`` inside a resource, either of which may move the
+path Rails registers (``path_unknown``). :attr:`RoutesReader.gaps` holds the counts — a side-channel,
+never facts.
 """
 
 from __future__ import annotations
@@ -89,7 +92,40 @@ GAPS = (
     "engine",
     "duplicate",
     "no_handler",
+    "path_unknown",
 )
+
+#: Options known to leave a route's path and target as this reader computes them, per call family
+#: (§4.5). Anything else — ``path_names:``, ``shallow_path:``, ``format: true``, ``anchor:``, … — may
+#: change the path Rails registers, so the route is refused and counted (``path_unknown``).
+_ALLOWED_OPTIONS: dict[str, frozenset[str]] = {
+    "resources": frozenset(
+        {
+            "path",
+            "module",
+            "controller",
+            "param",
+            "only",
+            "except",
+            "shallow",
+            "concerns",
+            "as",
+            "constraints",
+            "defaults",
+            "format",
+        }
+    ),
+    "verb": frozenset({"to", "controller", "action", "as", "on", "via", "constraints", "defaults", "format"}),
+    "root": frozenset({"to", "controller", "action", "as", "constraints", "defaults", "format"}),
+    "namespace": frozenset({"path", "module", "as", "constraints", "defaults", "format"}),
+    "scope": frozenset({"path", "module", "controller", "as", "constraints", "defaults", "format"}),
+    "controller": frozenset({"as", "constraints", "defaults", "format"}),
+    "member": frozenset(),
+    "collection": frozenset(),
+    "shallow": frozenset(),
+}
+_ALLOWED_OPTIONS["resource"] = _ALLOWED_OPTIONS["resources"]
+_ON = frozenset({"member", "collection", "new"})
 
 
 @dataclass(frozen=True)
@@ -202,6 +238,12 @@ class RoutesReader:
             return
         if not self._unconditional(merged, f):
             self.gaps["lambda_constraint"] += 1
+            return
+        family = "verb" if method in _VERBS or method == "match" else method
+        if family in _ALLOWED_OPTIONS and not self._options_known(
+            family, merged if family in ("resources", "resource", "verb", "root") else opts, f
+        ):
+            self.gaps["path_unknown"] += 1
             return
         if method in ("resources", "resource"):
             if "concerns" in opts:
@@ -336,8 +378,8 @@ class RoutesReader:
             self.gaps["computed"] += 1
             return
         module = _mod(scope.module, mod)
-        controller = _mod(module, ctl)
-        shallow = scope.shallow or (opts.get("shallow") is not None and opts["shallow"].type == "true")
+        controller = _controller(module, ctl)
+        shallow = opts["shallow"].type == "true" if "shallow" in opts else scope.shallow
         outer = scope.resource.nested if scope.resource is not None else scope.path
         shallow_base = scope.resource.shallow_base if scope.resource is not None else scope.path
         collection = _join(outer, seg)
@@ -415,6 +457,8 @@ class RoutesReader:
             base = res.member
         elif on == "collection":
             base = res.collection
+        elif on == "new":
+            base = f"{res.collection}/new"  # `get :preview, on: :new` → /posts/new/preview
         else:
             base = res.nested
         path = _join(base, raw)
@@ -425,6 +469,9 @@ class RoutesReader:
     def _root(
         self, positional: list[TSNode], opts: dict[str, TSNode], scope: _Scope, f: _File, line: int
     ) -> None:
+        if scope.resource is not None:
+            self.gaps["path_unknown"] += 1  # `root` inside a resource: not the application's root
+            return
         to_node = positional[0] if positional else opts.get("to")
         controller, action = self._target(to_node, opts, scope, f, "")
         self._emit("GET", scope.path or "/", controller, action, f, line)
@@ -441,13 +488,13 @@ class RoutesReader:
                 return None, None  # redirect(...), a Rack app, a proc, a computed string (D27)
             if "#" in text:
                 named, _, verb_action = text.partition("#")
-                return _mod(scope.module, named), verb_action or None
+                return _controller(scope.module, named), verb_action or None
             return (scope.controller, text) if scope.controller else (None, None)
         ctl = self._opt_literal(opts, "controller", f, default="")
         action = self._opt_literal(opts, "action", f, default="")
         if ctl is None or action is None:
             return None, None  # a computed controller or action
-        controller = _mod(scope.module, ctl) if ctl else scope.controller
+        controller = _controller(scope.module, ctl) if ctl else scope.controller
         if not action and controller and "/" not in raw.strip("/") and ":" not in raw:
             action = raw.strip("/")
         if controller is None and not ctl:
@@ -494,6 +541,18 @@ class RoutesReader:
                 positional.append(arg)
         return positional, rockets, opts
 
+    def _options_known(self, family: str, opts: dict[str, TSNode], f: _File) -> bool:
+        """Every option is one this reader computes, with a value it reads (``format: false``, a literal
+        ``shallow:``, ``on: :member|:collection|:new``)."""
+        if not set(opts) <= _ALLOWED_OPTIONS[family]:
+            return False
+        # `format: true` makes the extension mandatory — another path; `format: "html"` only constrains it.
+        if "format" in opts and opts["format"].type != "false" and self._literal(opts["format"], f) is None:
+            return False
+        if "shallow" in opts and opts["shallow"].type not in ("true", "false"):
+            return False
+        return "on" not in opts or self._literal(opts["on"], f) in _ON
+
     def _unconditional(self, opts: dict[str, TSNode], f: _File) -> bool:
         constraint = opts.get("constraints")
         return constraint is None or constraint.type == "hash"
@@ -505,13 +564,17 @@ class RoutesReader:
             return self._text(node, f)[1:]
         if node.type == "string" and all(c.type == "string_content" for c in node.named_children):
             return "".join(self._text(c, f) for c in node.named_children)
+        if node.type in ("bare_symbol", "bare_string") and all(
+            c.type == "string_content" for c in node.named_children
+        ):
+            return self._text(node, f)  # one word of `%i[index show]` / `%w[index show]`, never `%I[a#{x}]`
         return None
 
     def _opt_literal(self, opts: dict[str, TSNode], key: str, f: _File, *, default: str) -> str | None:
         return default if key not in opts else self._literal(opts[key], f)
 
     def _symbols(self, node: TSNode, f: _File) -> set[str] | None:
-        if node.type == "array":
+        if node.type in ("array", "symbol_array", "string_array"):
             names = [self._literal(c, f) for c in node.named_children]
             return None if any(n is None for n in names) else {n for n in names if n is not None}
         single = self._literal(node, f)
@@ -556,6 +619,11 @@ def _join(base: str, seg: str) -> str:
     if not seg:
         return base
     return f"{base.rstrip('/')}/{seg}"
+
+
+def _controller(module: str, named: str) -> str:
+    """A controller named in a route: a leading ``/`` makes it absolute (Rails ignores the namespace)."""
+    return named.strip("/") if named.startswith("/") else _mod(module, named)
 
 
 def _mod(base: str, more: str) -> str:

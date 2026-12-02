@@ -33,7 +33,9 @@ stays unresolved.
 
 **What is refused (D8, D22).** An untyped receiver (``order.lines``, ``Foo.new.bar``), ``send`` /
 ``public_send`` / ``__send__`` / ``method(:m)`` however literal the symbol, a value constant
-(``MAX_ITEMS.times``), and a call on ``self`` that the lookup cannot place. None becomes an edge; each is
+(``MAX_ITEMS.times``, and ``ENV``/``ARGV``/``STDOUT``), a call on ``self`` that the lookup cannot place, a
+bare call inside a block evaluated against another ``self`` (``instance_eval``, ``class_eval``,
+``Class.new do``), and a constant an ancestor of the scope may shadow (D33). None becomes an edge; each is
 an :class:`~orchestrator.pkg.unbound.UnboundCall` on the side list, so ``blast_radius`` can say "and
 some calls named ``lines`` were not traced". ``require``/``require_relative`` are left off it: they are
 already ``IMPORTS``.
@@ -41,9 +43,9 @@ already ``IMPORTS``.
 
 from __future__ import annotations
 
-import contextlib
 import re
 from collections.abc import Iterable
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -58,6 +60,14 @@ CONSTANT_PATH = re.compile(r"(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*")
 #: An all-caps constant with an underscore (``MAX_ITEMS``) names a value, not a class. ``JSON``,
 #: ``URI`` and ``CSV`` have no underscore and stay classes.
 _VALUE_CONSTANT = re.compile(r"[A-Z][A-Z0-9]*_[A-Z0-9_]*")
+#: Ruby's process-level value constants: objects, never classes, whatever their spelling.
+_GLOBAL_VALUES = frozenset({"ENV", "ARGV", "ARGF", "STDIN", "STDOUT", "STDERR", "DATA"})
+#: Calls whose block runs with another ``self`` (D8): a bare call inside one has no known receiver.
+_OTHER_SELF_BLOCKS = frozenset(
+    {"instance_eval", "instance_exec", "class_eval", "class_exec", "module_eval", "module_exec"}
+)
+#: ``Class.new do … end`` and its kin: the block is the body of an anonymous class.
+_ANONYMOUS_BODIES = frozenset({("Class", "new"), ("Module", "new"), ("Struct", "new"), ("Data", "define")})
 
 _DYNAMIC_SENDS = frozenset({"send", "public_send", "__send__"})
 _NOT_RECORDED = frozenset({"require", "require_relative"})
@@ -81,6 +91,8 @@ SHAPES = (
     "refused_dynamic",
     "refused_super",
     "refused_value_constant",
+    "refused_block_self",
+    "refused_depth",
 )
 
 
@@ -119,6 +131,8 @@ class _Scan:
     sites: list[CallSite] = field(default_factory=list)
     scopes: list[set[str]] = field(default_factory=list)
     blocks: int = 0
+    #: Depth of blocks evaluated against another ``self`` (``instance_eval``, ``Class.new do``).
+    other_self: int = 0
 
     # ---- scope -----------------------------------------------------------------------------------
 
@@ -156,6 +170,13 @@ class _Scan:
     def refuse(self, node: TSNode, name: str, receiver: str, refusal: str) -> None:
         self.site(node, "refused", name, receiver=_short(receiver), refusal=refusal)
 
+    def call_on_self(self, node: TSNode, name: str) -> None:
+        """A call on ``self`` — refused inside a block whose ``self`` is not this method's."""
+        if self.other_self:
+            self.refuse(node, name, "self", "refused_block_self")
+        else:
+            self.site(node, "self", name)
+
     # ---- the walk --------------------------------------------------------------------------------
 
     def visit_all(self, nodes: Iterable[TSNode]) -> None:
@@ -169,7 +190,7 @@ class _Scan:
         if kind == "identifier":
             name = self.text(node)
             if not self.local(name):
-                self.site(node, "self", name)
+                self.call_on_self(node, name)
         elif kind == "call":
             self.visit_call(node)
         elif kind == "super":
@@ -224,7 +245,7 @@ class _Scan:
                 literal = _first_symbol(args, self.source)
                 self.refuse(node, literal or name, name, "refused_dynamic")
             elif name not in _NOT_RECORDED or receiver is not None:
-                self.site(node, "self", name)
+                self.call_on_self(node, name)
         elif receiver.type in ("constant", "scope_resolution") and CONSTANT_PATH.fullmatch(
             self.text(receiver)
         ):
@@ -234,7 +255,15 @@ class _Scan:
             self.visit(receiver)
         if args is not None:
             self.visit_all(args.named_children)
-        self.visit_field(node, "block")
+        block = node.child_by_field_name("block")
+        if block is None:
+            return
+        other = name in _OTHER_SELF_BLOCKS or (
+            receiver is not None and (self.text(receiver), name) in _ANONYMOUS_BODIES
+        )
+        self.other_self += other
+        self.visit(block)
+        self.other_self -= other
 
     def visit_assignment(self, node: TSNode) -> None:
         left = node.child_by_field_name("left")
@@ -368,9 +397,13 @@ def scan_top_level(root: TSNode, *, rel: str, source: bytes, module_id: str) -> 
 
 def _run(scan: _Scan, nodes: list[TSNode]) -> list[CallSite]:
     # A pathological expression (a several-thousand-link call chain) — fewer edges, never a crashed
-    # extraction. What was recorded before the limit stands.
-    with contextlib.suppress(RecursionError):
+    # extraction. What was recorded before the limit stands, and the cut is counted (``refused_depth``).
+    try:
         scan.visit_all(nodes)
+    except RecursionError:
+        scan.sites.append(
+            CallSite(scan.caller, "refused", "", scan.rel, 0, scan.module_id, refusal="refused_depth")
+        )
     return scan.sites
 
 
@@ -416,6 +449,7 @@ class CallResolver:
         superclasses: dict[str, set[str]],
         mixins: dict[str, list[Mixin]],
         values: set[str],
+        namespaces: AbstractSet[str] = frozenset(),
     ) -> None:
         self.declared = declared
         self.modules = modules
@@ -424,6 +458,7 @@ class CallResolver:
         self.superclasses = superclasses
         self.mixins = {t: sorted(ms, key=lambda m: m.order) for t, ms in mixins.items()}
         self.values = values
+        self.namespaces = namespaces
         self.shapes: dict[str, int] = dict.fromkeys(SHAPES, 0)
         self.unbound: list[UnboundCall] = []
         self._orders: dict[tuple[str, bool], list[_Level]] = {}
@@ -433,7 +468,11 @@ class CallResolver:
     def _mixed(self, type_id: str, kind: str) -> list[Mixin]:
         return [m for m in self.mixins.get(type_id, []) if m.kind == kind]
 
-    def _module_order(self, mod: str, via: tuple[str, str] | None, seen: set[str]) -> list[_Level]:
+    def _module_order(
+        self, mod: str, via: tuple[str, str] | None, seen: set[str], inherited: frozenset[str] = frozenset()
+    ) -> list[_Level]:
+        """``mod`` with its prepends before it and its includes after it. A module in ``inherited`` —
+        already among the superclass's ancestors — is skipped by ``include``, as Ruby skips it."""
         if mod not in self.declared:
             return [_Level(mod, False, via, external=True)]
         if mod in seen:
@@ -441,10 +480,11 @@ class CallResolver:
         seen.add(mod)
         out: list[_Level] = []
         for m in reversed(self._mixed(mod, "prepend")):
-            out += self._module_order(m.target, (mod, m.rel), seen)
+            out += self._module_order(m.target, (mod, m.rel), seen, inherited)
         out.append(_Level(mod, False, via))
         for m in reversed(self._mixed(mod, "include")):
-            out += self._module_order(m.target, (mod, m.rel), seen)
+            if m.target not in inherited:
+                out += self._module_order(m.target, (mod, m.rel), seen, inherited)
         return out
 
     def order(self, type_id: str, singleton: bool) -> list[_Level]:
@@ -460,43 +500,47 @@ class CallResolver:
         if type_id in seen:
             return []  # an inheritance cycle: the source is wrong, the walk still ends
         seen.add(type_id)
+        supers = self.superclasses.get(type_id, set())
+        # Two superclasses (a class reopened with a different one) follow neither: which one Ruby
+        # keeps depends on load order, so the walk ends there and the call stays unresolved.
+        rest = self._order(next(iter(supers)), singleton, seen) if len(supers) == 1 else []
+        inherited = frozenset(lv.owner for lv in rest if not lv.singleton and not lv.external)
         out: list[_Level] = []
         if singleton:
             out.append(_Level(type_id, True))
             for m in reversed(self._mixed(type_id, "extend")):
-                out += self._module_order(m.target, (type_id, m.rel), set())
+                if m.target not in inherited:
+                    out += self._module_order(m.target, (type_id, m.rel), set(), inherited)
         else:
-            out += self._module_order(type_id, None, set())
-        supers = self.superclasses.get(type_id, set())
-        if len(supers) == 1:
-            out += self._order(next(iter(supers)), singleton, seen)
-        # Two superclasses (a class reopened with a different one) follow neither: which one Ruby
-        # keeps depends on load order, so the walk ends here and the call stays unresolved.
-        return out
+            out += self._module_order(type_id, None, set(), inherited)
+        return out + rest
 
     def lookup(self, levels: list[_Level], name: str) -> tuple[str, str | None]:
         for level in levels:
             if level.external:
                 return _EXTERNAL, None
             fid = self.methods.get((level.owner, level.singleton), {}).get(name)
+            attr = name in self.attrs.get((level.owner, level.singleton), set())
             if fid is not None:
-                if level.via is not None and self._conflict(level, name):
+                # A `def` and an `attr_reader` of one name: whichever Ruby loads last wins, and across
+                # reopenings the source does not say which that is — no edge.
+                if attr or (level.via is not None and self._conflict(level.owner, level.via, name)):
                     return _AMBIGUOUS, None
                 return "found", fid
-            if name in self.attrs.get((level.owner, level.singleton), set()):
+            if attr:
                 return _ATTR, None
         return _MISSING, None
 
-    def _conflict(self, found: _Level, name: str) -> bool:
-        """Another include into the same class, from a different file, also defines ``name``."""
-        if found.via is None:
-            return False
-        includer, rel = found.via
+    def _conflict(self, owner: str, via: tuple[str, str], name: str) -> bool:
+        """Another include into the same class, from a different file, may also define ``name``: it
+        declares it, or reaches a module declared outside the repository, which may. Which include
+        Ruby loads last is load order, and the source does not say it."""
+        includer, rel = via
         for m in self.mixins.get(includer, []):
-            if m.kind not in ("include", "prepend", "extend") or m.rel == rel or m.target == found.owner:
+            if m.rel == rel or m.target == owner:
                 continue
             for level in self._module_order(m.target, None, set()):
-                if not level.external and name in self.methods.get((level.owner, False), {}):
+                if level.external or name in self.methods.get((level.owner, False), {}):
                     return True
         return False
 
@@ -555,28 +599,46 @@ class CallResolver:
         )
         if own is not None:
             status, fid = self.lookup(levels[own + 1 :], method)
-            if fid is not None and fid != site.caller:
+            if fid is not None and fid != site.caller:  # a malformed cycle can list the class again
                 return self._hit("super_resolved", fid)
         return self._refuse(site, method, "super", "refused_super")
 
+    def ancestor_declares(self, owner: str | None, head: str) -> bool:
+        """Some in-repo ancestor of ``owner`` (its superclasses and mixins) declares ``Ancestor::head``.
+
+        Ruby looks a constant up lexically, then through the innermost scope's ancestors, then at the
+        top level. P2 does not walk the ancestors (D33), so when one of them declares the name the
+        top-level candidate may be the wrong constant: the caller refuses.
+        """
+        if owner is None or owner not in self.declared:
+            return False
+        return any(
+            not lv.external and lv.owner != owner and f"{lv.owner}::{head}" in self.declared
+            for lv in self.order(owner, False)
+        )
+
     def _constant(self, site: CallSite) -> str | None:
-        """The Type a constant receiver names, or ``None`` for a value constant."""
-        written = site.written
-        if written.startswith("::"):
-            bare = written[2:]
-            candidates = [bare]
-        else:
-            bare = written
-            candidates = [f"{scope}::{bare}" for scope in reversed(site.nesting)] + [bare]
-        for candidate in candidates:
-            target = f"rb:{candidate}"
-            if target in self.declared:
-                return target
-            if target in self.values:
-                return None
-        if _VALUE_CONSTANT.fullmatch(bare.rsplit("::", 1)[-1]):
+        """The Type a constant receiver names, or ``None`` for a value constant or an unsafe one."""
+        target = lexical_constant(site.written, site.nesting, self.declared, self.values, self.namespaces)
+        if target is None:
             return None
-        return f"rb:{bare}"
+        if target == _TOP_LEVEL:
+            bare = site.written.lstrip(":")
+            head = bare.split("::", 1)[0]
+            if f"rb:{bare}" in self.values or bare in _GLOBAL_VALUES:
+                return None
+            if (
+                not site.written.startswith("::")
+                and site.nesting
+                and self.ancestor_declares(f"rb:{site.nesting[-1]}", head)
+            ):
+                return None
+            if f"rb:{bare}" in self.declared:
+                return f"rb:{bare}"
+            if _VALUE_CONSTANT.fullmatch(bare.rsplit("::", 1)[-1]):
+                return None
+            return f"rb:{bare}"
+        return target
 
     def _hit(self, shape: str, target: str, *, external: bool = False) -> tuple[str, bool]:
         self.shapes[shape] += 1
@@ -587,6 +649,40 @@ class CallResolver:
         if member:
             self.unbound.append(UnboundCall(site.caller, member, site.rel, site.line, _short(receiver)))
         return None
+
+
+_TOP_LEVEL = "<top-level>"
+
+
+def lexical_constant(
+    written: str,
+    nesting: tuple[str, ...],
+    declared: AbstractSet[str],
+    values: AbstractSet[str] = frozenset(),
+    namespaces: AbstractSet[str] = frozenset(),
+) -> str | None:
+    """Ruby's lexical step for a constant path: through ``Module.nesting``, innermost first.
+
+    Returns the declared type the path names in a lexical scope; :data:`_TOP_LEVEL` when no
+    enclosing scope has it (the caller decides about ancestors and the top level); ``None`` when a
+    scope binds the path's *head* but not the rest (``Bar::Baz`` where only ``A::Bar`` exists — Ruby
+    stops at ``A::Bar``, so the top-level ``Bar::Baz`` is never the answer), or binds it to a value.
+    ``namespaces`` are modules Zeitwerk defines from a directory (``app/models/admin/`` → ``Admin``)
+    that no file declares: they bind a head too, though they are not types.
+    """
+    if written.startswith("::"):
+        return _TOP_LEVEL
+    head = written.split("::", 1)[0]
+    for scope in reversed(nesting):
+        full = f"rb:{scope}::{written}"
+        if full in declared:
+            return full
+        if full in values:
+            return None
+        bound = f"rb:{scope}::{head}"
+        if bound in declared or bound in values or bound in namespaces:
+            return None
+    return _TOP_LEVEL
 
 
 def _first_symbol(args: TSNode | None, source: bytes) -> str:
@@ -603,4 +699,4 @@ def _short(text: str) -> str:
     return text if len(text) <= MAX_RECEIVER_CHARS else text[: MAX_RECEIVER_CHARS - 1] + "…"
 
 
-__all__ = ["SHAPES", "CallResolver", "CallSite", "Mixin", "scan_method", "scan_top_level"]
+__all__ = ["SHAPES", "CallResolver", "CallSite", "Mixin", "lexical_constant", "scan_method", "scan_top_level"]

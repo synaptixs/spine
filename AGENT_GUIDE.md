@@ -487,7 +487,7 @@ joins:
 **An Android app can be the consumer.** Retrofit interfaces are read as HTTP *calls*, not
 routes — an app serves nothing, it calls something — so a Kotlin mobile repo joins to a
 provider in any front-end that emits endpoints — Java, Kotlin, C#, Go, PHP, Perl, Python,
-TypeScript or JavaScript (Express) — by verb and path like any other consumer. That makes
+Ruby (Rails), TypeScript or JavaScript (Express) — by verb and path like any other consumer. That makes
 "which screens break if this service drops `GET /topics`" answerable, which no front-end
 could do before. The path comes from the annotation; a `baseUrl(...)` that is not a string
 literal (the usual case, since it comes from build config) leaves the call path-only.

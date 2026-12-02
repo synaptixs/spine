@@ -148,8 +148,11 @@ def test_compact_and_absolute_class_names(tmp_path: Path) -> None:
     src = "module Outer\n  class Admin::Thing; end\n  class ::Top; end\nend\nclass Api::V1::Base; end\n"
     batch = _repo(tmp_path, {"lib/shapes.rb": src})
     types = _ids(batch, NodeKind.TYPE)
-    assert {"rb:Outer", "rb:Outer::Admin::Thing", "rb:Top", "rb:Api::V1::Base"} <= types
+    assert {"rb:Outer", "rb:Top", "rb:Api::V1::Base"} <= types
     assert "rb:Outer::Top" not in types
+    # `Admin` is declared nowhere, so Ruby's `Admin` inside `Outer` is unknowable: refused (D34),
+    # never the provisional `Outer::Admin::Thing` nor a guessed `Admin::Thing`.
+    assert not {t for t in types if t.endswith("Admin::Thing")}
 
 
 # ---- D17: a reopened class is one Type ------------------------------------------------------

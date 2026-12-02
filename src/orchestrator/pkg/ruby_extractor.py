@@ -26,7 +26,16 @@ first, then the top level — against the classes the whole repository declares,
 ``IMPLEMENTS`` edges are emitted in :meth:`RubyExtractor.finalize` rather than per file. The compact
 form ``class Admin::UsersController`` does *not* put ``Admin`` in the nesting (Ruby's rule, and the
 classic trap), so its ``BaseController`` is the top-level one. A constant nothing declares becomes an
-external ``Type`` named as written.
+external ``Type`` named as written. A path's head is looked up first: ``Bar::Baz`` where only ``A::Bar``
+exists is refused, never the top-level ``Bar::Baz``. A constant an ancestor of the scope declares as its
+own (``Base::Helper`` beside ``::Helper``) is refused (D33): Ruby searches the ancestors before the top
+level, and this front-end does not walk them. ``class B::C`` inside ``module A`` takes whichever ``B``
+exists — declared in a file, or a namespace Zeitwerk makes from a conforming directory — and is refused
+when neither does (D34); see :meth:`RubyExtractor._settle_compact_names`.
+
+**Names the source does not give are refused and counted** in :attr:`RubyExtractor.refused_declarations`:
+the unresolvable compact name above, a class inside ``class << self``, a ``prepend``/``extend`` on the
+singleton class, and every file whose parse root is an error.
 
 **Zeitwerk (D9) never renames anything.** In a Rails app the autoloader maps
 ``app/models/admin/user.rb`` to ``Admin::User``. The path-derived constant is used only where it
@@ -66,6 +75,8 @@ which ``link_data_layer`` reconciles. What is not read is counted in :attr:`Ruby
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
@@ -74,16 +85,30 @@ from orchestrator.pkg import rails_orm
 from orchestrator.pkg.extractor import rel_module_name
 from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
 from orchestrator.pkg.rails_routes import RoutesReader, controller_type, emit_routes
-from orchestrator.pkg.ruby_calls import CallResolver, CallSite, Mixin, scan_method, scan_top_level
+from orchestrator.pkg.ruby_calls import (
+    _TOP_LEVEL,
+    CONSTANT_PATH,
+    CallResolver,
+    CallSite,
+    Mixin,
+    lexical_constant,
+    scan_method,
+    scan_top_level,
+)
 from orchestrator.pkg.schema import sql_source_to_facts
 from orchestrator.pkg.unbound import UnboundCall, sort_key
 
 if TYPE_CHECKING:
     from tree_sitter import Node as TSNode
 
-#: A constant path as written: ``Foo``, ``Foo::Bar``, ``::Foo``. Anything else — ``Struct.new(...)``,
-#: ``Migration[7.1]``, ``self``, a method call — is computed, and computed names emit nothing.
-_CONSTANT_PATH = re.compile(r"(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*")
+#: A constant path as written (``Foo``, ``Foo::Bar``, ``::Foo``) is ``ruby_calls.CONSTANT_PATH``. Anything
+#: else — ``Struct.new(...)``, ``Migration[7.1]``, ``self``, a method call — is computed, and emits nothing.
+_CONSTANT_PATH = CONSTANT_PATH
+
+#: Declarations refused because the source does not give their name (P4R, §4.5) — counted, never facts.
+REFUSED_DECLARATIONS = ("compact_unresolved", "class_in_singleton", "parse_error_file", "singleton_mixin")
+#: Class-level settings that change a model's table in a way P4 does not compute (§4.5 S2).
+_TABLE_SETTINGS = frozenset({"table_name", "table_name_prefix", "table_name_suffix", "pluralize_table_names"})
 
 #: Directory pairs whose files are skipped by name (D12), keyed by the label ``pkg extract`` prints.
 _SKIPPED_DIRS: dict[tuple[str, str], str] = {
@@ -171,6 +196,8 @@ class RubyExtractor:
         self.route_gaps: dict[str, int] = {}
         #: Associations and schema statements the last ``finalize`` did not read (D10) — never facts.
         self.orm_gaps: dict[str, int] = {}
+        #: Declarations the last run refused because the source does not give their name (§4.5).
+        self.refused_declarations: dict[str, int] = dict.fromkeys(REFUSED_DECLARATIONS, 0)
 
     def _reset_calls(self) -> None:
         self._sites: list[CallSite] = []
@@ -194,8 +221,18 @@ class RubyExtractor:
         #: table of every model nested in one.
         self._table_prefixes: dict[str, str] = {}
         self._abstract: set[str] = set()
+        #: Models whose table a computed or unsupported setting changes (§4.5 S2).
+        self._table_unknown: set[str] = set()
         self._schemas: dict[str, bytes] = {}
         self._orm_gaps: dict[str, int] = dict.fromkeys(rails_orm.GAPS, 0)
+        #: ``class B::C`` inside a namespace: (provisional name, written name, enclosing nesting). Ruby
+        #: resolves ``B`` against the whole repository, so the name is settled in ``finalize`` (D34).
+        self._compacts: list[tuple[str, str, tuple[str, ...]]] = []
+        #: Every method's node, so a ``def`` wins over an ``attr_*`` Field of the same id (§4.5 S4).
+        self._method_nodes: dict[str, Node] = {}
+        #: Modules Zeitwerk defines from a directory (``app/controllers/admin/users/`` → ``Admin::Users``),
+        #: declared in no file; set in ``finalize`` (see :func:`_zeitwerk_namespaces`).
+        self._namespaces: set[str] = set()
 
     def prepare(self, root: Path, paths: list[Path]) -> None:
         """Start a run clean: nothing from a previous repository may leak into this one."""
@@ -208,6 +245,7 @@ class RubyExtractor:
         self.call_shapes = {}
         self.route_gaps = {}
         self.orm_gaps = {}
+        self.refused_declarations = dict.fromkeys(REFUSED_DECLARATIONS, 0)
 
     def module_name(self, path: Path, root: Path) -> str:
         return rel_module_name(path, root)
@@ -222,6 +260,11 @@ class RubyExtractor:
         tree = _ruby_parser().parse(source)
         module_id = f"rb:{module or rel}"
         batch.add_node(Node(module_id, NodeKind.MODULE, module or rel, "ruby", Provenance(rel, 1)))
+        if tree.root_node.type == "ERROR":
+            # Nothing parsed into a program: every `class` may be lost, and the `def`s inside it would
+            # read as top-level functions of the file. The file stands; nothing in it is a fact.
+            self.refused_declarations["parse_error_file"] += 1
+            return batch
         ctx = _Ctx(module_id=module_id, rel=rel, source=source, batch=batch)
         self._walk(tree.root_node.named_children, ctx)
         _emit_requires(tree.root_node, ctx)
@@ -253,9 +296,9 @@ class RubyExtractor:
             and not self._associations
         ):
             return batch
-        declared = {
-            n.id for n in batch.nodes if n.kind is NodeKind.TYPE and n.grounded and n.language == "ruby"
-        }
+        self._namespaces = _zeitwerk_namespaces(self._declared_in)
+        batch = self._settle_compact_names(batch)
+        declared = _declared_types(batch)
         homes: dict[str, Provenance] = {}
         self.name_source = {}
         for type_id, decls in sorted(self._declared_in.items()):
@@ -269,24 +312,49 @@ class RubyExtractor:
 
         out = FactBatch()
         for node in batch.nodes:
+            if node.kind is NodeKind.FIELD and node.id in self._method_nodes:
+                node = self._method_nodes[node.id]  # `attr_reader :x` and `def x`: the def is the node
             home = homes.get(node.id)
             out.add_node(node if home is None or node.provenance == home else replace(node, provenance=home))
         for edge in batch.edges:
             out.add_edge(edge)
-        superclasses: dict[str, set[str]] = {}
-        mixins: dict[str, list[Mixin]] = {}
-        for ref in self._pending:
-            target = _resolve_constant(ref, declared)
-            if target is None:
-                continue
+        # D33: a reference whose top-level candidate an ancestor's own constant may shadow is refused.
+        # The ancestors come from a first, unchecked resolution of the same references.
+        rough = self._resolver(declared, self._link(declared, None))
+        linked = self._link(declared, rough.ancestor_declares)
+        for ref, target in linked:
             if target not in declared:
                 _add_external_type(out, target)
             out.add_edge(Edge(ref.src, target, EdgeKind.IMPLEMENTS, ref.provenance))
+        resolver = self._resolver(declared, linked)
+        self._emit_calls(out, resolver)
+        self._emit_routes(out, declared, resolver)
+        self._emit_data_layer(out, declared, resolver.superclasses)
+        out.walk_health = batch.walk_health
+        self._pending = []
+        self._declared_in = {}
+        self._reset_calls()
+        return out
+
+    def _link(
+        self, declared: set[str], ancestor_declares: Callable[[str | None, str], bool] | None
+    ) -> list[tuple[_ConstRef, str]]:
+        out: list[tuple[_ConstRef, str]] = []
+        for ref in self._pending:
+            target = _resolve_constant(ref, declared, ancestor_declares, self._namespaces)
+            if target is not None:
+                out.append((ref, target))
+        return out
+
+    def _resolver(self, declared: set[str], linked: list[tuple[_ConstRef, str]]) -> CallResolver:
+        superclasses: dict[str, set[str]] = {}
+        mixins: dict[str, list[Mixin]] = {}
+        for ref, target in linked:
             if ref.kind == "superclass":
                 superclasses.setdefault(ref.src, set()).add(target)
             else:
                 mixins.setdefault(ref.src, []).append(Mixin(ref.kind, target, ref.provenance.file, ref.order))
-        resolver = CallResolver(
+        return CallResolver(
             declared=declared,
             modules=self._module_types,
             methods=self._methods,
@@ -294,14 +362,123 @@ class RubyExtractor:
             superclasses=superclasses,
             mixins=mixins,
             values=self._values,
+            namespaces=self._namespaces,
         )
-        self._emit_calls(out, resolver)
-        self._emit_routes(out, declared, resolver)
-        self._emit_data_layer(out, declared, superclasses)
+
+    def _settle_compact_names(self, batch: FactBatch) -> FactBatch:
+        """Give each ``class B::C`` inside a namespace the name Ruby gives it (D34).
+
+        ``B`` is looked up lexically (``A::B`` inside ``module A``), then — unless an ancestor of the
+        enclosing scope declares its own ``B`` (D33) — at the top level. The walk named the class
+        ``A::B::C`` provisionally; where Ruby's answer differs, every fact and every pending record
+        under that name is renamed, and where no ``B`` is declared at all the class, its methods and
+        everything nested in it are refused and counted.
+        """
+        if not self._compacts:
+            return batch
+        rough: CallResolver | None = None
+        renames: list[tuple[str, str | None]] = []
+        for provisional, written, nesting in sorted(self._compacts, key=lambda c: (c[0].count("::"), c)):
+            name = _renamed(renames, provisional)
+            scopes = [_renamed(renames, n) for n in nesting]
+            if name is None or any(n is None for n in scopes):
+                continue  # inside a class already refused
+            outer = tuple(n for n in scopes if n is not None)
+            declared = _declared_types(batch, renames)
+            head, _, rest = written.partition("::")
+            # A Zeitwerk namespace is a lexical candidate too: `Admin::Users` exists because the
+            # directory does, though no file declares it.
+            hit = lexical_constant(head, outer, declared | self._namespaces)
+            if hit == _TOP_LEVEL:
+                if rough is None:  # the walk's own names: the pending references still carry them
+                    provisional_types = _declared_types(batch)
+                    rough = self._resolver(provisional_types, self._link(provisional_types, None))
+                hit = None if rough.ancestor_declares(f"rb:{nesting[-1]}", head) else f"rb:{head}"
+                if hit is not None and hit not in declared and hit not in self._namespaces:
+                    hit = None
+            new = None if hit is None else f"{hit[len('rb:') :]}::{rest}"
+            if new is None:
+                self.refused_declarations["compact_unresolved"] += 1
+            if new != name:
+                renames.append((name, new))
+        if not renames:
+            return batch
+        return self._apply_renames(batch, renames)
+
+    def _apply_renames(self, batch: FactBatch, renames: list[tuple[str, str | None]]) -> FactBatch:
+        def rid(value: str) -> str | None:
+            return _renamed_id(renames, value)
+
+        def rnest(nesting: tuple[str, ...]) -> tuple[str, ...] | None:
+            names = [_renamed(renames, n) for n in nesting]
+            return None if any(n is None for n in names) else tuple(n for n in names if n is not None)
+
+        out = FactBatch()
+        for node in batch.nodes:
+            new_id = rid(node.id)
+            if new_id is not None:
+                out.add_node(node if new_id == node.id else replace(node, id=new_id))
+        for edge in batch.edges:
+            src, dst = rid(edge.src), rid(edge.dst)
+            if src is not None and dst is not None:
+                out.add_edge(edge if (src, dst) == (edge.src, edge.dst) else replace(edge, src=src, dst=dst))
         out.walk_health = batch.walk_health
-        self._pending = []
-        self._declared_in = {}
-        self._reset_calls()
+
+        declared_in: dict[str, list[Provenance]] = {}
+        for type_id, provs in self._declared_in.items():
+            new_id = rid(type_id)
+            if new_id is not None:
+                declared_in.setdefault(new_id, []).extend(provs)
+        self._declared_in = declared_in
+        self._module_types = {t for t in map(rid, self._module_types) if t is not None}
+        self._values = {v for v in map(rid, self._values) if v is not None}
+        self._abstract = {t for t in map(rid, self._abstract) if t is not None}
+        self._table_unknown = {t for t in map(rid, self._table_unknown) if t is not None}
+        methods: dict[tuple[str, bool], dict[str, str]] = {}
+        for (owner, side), names in self._methods.items():
+            new_owner = rid(owner)
+            if new_owner is not None:
+                bucket = methods.setdefault((new_owner, side), {})
+                for name, fid in names.items():
+                    new_fid = rid(fid)
+                    if new_fid is not None:
+                        bucket.setdefault(name, new_fid)
+        self._methods = methods
+        attrs: dict[tuple[str, bool], set[str]] = {}
+        for (owner, side), fields in self._attrs.items():
+            new_owner = rid(owner)
+            if new_owner is not None:
+                attrs.setdefault((new_owner, side), set()).update(fields)
+        self._attrs = attrs
+        self._method_nodes = {
+            new_fid: replace(node, id=new_fid)
+            for fid, node in self._method_nodes.items()
+            if (new_fid := rid(fid)) is not None
+        }
+        for table in (self._table_names, self._table_prefixes):
+            moved = {rid(k): v for k, v in table.items()}
+            table.clear()
+            table.update({k: v for k, v in moved.items() if k is not None})
+        sites: list[CallSite] = []
+        for site in self._sites:
+            caller, nesting = rid(site.caller), rnest(site.nesting)
+            site_owner = rid(site.owner) if site.owner is not None else None
+            if caller is None or nesting is None or (site.owner is not None and site_owner is None):
+                continue
+            sites.append(replace(site, caller=caller, owner=site_owner, nesting=nesting))
+        self._sites = sites
+        pending: list[_ConstRef] = []
+        for ref in self._pending:
+            src, nesting = rid(ref.src), rnest(ref.nesting)
+            if src is not None and nesting is not None:
+                pending.append(replace(ref, src=src, nesting=nesting))
+        self._pending = pending
+        associations = []
+        for assoc in self._associations:
+            assoc_owner = rid(assoc.owner)
+            if assoc_owner is not None:
+                associations.append(replace(assoc, owner=assoc_owner))
+        self._associations = associations
         return out
 
     def _emit_calls(self, out: FactBatch, resolver: CallResolver) -> None:
@@ -338,6 +515,8 @@ class RubyExtractor:
             self._abstract,
             self._table_names,
             self._table_prefixes,
+            unknown=self._table_unknown,
+            gaps=gaps,
         )
         nodes = {n.id: n for n in out.nodes}
         rails_orm.emit_models(
@@ -365,7 +544,11 @@ class RubyExtractor:
     def _walk(self, nodes: list[TSNode], ctx: _Ctx) -> None:
         for node in nodes:
             kind = node.type
-            if kind in ("class", "module"):
+            if kind in ("class", "module") and ctx.singleton:
+                # `class << self; class Inner` defines `#<Class:Outer>::Inner`, a constant no source
+                # name reaches: refused and counted, never a made-up `Outer::Inner`.
+                self.refused_declarations["class_in_singleton"] += 1
+            elif kind in ("class", "module"):
                 self._emit_type(node, ctx)
             elif kind == "singleton_class":
                 value = node.child_by_field_name("value")
@@ -388,12 +571,17 @@ class RubyExtractor:
                 # A bare `primary_abstract_class` parses as an identifier, not a call.
                 if _text(node, ctx.source) == "primary_abstract_class":
                     self._abstract.add(ctx.definee)
-            elif kind == "assignment":
+            elif kind in ("assignment", "operator_assignment"):
                 left = node.child_by_field_name("left")
                 if left is not None and left.type == "constant":
                     name = _text(left, ctx.source)
                     self._values.add(f"rb:{ctx.nesting[-1]}::{name}" if ctx.nesting else f"rb:{name}")
-                elif left is not None and left.type == "call" and ctx.definee is not None:
+                elif (
+                    kind == "assignment"
+                    and left is not None
+                    and left.type == "call"
+                    and ctx.definee is not None
+                ):
                     self._class_setting(left, node.child_by_field_name("right"), ctx)
             elif kind in _TRANSPARENT:
                 self._walk(node.named_children, ctx)
@@ -410,6 +598,8 @@ class RubyExtractor:
         else:
             full = written
         type_id = f"rb:{full}"
+        if "::" in written and not written.startswith("::") and ctx.nesting:
+            self._compacts.append((full, written, ctx.nesting))
         line = node.start_point[0] + 1
         prov = Provenance(ctx.rel, line, node.end_point[0] + 1)
         ctx.batch.add_node(Node(type_id, NodeKind.TYPE, full.rsplit("::", 1)[-1], "ruby", prov))
@@ -444,12 +634,16 @@ class RubyExtractor:
         else:
             owner, fid = ctx.definee, f"{ctx.definee}{'.' if singleton else '#'}{name}"
         line = node.start_point[0] + 1
-        ctx.batch.add_node(
-            Node(fid, NodeKind.FUNCTION, name, "ruby", Provenance(ctx.rel, line, node.end_point[0] + 1))
+        method_node = Node(
+            fid, NodeKind.FUNCTION, name, "ruby", Provenance(ctx.rel, line, node.end_point[0] + 1)
         )
+        ctx.batch.add_node(method_node)
+        self._method_nodes.setdefault(fid, method_node)
         ctx.batch.add_edge(Edge(owner, fid, EdgeKind.CONTAINS, Provenance(ctx.rel, line)))
         side = singleton and ctx.definee is not None
         self._methods.setdefault((owner, side), {}).setdefault(name, fid)
+        if side and ctx.definee is not None and name in _TABLE_SETTINGS - {"table_name_prefix"}:
+            self._table_unknown.add(ctx.definee)  # `def self.table_name` computes it
         if side and name == "table_name_prefix" and ctx.definee is not None:
             body = node.child_by_field_name("body")
             statements = body.named_children if body is not None else []
@@ -473,10 +667,11 @@ class RubyExtractor:
         setting = _text(left.child_by_field_name("method"), ctx.source)
         if ctx.definee is None or receiver is None or receiver.type != "self" or right is None:
             return
-        if setting == "table_name":
-            table = _literal_name(right, ctx.source)
-            if table:
-                self._table_names[ctx.definee] = table
+        table = _literal_name(right, ctx.source) if setting == "table_name" else ""
+        if table:
+            self._table_names[ctx.definee] = table
+        elif setting in _TABLE_SETTINGS:
+            self._table_unknown.add(ctx.definee)  # computed, or a naming rule P4 does not apply
         elif setting == "abstract_class" and right.type == "true":
             self._abstract.add(ctx.definee)
 
@@ -497,10 +692,24 @@ class RubyExtractor:
                     )
                     if assoc is not None:
                         self._associations.append(assoc)
+        if ctx.definee is not None and method not in rails_orm.ASSOCIATIONS:
+            block = node.child_by_field_name("block")
+            if block is not None:
+                # `included do has_many …`, `with_options … do has_many …`: not read (D10), counted.
+                self._orm_gaps["in_block"] += _associations_in(block, ctx.source)
         if receiver is None and ctx.definee is not None and args is not None:
             if method in _MIXINS:
-                for arg in args.named_children:
-                    self._ref(ctx.definee, arg, ctx.nesting, line, ctx, kind=method)
+                kind = method
+                if ctx.singleton:
+                    if method != "include":
+                        # `prepend`/`extend` on the singleton class: a lookup P2 does not model.
+                        self.refused_declarations["singleton_mixin"] += 1
+                        return
+                    kind = "extend"  # including into the singleton class is what `extend` does
+                # `include MA, MB` includes MB first, then MA, so MA is searched first: Ruby's
+                # `append_features` runs over the arguments in reverse.
+                for arg in reversed(args.named_children):
+                    self._ref(ctx.definee, arg, ctx.nesting, line, ctx, kind=kind)
                 return
             if method in _ATTRS:
                 sep = "." if ctx.singleton else "#"
@@ -537,23 +746,94 @@ class RubyExtractor:
 # --- constants and Zeitwerk ---------------------------------------------------------------------
 
 
-def _resolve_constant(ref: _ConstRef, declared: set[str]) -> str | None:
+def _resolve_constant(
+    ref: _ConstRef,
+    declared: set[str],
+    ancestor_declares: Callable[[str | None, str], bool] | None = None,
+    namespaces: AbstractSet[str] = frozenset(),
+) -> str | None:
     """``Module.nesting`` innermost first, then the top level; the first declared candidate wins.
 
-    ``None`` only for a reference to the class itself with no other candidate (never a self-loop).
+    A scope that declares the path's head but not the rest ends the search (``Bar::Baz`` with only
+    ``A::Bar`` declared is not the top-level ``Bar::Baz``). Before the top level, D33: when an
+    ancestor of the innermost scope declares its own constant of that name, nothing. ``None`` also for
+    a reference to the class itself with no other candidate (never a self-loop).
     """
-    if ref.written.startswith("::"):
-        bare = ref.written[2:]
-        candidates = [bare]
-    else:
-        bare = ref.written
-        candidates = [f"{scope}::{bare}" for scope in reversed(ref.nesting)] + [bare]
-    for candidate in candidates:
-        target = f"rb:{candidate}"
-        if target != ref.src and target in declared:
-            return target
+    hit = lexical_constant(ref.written, ref.nesting, declared - {ref.src}, namespaces=namespaces)
+    if hit != _TOP_LEVEL:
+        return hit
+    bare = ref.written.lstrip(":")
+    if (
+        ancestor_declares is not None
+        and not ref.written.startswith("::")
+        and ref.nesting
+        and ancestor_declares(f"rb:{ref.nesting[-1]}", bare.split("::", 1)[0])
+    ):
+        return None
     fallback = f"rb:{bare}"
     return None if fallback == ref.src else fallback
+
+
+def _zeitwerk_namespaces(declared_in: dict[str, list[Provenance]]) -> set[str]:
+    """The modules Zeitwerk defines for the directories of files that conform to it.
+
+    Zeitwerk makes ``Admin::Users`` from ``app/controllers/admin/users/`` with no file declaring it,
+    so ``module Admin; class Users::RolesController`` is ``Admin::Users::RolesController``. Only a file
+    whose path and declared class agree (D9) is evidence: a directory of files that do not conform is
+    not autoloaded, or the app would fail to boot, and nothing says what its constants are.
+    """
+    out: set[str] = set()
+    for type_id, provs in declared_in.items():
+        constant = type_id[len("rb:") :]
+        if any(zeitwerk_constant(p.file) == constant for p in provs):
+            parts = constant.split("::")
+            out.update("rb:" + "::".join(parts[:i]) for i in range(1, len(parts)))
+    return out
+
+
+def _declared_types(batch: FactBatch, renames: list[tuple[str, str | None]] | None = None) -> set[str]:
+    out: set[str] = set()
+    for n in batch.nodes:
+        if n.kind is NodeKind.TYPE and n.grounded and n.language == "ruby":
+            new_id = _renamed_id(renames, n.id) if renames else n.id
+            if new_id is not None:
+                out.add(new_id)
+    return out
+
+
+def _renamed(renames: list[tuple[str, str | None]], name: str) -> str | None:
+    """``name`` after each ``(old, new)`` rename in order; ``None`` once it falls under a refused one.
+    ``A::B::C`` renames ``A::B::C``, ``A::B::C::D``, ``A::B::C#m`` and ``A::B::C.m`` — not ``A::B::CD``."""
+    current: str | None = name
+    for old, new in renames:
+        if current is None:
+            return None
+        if current == old or (current.startswith(old) and current[len(old)] in ":#."):
+            current = None if new is None else new + current[len(old) :]
+    return current
+
+
+def _renamed_id(renames: list[tuple[str, str | None]] | None, node_id: str) -> str | None:
+    if not renames or not node_id.startswith("rb:"):
+        return node_id
+    name = _renamed(renames, node_id[len("rb:") :])
+    return None if name is None else f"rb:{name}"
+
+
+def _associations_in(block: TSNode, source: bytes) -> int:
+    count = 0
+    stack = list(block.named_children)
+    while stack:
+        node = stack.pop()
+        if node.type in ("class", "module", "method", "singleton_method"):
+            continue
+        if (
+            node.type == "call"
+            and _text(node.child_by_field_name("method"), source) in rails_orm.ASSOCIATIONS
+        ):
+            count += 1
+        stack.extend(node.named_children)
+    return count
 
 
 def _add_external_type(batch: FactBatch, target: str) -> None:
@@ -673,7 +953,12 @@ def _names_self(obj: TSNode | None, ctx: _Ctx) -> bool:
     if obj.type == "self":
         return True
     written = _text(obj, ctx.source)
-    return obj.type == "constant" and bool(ctx.nesting) and ctx.nesting[-1].rsplit("::", 1)[-1] == written
+    if obj.type != "constant" or not ctx.nesting:
+        return False
+    # Ruby looks `User` up through `Module.nesting`: inside `class Admin::User` that reaches
+    # `Admin::User::User` and then `::User`, never `Admin::User` itself.
+    candidates = [f"{scope}::{written}" for scope in reversed(ctx.nesting)] + [written]
+    return ctx.nesting[-1] in candidates
 
 
 def _literal_name(arg: TSNode, source: bytes) -> str:

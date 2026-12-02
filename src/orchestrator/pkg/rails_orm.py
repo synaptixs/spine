@@ -17,7 +17,9 @@ association name camelized (singularized for the plural macros), resolved throug
 nesting the way Rails's ``compute_type`` does (``Report`` inside ``Admin::ActionLog`` tries
 ``Admin::ActionLog::Report``, ``Admin::Report``, ``Report``). ``has_many … as:`` names its target and is
 read (D32). A target the repository does not declare is an external ``Entity`` only when a literal
-``class_name:`` names it; an *inferred* undeclared target is a guess and is counted, not emitted (D29).
+``class_name:`` names it, and it is named by its class (``::Vendor::Client``), never a guessed table, so
+``link_data_layer`` cannot merge it onto an in-repo table of that name (D35); an *inferred* undeclared
+target is a guess and is counted, not emitted (D29).
 
 **The schema (D30).** ``db/schema.rb``'s ``create_table`` columns (``t.timestamps`` is two,
 ``t.references`` its ``_id`` column) and ``add_foreign_key`` become a
@@ -33,6 +35,7 @@ an inferred undeclared target, a ``belongs_to`` in a class that is not a model, 
 from __future__ import annotations
 
 from collections.abc import Callable
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -59,6 +62,8 @@ GAPS = (
     "in_module",
     "abstract_owner",
     "view",
+    "in_block",
+    "table_name_unknown",
 )
 
 
@@ -142,43 +147,94 @@ def models(
     abstract: set[str],
     table_names: dict[str, str],
     prefixes: dict[str, str] | None = None,
+    *,
+    unknown: AbstractSet[str] = frozenset(),
+    gaps: dict[str, int] | None = None,
 ) -> dict[str, str]:
-    """Every model's type id → its table (D31).
+    """Every model's type id → its entity name: its table (D31), or ``::Const`` when unknown.
 
-    A literal ``self.table_name =`` wins. Otherwise Rails's default for the base class, behind the
-    ``table_name_prefix`` of the innermost enclosing module that defines one (``module Fasp; def
-    self.table_name_prefix; "fasp_"; end`` makes ``Fasp::Provider``'s table ``fasp_providers``).
+    A literal ``self.table_name =`` wins. Otherwise Rails's ``compute_table_name`` for the base class:
+    the ``table_name_prefix`` of the innermost enclosing module that defines one (``module Billing; def
+    self.table_name_prefix; "billing_"; end`` makes ``Billing::Invoice``'s table ``billing_invoices``) —
+    an enclosing ActiveRecord class answers that question itself, so the search stops there — then,
+    for a model nested in a non-abstract model, the parent's singular table (``Post::Comment`` →
+    ``post_comments``, D36), then the pluralized, underscored, demodulized name.
+
+    A computed or unsupported naming setting (``self.table_name = X``, ``pluralize_table_names``, a
+    model's own ``table_name_prefix``) leaves the table unknown: the entity is named ``::Const`` — a
+    name no schema table folds to, so ``link_data_layer`` never guesses — and counted
+    (``table_name_unknown``).
     """
-    out: dict[str, str] = {}
+    prefixes = prefixes or {}
+    chains: dict[str, list[str]] = {}
     for type_id in sorted(declared - module_types):
         chain = [type_id]
-        reaches = False
         while True:
             supers = superclasses.get(chain[-1], set())
             if len(supers) != 1:
                 break
             parent = next(iter(supers))
             if parent == ACTIVE_RECORD:
-                reaches = True
+                chains[type_id] = chain
                 break
             if parent not in declared or parent in chain:
                 break
             chain.append(parent)
-        if not reaches or type_id in abstract:
-            continue
+    record = set(chains)  # every ActiveRecord class, abstract ones included
+    tables: dict[str, str | None] = {}
+
+    def table_of(type_id: str, seen: tuple[str, ...] = ()) -> str | None:
+        if type_id in tables:
+            return tables[type_id]
+        chain = chains[type_id]
         base = next(t for t in reversed(chain) if t not in abstract)
+        table: str | None
         explicit = table_names.get(type_id) or table_names.get(base)
-        out[type_id] = explicit or _prefix(base, prefixes or {}) + default_table(base[len("rb:") :])
+        if explicit:
+            table = explicit
+        elif type_id in unknown or base in unknown or base in prefixes or base in seen:
+            table = None
+        else:
+            parent = base.rsplit("::", 1)[0] if "::" in base else ""
+            contained: str | None = ""
+            if parent in record and parent not in abstract:
+                parent_table = table_of(parent, (*seen, base))
+                contained = None if parent_table is None else singularize(parent_table) + "_"
+            prefix = _prefix(base, prefixes, record)
+            table = (
+                None if contained is None or prefix is None else prefix + contained + default_table(base[3:])
+            )
+        tables[type_id] = table
+        return table
+
+    out: dict[str, str] = {}
+    for type_id in chains:
+        if type_id in abstract:
+            continue
+        table = table_of(type_id)
+        if table is None and gaps is not None:
+            gaps["table_name_unknown"] += 1
+        out[type_id] = table if table is not None else _unmatchable(type_id)
     return out
 
 
-def _prefix(type_id: str, prefixes: dict[str, str]) -> str:
+def _prefix(type_id: str, prefixes: dict[str, str], record: set[str]) -> str | None:
+    """The innermost enclosing ``table_name_prefix``. An enclosing ActiveRecord class answers with its own
+    (Rails's default, ``""``); one that defines it makes the name unknown (``None``)."""
     segments = type_id[len("rb:") :].split("::")[:-1]
     for i in range(len(segments), 0, -1):
-        prefix = prefixes.get("rb:" + "::".join(segments[:i]))
+        scope = "rb:" + "::".join(segments[:i])
+        if scope in record:
+            return None if scope in prefixes else ""
+        prefix = prefixes.get(scope)
         if prefix is not None:
             return prefix
     return ""
+
+
+def _unmatchable(type_id: str) -> str:
+    """``::Const``: Ruby's absolute spelling, and no table name folds to it in ``link_data_layer``."""
+    return f"::{type_id[len('rb:') :]}"
 
 
 def emit_models(
@@ -205,15 +261,9 @@ def emit_models(
             gaps["not_a_model"] += 1
             continue
         if target not in declared:
-            out.add_node(
-                Node(
-                    _entity(target),
-                    NodeKind.ENTITY,
-                    default_table(target[len("rb:") :]),
-                    "ruby",
-                    external=True,
-                )
-            )
+            # Named by its class (D35): its table is the gem's to decide, and a guessed one would merge
+            # onto an in-repo table of that name.
+            out.add_node(Node(_entity(target), NodeKind.ENTITY, _unmatchable(target), "ruby", external=True))
         out.add_edge(
             Edge(
                 _entity(assoc.owner), _entity(target), EdgeKind.REFERENCES, Provenance(assoc.rel, assoc.line)

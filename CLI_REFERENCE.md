@@ -616,8 +616,11 @@ orchestrator pkg accuracy [PATH] [OPTIONS]
 **Current corpus results** (145 fixture cases — 138 single-language, 7 multi-repo — across
 every front-end, including sixteen Rust cases and ten Ruby cases). Precision is
 **1.00 on every node kind and every edge kind in every language**; recall is 1.00 on every
-kind except `CALLS`, JavaScript `IMPORTS` (189 of 190: an immediately-called `require`) and
-multi-repo `CONSUMES` (5 of 6) — each a declared known gap:
+kind except `CALLS`, JavaScript `IMPORTS` (189 of 190: an immediately-called `require`),
+multi-repo `CONSUMES` (5 of 6) and Ruby's labelled metaprogramming and Rails gaps — a concern's
+route and two lambda-constrained routes (`Endpoint` 26 of 29, `EXPOSES` 22 of 25), `through:` and a
+concern's association (`REFERENCES` 16 of 18), and `define_method`/`Class.new` (`Function` 81 of 83,
+`Type` 60 of 61, `CONTAINS` 159 of 162) — each true fact the reader counts rather than reads:
 
 | language | `CALLS` recall |
 |---|---|
@@ -886,7 +889,7 @@ Regression coverage: what a change should re-test, from the call graph.
 For a symbol you're about to change (`--symbol`) or a fault site (`--trace`),
 computes the blast radius and splits it into tests that already exercise it
 and production code in the radius with no covering test — the regression
-gaps. Deterministic, no LLM. Needs a call graph (Python/C/C++/C#/Java/TS/JS/Go/PHP/Perl/Kotlin).
+gaps. Deterministic, no LLM. Needs a call graph (Python/C/C++/C#/Java/TS/JS/Go/PHP/Perl/Kotlin/Ruby).
 
 ```
 orchestrator regression [PATH] [OPTIONS]

@@ -815,14 +815,14 @@
             },
             "CONTAINS": {
               "emitted": 159,
-              "expected": 159,
-              "known_gaps": 0,
+              "expected": 162,
+              "known_gaps": 3,
               "matched": 159
             },
             "EXPOSES": {
               "emitted": 22,
-              "expected": 22,
-              "known_gaps": 0,
+              "expected": 25,
+              "known_gaps": 3,
               "matched": 22
             },
             "IMPLEMENTS": {
@@ -839,15 +839,15 @@
             },
             "REFERENCES": {
               "emitted": 16,
-              "expected": 16,
-              "known_gaps": 0,
+              "expected": 18,
+              "known_gaps": 2,
               "matched": 16
             }
           },
           "nodes": {
             "Endpoint": {
               "emitted": 26,
-              "expected": 26,
+              "expected": 29,
               "known_gaps": 0,
               "matched": 26
             },
@@ -865,7 +865,7 @@
             },
             "Function": {
               "emitted": 81,
-              "expected": 81,
+              "expected": 83,
               "known_gaps": 0,
               "matched": 81
             },
@@ -877,7 +877,7 @@
             },
             "Type": {
               "emitted": 60,
-              "expected": 60,
+              "expected": 61,
               "known_gaps": 0,
               "matched": 60
             }

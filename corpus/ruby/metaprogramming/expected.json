@@ -35,6 +35,18 @@
     {
       "id": "rb:Concern.included",
       "kind": "Function"
+    },
+    {
+      "id": "rb:Widget#shout",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Gadget",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Gadget#spin",
+      "kind": "Function"
     }
   ],
   "edges": [
@@ -87,6 +99,21 @@
       "src": "rb:Widget#dispatch",
       "dst": "rb:Widget#render",
       "kind": "CALLS"
+    },
+    {
+      "src": "rb:Widget",
+      "dst": "rb:Widget#shout",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/widget.rb",
+      "dst": "rb:Gadget",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Gadget",
+      "dst": "rb:Gadget#spin",
+      "kind": "CONTAINS"
     }
   ],
   "known_gaps": [
@@ -97,6 +124,30 @@
         "kind": "CALLS"
       },
       "why": "PREDICTED BEFORE SCORING. Only reached through `send(:render)`, `public_send`, `__send__` and `method(:render)` — refused by design (D8), however literal the symbol."
+    },
+    {
+      "edge": {
+        "src": "rb:Widget",
+        "dst": "rb:Widget#shout",
+        "kind": "CONTAINS"
+      },
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: `define_method` is metaprogramming."
+    },
+    {
+      "edge": {
+        "src": "rb:lib/widget.rb",
+        "dst": "rb:Gadget",
+        "kind": "CONTAINS"
+      },
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. `Gadget = Class.new do … end` is a real class named `Gadget`; its body is a block, which P1 does not read."
+    },
+    {
+      "edge": {
+        "src": "rb:Gadget",
+        "dst": "rb:Gadget#spin",
+        "kind": "CONTAINS"
+      },
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. `Gadget = Class.new do … end` is a real class named `Gadget`; its body is a block, which P1 does not read."
     }
   ],
   "false_positives": [],
@@ -108,14 +159,6 @@
         "kind": "IMPLEMENTS"
       },
       "why": "`Struct.new(:name)` is a computed superclass."
-    },
-    {
-      "edge": {
-        "src": "rb:Widget",
-        "dst": "rb:Widget#shout",
-        "kind": "CONTAINS"
-      },
-      "why": "`define_method` is metaprogramming."
     },
     {
       "edge": {
@@ -143,9 +186,9 @@
     }
   ],
   "excluded": [
-    "`Gadget = Class.new do … end` makes no Type: its `def spin` is inside a block.",
     "`super` in `method_missing` targets the Struct-generated class, which is computed: no edge.",
-    "`rb:Struct` and `rb:Class` are external; the CALLS edges to them count."
+    "`rb:Struct` and `rb:Class` are external; the CALLS edges to them count.",
+    "`Gadget = Class.new do … end` defines a real class `Gadget` with a method `spin`. Both are labelled and missed (the body is a block, D8); `spin`'s call to `render` is not labelled — its `self` is a `Gadget`, which has no `render`."
   ],
   "open_questions": []
 }

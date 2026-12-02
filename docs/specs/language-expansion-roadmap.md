@@ -11,7 +11,7 @@ Room/Retrofit, Compose navigation + Hilt, Gradle modules, Ktor/Spring routes, Mu
 Kotlin/JVM and Android; Rust still a
 proposal). Open question 1 (below) resolved
 PHP over Ruby for the 4th slot on 2026-09-08 — Ruby stayed queued, and its own track opened
-2026-12-01 (comprehension shipping on `feat/ruby-support`; Rails routes and data layer to follow). **Perl is not
+2026-12-01 (comprehension, `CALLS`, Rails routes and the Rails data layer on `feat/ruby-support`, tracked outside this checkout). **Perl is not
 in this four-language set** — it is a demand-pulled addition, admitted under this document's
 first prioritisation criterion; its own track is
 [perl-support-roadmap.md](perl-support-roadmap.md) (P1–P5 landed with evidence, P6 review in
@@ -75,8 +75,9 @@ large majority, without over-investing:
 | **JavaScript** | web / Node (Express, Sequelize) | **DONE** — outside the original four; comprehension, `CALLS`, CommonJS, Express routes and a Sequelize data layer, riding the `typescript` extra | out of scope by decision — its own roadmap | CommonJS (`require`/`module.exports`, aliased exports objects); JSX in `.js` (TSX grammar); ids shared with TypeScript's `ts:` namespace |
 | **PHP** | dynamic / web (Laravel, WordPress) | **DONE** (P1+P2 — comprehension and `CALLS` both ship) | defer (D6 — comprehension-first discipline, despite a clean toolchain) | traits → `IMPLEMENTS` (no vocabulary precedent); class-name resolution is *static* per file (PHP RFC), unlike Ruby's |
 
-Ruby (dynamic / web, Rails) stays queued behind these four — comprehension + CALLS-partial is
-still the plan when it's picked up, codegen still deferred (dynamic typing, not strategy).
+Ruby (dynamic / web, Rails) was queued behind these four and was picked up on 2026-12-01:
+comprehension, `CALLS` (static resolution only), Rails routes and the Rails data layer. Codegen stays
+deferred (dynamic typing, not strategy).
 
 **~7 engineer-weeks total** (4 comprehension + 3 codegen), shippable incrementally — each
 language is its own version bump.

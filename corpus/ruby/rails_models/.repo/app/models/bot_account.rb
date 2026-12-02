@@ -1,2 +1,0 @@
-class BotAccount < Account
-end

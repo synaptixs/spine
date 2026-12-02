@@ -328,7 +328,12 @@ flowchart LR
   class reopened in several files is **one** `Type` contained by every file that opens it, so a
   monkeypatch shows in a blast radius. Constants resolve through `Module.nesting` (innermost first,
   then the top level) against what the whole repository declares — the compact
-  `class Admin::UsersController` does not put `Admin` in the nesting, as in Ruby. In a Rails app the
+  `class Admin::UsersController` does not put `Admin` in the nesting, as in Ruby. A path's head is
+  looked up lexically first, so `Bar::Baz` where only `A::Bar` exists is never the top-level
+  `Bar::Baz`; `class B::C` inside `module A` is `A::B::C` or `B::C` by the same rule — a module Zeitwerk
+  makes from a conforming directory (`app/controllers/admin/users/` → `Admin::Users`) counts — and is
+  refused when neither `B` exists; and a constant an ancestor of the scope declares as its own
+  (`Base::Helper` beside `::Helper`) is refused rather than bound to the top level. In a Rails app the
   Zeitwerk autoload path chooses a class's provenance only where it agrees with the declared name;
   it never renames one. Metaprogramming (`define_method`, `class_eval`, `Struct.new`) and a `def`
   inside a block emit nothing.
@@ -348,7 +353,16 @@ flowchart LR
   that reach it. Only `config/routes.rb` drawn by `Rails.application` and the files its `draw` calls
   reach are read, under their enclosing scope; a route whose handler is not a Ruby method (a redirect, a
   Rack app, a template-only action) is an endpoint with no `EXPOSES`, and the first definition of a
-  verb and path wins, as in Rails's router.
+  verb and path wins, as in Rails's router. An option that may move the path (`path_names:`,
+  `shallow_path:`, `format: true`, …) or `root` inside a resource refuses that route.
+
+  ActiveRecord models are `Entity` nodes (`rb:entity:Admin::ActionLog`) named by their table — a
+  literal `self.table_name =`, else Rails's rule: the enclosing module's `table_name_prefix`, the
+  parent's singular table for a model nested in a model (`post_comments`), then the pluralized
+  name — with `REFERENCES` for `belongs_to`/`has_many`/`has_one`/`has_and_belongs_to_many`.
+  `db/schema.rb` becomes `sql:<table>` entities, which `link_data_layer` merges the models onto. A
+  model whose table the source does not fix, and an external target from a literal `class_name:`,
+  are named `::Const`, a name no table folds to, so nothing is merged by guess.
 
   Perl's `Module` is always **path-keyed** (`perl:lib/Shop/Cart.pm`) — unlike a
   namespace-keyed language, a Perl file has no single reliable namespace of its own (it

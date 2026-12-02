@@ -99,6 +99,18 @@
     {
       "id": "rb:endpoint:GET /proc",
       "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /beta",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /feed",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /tickets/{ticket_id}/notes",
+      "kind": "Endpoint"
     }
   ],
   "edges": [
@@ -181,18 +193,31 @@
       "src": "rb:endpoint:GET /tickets/{id}",
       "dst": "rb:TicketsController#show",
       "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /tickets/{ticket_id}/notes",
+      "dst": "rb:NotesController#index",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /beta",
+      "dst": "rb:BetaController#home",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /feed",
+      "dst": "rb:FeedController#show",
+      "kind": "EXPOSES"
     }
   ],
-  "known_gaps": [],
-  "false_positives": [],
-  "refusals": [
+  "known_gaps": [
     {
       "edge": {
         "src": "rb:endpoint:GET /tickets/{ticket_id}/notes",
         "dst": "rb:NotesController#index",
         "kind": "EXPOSES"
       },
-      "why": "a concern's routes are not read (D10)."
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: a concern's routes are not read (D10)."
     },
     {
       "edge": {
@@ -200,7 +225,7 @@
         "dst": "rb:BetaController#home",
         "kind": "EXPOSES"
       },
-      "why": "inside a lambda constraint (D10)."
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: inside a lambda constraint (D10)."
     },
     {
       "edge": {
@@ -208,8 +233,11 @@
         "dst": "rb:FeedController#show",
         "kind": "EXPOSES"
       },
-      "why": "inside a `with_options` holding a lambda constraint (D10)."
-    },
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: inside a `with_options` holding a lambda constraint (D10)."
+    }
+  ],
+  "false_positives": [],
+  "refusals": [
     {
       "edge": {
         "src": "rb:endpoint:GET /reports",
@@ -229,7 +257,8 @@
   ],
   "excluded": [
     "`mount`, `devise_for`, the computed path and `via: :all` produce no endpoint at all; an emitted one would show as an unlabelled node and cost precision.",
-    "`rb:Rails` and `rb:Billing::Engine` are external: the CALLS edges to them count."
+    "`rb:Rails` and `rb:Billing::Engine` are external: the CALLS edges to them count.",
+    "The concern route and the two lambda-constrained routes are real routes Rails registers: their `Endpoint` nodes are labelled, and the reader misses them (node recall), with their `EXPOSES` edges in `known_gaps` (P4R relabel)."
   ],
   "open_questions": []
 }

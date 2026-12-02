@@ -33,7 +33,7 @@ def test_underscore_follows_rails(word: str, snake: str) -> None:
 
 def test_default_table_is_demodulized_underscored_and_pluralized() -> None:
     assert default_table("Admin::ActionLog") == "action_logs"
-    assert default_table("Status") == "statuses"
+    assert default_table("Address") == "addresses"
     assert default_table("Person") == "people"
 
 
@@ -53,29 +53,29 @@ _BASE = {
 
 
 def test_models_reconcile_onto_schema_tables_by_their_rails_table_name(tmp_path: Path) -> None:
-    """`Status` ↔ `statuses` misses data_layer_link's one-`s` singularizer;
+    """`Address` ↔ `addresses` misses data_layer_link's one-`s` singularizer;
     the table name meets it."""
     batch, _ = _run(
         tmp_path,
         {
             **_BASE,
-            "app/models/status.rb": "class Status < ApplicationRecord\n  belongs_to :account\nend\n",
-            "app/models/account.rb": "class Account < ApplicationRecord\n  has_many :statuses\nend\n",
+            "app/models/address.rb": "class Address < ApplicationRecord\n  belongs_to :account\nend\n",
+            "app/models/account.rb": "class Account < ApplicationRecord\n  has_many :addresses\nend\n",
             "db/schema.rb": (
                 "ActiveRecord::Schema[8.1].define(version: 1) do\n"
-                '  create_table "statuses" do |t|\n    t.bigint "account_id"\n  end\n'
+                '  create_table "addresses" do |t|\n    t.bigint "account_id"\n  end\n'
                 '  create_table "accounts" do |t|\n    t.string "username"\n  end\n'
-                '  add_foreign_key "statuses", "accounts"\n'
+                '  add_foreign_key "addresses", "accounts"\n'
                 "end\n"
             ),
         },
     )
     linked = link_data_layer(batch)
     entities = {n.id for n in linked.nodes if n.kind is NodeKind.ENTITY}
-    assert "rb:entity:Status" not in entities and "rb:entity:Account" not in entities
+    assert "rb:entity:Address" not in entities and "rb:entity:Account" not in entities
     refs = {(e.src, e.dst) for e in linked.edges if e.kind is EdgeKind.REFERENCES}
-    assert ("sql:statuses", "sql:accounts") in refs
-    assert ("sql:accounts", "sql:statuses") in refs  # the has_many, repointed
+    assert ("sql:addresses", "sql:accounts") in refs
+    assert ("sql:accounts", "sql:addresses") in refs  # the has_many, repointed
 
 
 def test_a_schema_foreign_key_wins_over_the_inferred_association(tmp_path: Path) -> None:
@@ -83,13 +83,13 @@ def test_a_schema_foreign_key_wins_over_the_inferred_association(tmp_path: Path)
         tmp_path,
         {
             **_BASE,
-            "app/models/status.rb": "class Status < ApplicationRecord\n  belongs_to :account\nend\n",
+            "app/models/address.rb": "class Address < ApplicationRecord\n  belongs_to :account\nend\n",
             "app/models/account.rb": "class Account < ApplicationRecord\nend\n",
             "db/schema.rb": (
                 "ActiveRecord::Schema[8.1].define(version: 1) do\n"
-                '  create_table "statuses" do |t|\n    t.bigint "account_id"\n  end\n'
+                '  create_table "addresses" do |t|\n    t.bigint "account_id"\n  end\n'
                 '  create_table "accounts" do |t|\n  end\n'
-                '  add_foreign_key "statuses", "accounts"\n'
+                '  add_foreign_key "addresses", "accounts"\n'
                 "end\n"
             ),
         },
@@ -229,12 +229,13 @@ def test_a_module_table_name_prefix_prefixes_its_models_default_table(tmp_path: 
         tmp_path,
         {
             **_BASE,
-            "app/models/fasp.rb": 'module Fasp\n  def self.table_name_prefix\n    "fasp_"\n  end\nend\n',
-            "app/models/fasp/provider.rb": "class Fasp::Provider < ApplicationRecord\nend\n",
-            "app/models/fasp/named.rb": (
-                'class Fasp::Named < ApplicationRecord\n  self.table_name = "named"\nend\n'
+            "app/models/billing.rb": 'module Billing\n  def self.table_name_prefix\n    "billing_"\n'
+            "  end\nend\n",
+            "app/models/billing/provider.rb": "class Billing::Provider < ApplicationRecord\nend\n",
+            "app/models/billing/named.rb": (
+                'class Billing::Named < ApplicationRecord\n  self.table_name = "named"\nend\n'
             ),
         },
     )
     names = {n.id: n.name for n in batch.nodes if n.kind is NodeKind.ENTITY}
-    assert names == {"rb:entity:Fasp::Provider": "fasp_providers", "rb:entity:Fasp::Named": "named"}
+    assert names == {"rb:entity:Billing::Provider": "billing_providers", "rb:entity:Billing::Named": "named"}
