@@ -115,6 +115,26 @@ def test_resolve_a_colon_boundary_covers_c_style_ids() -> None:
     assert [n.id for n in store.resolve("c:Point.y")] == ["c:Point.y"]
 
 
+def test_resolve_a_hash_qualified_ruby_name_selects_the_instance_method() -> None:
+    """D16 of the Ruby track: users type `User#save`, and `#` is the instance-method boundary."""
+    store = _resolver_store(
+        ("rb:Admin::User#save", "save"),
+        ("rb:Admin::User.find", "find"),
+        ("rb:Post#save", "save"),
+        ("rb:SuperUser#save", "save"),
+    )
+    assert [n.id for n in store.resolve("User#save")] == ["rb:Admin::User#save"]
+    assert [n.id for n in store.resolve("Admin::User#save")] == ["rb:Admin::User#save"]
+    assert [n.id for n in store.resolve("User.find")] == ["rb:Admin::User.find"]
+
+
+def test_a_query_without_a_hash_resolves_exactly_as_before() -> None:
+    """The `#` boundary must change no query that has no `#` in it (D16)."""
+    store = _resolver_store(("rb:Admin::User#save", "save"), ("py:m.Store.summary", "summary"))
+    assert [n.id for n in store.resolve("save")] == ["rb:Admin::User#save"]  # `find` by short name
+    assert [n.id for n in store.resolve("Store.summary")] == ["py:m.Store.summary"]
+
+
 def test_resolve_a_qualified_name_covers_java_and_go_ids() -> None:
     store = _resolver_store(
         ("java:a.Car.run", "run"),

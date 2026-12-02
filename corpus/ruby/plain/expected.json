@@ -1,0 +1,191 @@
+{
+  "language": "ruby",
+  "case": "plain",
+  "why": "Control (scores 1.0/1.0 by design). Every resolvable call shape in its simplest form: a call with arguments (`validate(item)`), `self.recount`, a bare identifier that is not a local (`total`), a bare call inside a singleton method resolving to the singleton (`build` -> `create_empty`), a bare `new` in a singleton method as instantiation of the class (D19: CALLS to the Type), a constant receiver from top-level code (`Shop::Cart.build`), a call between two top-level defs of one file, and top-level code calling its own def with the file's Module as caller (D21). `@items.size` has an untyped receiver and is not an edge (D8).",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:lib/shop/cart.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/shop.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Shop",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Shop::Cart",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Shop::Cart#initialize",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Shop::Cart#add",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Shop::Cart#total",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Shop::Cart#recount",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Shop::Cart#validate",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Shop::Cart.build",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Shop::Cart.create_empty",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:lib/shop.rb#checkout",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:lib/shop.rb#format_total",
+      "kind": "Function"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:lib/shop/cart.rb",
+      "dst": "rb:Shop",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/shop/cart.rb",
+      "dst": "rb:Shop::Cart",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Shop::Cart",
+      "dst": "rb:Shop::Cart#initialize",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Shop::Cart",
+      "dst": "rb:Shop::Cart#add",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Shop::Cart",
+      "dst": "rb:Shop::Cart#total",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Shop::Cart",
+      "dst": "rb:Shop::Cart#recount",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Shop::Cart",
+      "dst": "rb:Shop::Cart#validate",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Shop::Cart",
+      "dst": "rb:Shop::Cart.build",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Shop::Cart",
+      "dst": "rb:Shop::Cart.create_empty",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/shop.rb",
+      "dst": "rb:lib/shop.rb#checkout",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/shop.rb",
+      "dst": "rb:lib/shop.rb#format_total",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/shop.rb",
+      "dst": "rb:lib/shop/cart.rb",
+      "kind": "IMPORTS"
+    },
+    {
+      "src": "rb:Shop::Cart#add",
+      "dst": "rb:Shop::Cart#validate",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Shop::Cart#add",
+      "dst": "rb:Shop::Cart#recount",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Shop::Cart#add",
+      "dst": "rb:Shop::Cart#total",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Shop::Cart#recount",
+      "dst": "rb:Shop::Cart#total",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Shop::Cart.build",
+      "dst": "rb:Shop::Cart.create_empty",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Shop::Cart.create_empty",
+      "dst": "rb:Shop::Cart",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:lib/shop.rb#checkout",
+      "dst": "rb:Shop::Cart.build",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:lib/shop.rb#checkout",
+      "dst": "rb:lib/shop.rb#format_total",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:lib/shop.rb",
+      "dst": "rb:lib/shop.rb#checkout",
+      "kind": "CALLS"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:Shop::Cart#validate",
+        "dst": "rb:Shop::Cart#add",
+        "kind": "CALLS"
+      },
+      "why": "`item` in `validate(item)` is the parameter, not a call."
+    },
+    {
+      "edge": {
+        "src": "rb:Shop::Cart.build",
+        "dst": "rb:Shop::Cart#total",
+        "kind": "CALLS"
+      },
+      "why": "a bare call in a singleton method looks up the singleton side only."
+    }
+  ],
+  "excluded": [
+    "`require \"shop/cart\"` and `private` are Kernel/Module calls with no node in the repo; they are not edges and `require` is already the IMPORTS edge."
+  ],
+  "open_questions": []
+}

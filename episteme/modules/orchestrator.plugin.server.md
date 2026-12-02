@@ -97,14 +97,14 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:2420`](../../src/orchestrator/plugin/server.py#L2420)
 
 - **Called by** (3): [`run`](../../src/orchestrator/plugin/server.py#L1029), [`run`](../../src/orchestrator/plugin/server.py#L1114), [`run`](../../src/orchestrator/plugin/server.py#L2152)
-- **Calls** (2): [`children_of`](../../src/orchestrator/pkg/store.py#L173), [`node`](../../src/orchestrator/pkg/store.py#L63)
+- **Calls** (2): [`children_of`](../../src/orchestrator/pkg/store.py#L175), [`node`](../../src/orchestrator/pkg/store.py#L63)
 
 ### `_cross_repo_reach`
 
 [`src/orchestrator/plugin/server.py:887`](../../src/orchestrator/plugin/server.py#L887)
 
 - **Called by** (2): [`run`](../../src/orchestrator/plugin/server.py#L1029), [`run`](../../src/orchestrator/plugin/server.py#L1114)
-- **Calls** (2): [`impact_of`](../../src/orchestrator/pkg/store.py#L409), [`unscope_id`](../../src/orchestrator/pkg/scoping.py#L97)
+- **Calls** (2): [`impact_of`](../../src/orchestrator/pkg/store.py#L411), [`unscope_id`](../../src/orchestrator/pkg/scoping.py#L97)
 
 ### `_decider`
 

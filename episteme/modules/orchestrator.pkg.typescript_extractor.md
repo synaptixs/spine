@@ -242,7 +242,7 @@ _4 of the symbols other code depends on here have no test path the graph can see
 
 [`src/orchestrator/pkg/typescript_extractor.py:1376`](../../src/orchestrator/pkg/typescript_extractor.py#L1376)
 
-- **Called by** (2): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L662), [`extract`](../../src/orchestrator/pkg/typescript_extractor.py#L168)
+- **Called by** (2): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L768), [`extract`](../../src/orchestrator/pkg/typescript_extractor.py#L168)
 - **Calls** (4): `language_tsx`, `language_typescript`, `tree_sitter.Language`, `tree_sitter.Parser`
 - **Documented in**: `docs/specs/build-documents/PKG-ACC-1-build.md#9-facts-the-generator-needs`
 

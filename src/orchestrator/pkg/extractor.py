@@ -767,6 +767,10 @@ class RepoCodeExtractor:
         #: should have (git missing or refusing the repository). ``None`` when git answered, or when
         #: the rule is off by design (outside git, an ignored root).
         self.gitignored_off: str | None = None
+        #: Files a front-end skipped *by name* in the last walk, by rule label — Ruby's migrations
+        #: (`{"db/migrate": 635}`, ruby-rails-support-roadmap D12). Read from each front-end that ran
+        #: (duck-typed `skipped_by_rule`); the same side-channel as `ignored_dirs_seen`, never facts.
+        self.skipped_by_rule: dict[str, int] = {}
         #: What the last walk skipped or could not read (D9; B107, B108). The three side-channels above
         #: are views of it, kept for their existing readers.
         self.walk_health: WalkHealth = WalkHealth()
@@ -817,6 +821,7 @@ class RepoCodeExtractor:
         self.ignored_dirs_seen = {}
         self.gitignored_skipped = {}
         self.gitignored_off = None
+        self.skipped_by_rule = {}
         self.walk_health = WalkHealth()
         for front_end in dict.fromkeys(self._by_suffix.values()):
             state = getattr(front_end, "unresolved_member_calls", None)
@@ -894,6 +899,8 @@ class RepoCodeExtractor:
             state = getattr(extractor, "unresolved_calls", None)
             if state:
                 self.unresolved_calls.extend(state)
+            for rule, count in getattr(extractor, "skipped_by_rule", {}).items():
+                self.skipped_by_rule[rule] = self.skipped_by_rule.get(rule, 0) + count
 
         # Only the extractors that ran this time: a front-end keeps its last result, and one that
         # saw no files now must not hand back a previous repository's.

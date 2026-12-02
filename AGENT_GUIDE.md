@@ -48,7 +48,7 @@ One step per app, with nothing to install first. Every recipe below starts the s
 `curl -LsSf https://astral.sh/uv/install.sh | sh`), and they all run the same line:
 
 ```bash
-uvx --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest' orchestrator-mcp
+uvx --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest' orchestrator-mcp
 ```
 
 - **`--python '>=3.12'` matters.** Spine needs Python 3.12 or newer, and `uvx` otherwise uses the
@@ -79,8 +79,8 @@ uvx --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotl
   same server, with a line you own. A plugin also picks up each new release at its next start.
 
 **Pinned variant.** To hold every machine on one release, replace `@latest` with an exact
-version, e.g. `'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]==3.74.1'`. Or install first and point the host at the console script:
-`uv tool install --python '>=3.12' 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]==3.74.1'`, then use `orchestrator-mcp` as the command (see
+version, e.g. `'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]==3.75.0'`. Or install first and point the host at the console script:
+`uv tool install --python '>=3.12' 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]==3.75.0'`, then use `orchestrator-mcp` as the command (see
 [SETUP.md](SETUP.md) for every install option).
 
 After adding Spine, ask the assistant: **"Use Spine's `doctor` tool"** ([Verify](#5-verify-the-connection)).
@@ -88,7 +88,7 @@ After adding Spine, ask the assistant: **"Use Spine's `doctor` tool"** ([Verify]
 ### Claude Code
 
 ```bash
-claude mcp add spine -- uvx --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest' orchestrator-mcp
+claude mcp add spine -- uvx --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest' orchestrator-mcp
 ```
 
 That registers Spine for the current project; add `--scope user` for every project, or
@@ -109,7 +109,7 @@ For a local checkout, use `/plugin marketplace add ./` instead. Restart or run
 ### Codex
 
 ```bash
-codex mcp add spine -- uvx --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest' orchestrator-mcp
+codex mcp add spine -- uvx --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest' orchestrator-mcp
 ```
 
 This writes `[mcp_servers.spine]` to `~/.codex/config.toml`. Check with `codex mcp list`;
@@ -131,7 +131,7 @@ For a local checkout, use `codex plugin marketplace add ./codex-marketplace`. Re
 ### VS Code (GitHub Copilot)
 
 ```bash
-code --add-mcp '{"name":"spine","command":"uvx","args":["--python",">=3.12","--from","synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest","orchestrator-mcp"]}'
+code --add-mcp '{"name":"spine","command":"uvx","args":["--python",">=3.12","--from","synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest","orchestrator-mcp"]}'
 ```
 
 That adds Spine to your user profile. If `code` is not on PATH, run **Shell Command: Install
@@ -142,7 +142,7 @@ from Copilot Chat in **Agent** mode; **MCP: List Servers** shows, restarts or re
 ### Gemini CLI
 
 ```bash
-gemini mcp add spine uvx -- --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest' orchestrator-mcp
+gemini mcp add spine uvx -- --python '>=3.12' --from 'synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest' orchestrator-mcp
 ```
 
 The `--` keeps Gemini from reading `--python` and `--from` as its own options (the form its
@@ -160,7 +160,7 @@ Add Spine to `~/.cursor/mcp.json` for every project, or to `.cursor/mcp.json` fo
   "mcpServers": {
     "spine": {
       "command": "uvx",
-      "args": ["--python", ">=3.12", "--from", "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest", "orchestrator-mcp"]
+      "args": ["--python", ">=3.12", "--from", "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest", "orchestrator-mcp"]
     }
   }
 }
@@ -170,7 +170,7 @@ Or open Cursor's install link, which writes the same entry after you click **Ins
 (on macOS: `open '<link>'`):
 
 ```text
-cursor://anysphere.cursor-deeplink/mcp/install?name=spine&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLXB5dGhvbiIsIj49My4xMiIsIi0tZnJvbSIsInN5bmFwdGl4cy1zcGluZVttY3AsZG9jcyxjLGNwcCxjc2hhcnAsZ28samF2YSxrb3RsaW4scGVybCxwaHAsc3FsLHR5cGVzY3JpcHRdQGxhdGVzdCIsIm9yY2hlc3RyYXRvci1tY3AiXX0=
+cursor://anysphere.cursor-deeplink/mcp/install?name=spine&config=eyJjb21tYW5kIjoidXZ4IiwiYXJncyI6WyItLXB5dGhvbiIsIj49My4xMiIsIi0tZnJvbSIsInN5bmFwdGl4cy1zcGluZVttY3AsZG9jcyxjLGNwcCxjc2hhcnAsZ28samF2YSxrb3RsaW4scGVybCxwaHAscnVieSxzcWwsdHlwZXNjcmlwdF1AbGF0ZXN0Iiwib3JjaGVzdHJhdG9yLW1jcCJdfQ==
 ```
 
 Merge into an existing `mcpServers` block rather than replacing it. Turn Spine on under
@@ -198,7 +198,7 @@ Use a project-scoped `.mcp.json` at the repository root:
   "mcpServers": {
     "spine": {
       "command": "uvx",
-      "args": ["--python", ">=3.12", "--from", "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest", "orchestrator-mcp"],
+      "args": ["--python", ">=3.12", "--from", "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest", "orchestrator-mcp"],
       "env": {"ORCHESTRATOR_DOTENV": "/abs/path/to/your/.env"}
     }
   }
@@ -217,7 +217,7 @@ Add this to `~/.codex/config.toml`:
 ```toml
 [mcp_servers.spine]
 command = "uvx"
-args = ["--python", ">=3.12", "--from", "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest", "orchestrator-mcp"]
+args = ["--python", ">=3.12", "--from", "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest", "orchestrator-mcp"]
 startup_timeout_sec = 60
 tool_timeout_sec = 600
 
@@ -487,7 +487,7 @@ joins:
 **An Android app can be the consumer.** Retrofit interfaces are read as HTTP *calls*, not
 routes — an app serves nothing, it calls something — so a Kotlin mobile repo joins to a
 provider in any front-end that emits endpoints — Java, Kotlin, C#, Go, PHP, Perl, Python,
-TypeScript or JavaScript (Express) — by verb and path like any other consumer. That makes
+Ruby (Rails), TypeScript or JavaScript (Express) — by verb and path like any other consumer. That makes
 "which screens break if this service drops `GET /topics`" answerable, which no front-end
 could do before. The path comes from the annotation; a `baseUrl(...)` that is not a string
 literal (the usual case, since it comes from build config) leaves the call path-only.
@@ -965,7 +965,7 @@ approval — Spine refuses a live write without it. `live=true` needs a reachabl
 
 ## 10. Language support & toolchains
 
-Comprehension covers **fourteen front-ends** — thirteen languages, plus a Gradle reader
+Comprehension covers **fifteen front-ends** — fourteen languages, plus a Gradle reader
 that turns `.kts` build scripts into a module dependency graph (it is not a language
 and has no toolchain row). Kotlin reads structure, calls, Room entities, Retrofit
 calls, Compose routes and Hilt wiring, and is a **codegen target** for both plain

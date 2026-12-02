@@ -111,15 +111,15 @@
 | `openspec draft` | [`openspec_draft`](../src/orchestrator/cli/build.py#L126) | [`src/orchestrator/cli/build.py:125`](../src/orchestrator/cli/build.py#L125) |
 | `openspec frame` | [`openspec_frame`](../src/orchestrator/cli/build.py#L247) | [`src/orchestrator/cli/build.py:246`](../src/orchestrator/cli/build.py#L246) |
 | `openspec options` | [`openspec_options`](../src/orchestrator/cli/build.py#L652) | [`src/orchestrator/cli/build.py:651`](../src/orchestrator/cli/build.py#L651) |
-| `pkg accuracy` | [`pkg_accuracy`](../src/orchestrator/cli/pkg.py#L971) | [`src/orchestrator/cli/pkg.py:970`](../src/orchestrator/cli/pkg.py#L970) |
-| `pkg capabilities` | [`pkg_capabilities`](../src/orchestrator/cli/pkg.py#L272) | [`src/orchestrator/cli/pkg.py:271`](../src/orchestrator/cli/pkg.py#L271) |
-| `pkg docs` | [`pkg_docs`](../src/orchestrator/cli/pkg.py#L1313) | [`src/orchestrator/cli/pkg.py:1312`](../src/orchestrator/cli/pkg.py#L1312) |
-| `pkg export` | [`pkg_export`](../src/orchestrator/cli/pkg.py#L1157) | [`src/orchestrator/cli/pkg.py:1156`](../src/orchestrator/cli/pkg.py#L1156) |
+| `pkg accuracy` | [`pkg_accuracy`](../src/orchestrator/cli/pkg.py#L975) | [`src/orchestrator/cli/pkg.py:974`](../src/orchestrator/cli/pkg.py#L974) |
+| `pkg capabilities` | [`pkg_capabilities`](../src/orchestrator/cli/pkg.py#L276) | [`src/orchestrator/cli/pkg.py:275`](../src/orchestrator/cli/pkg.py#L275) |
+| `pkg docs` | [`pkg_docs`](../src/orchestrator/cli/pkg.py#L1317) | [`src/orchestrator/cli/pkg.py:1316`](../src/orchestrator/cli/pkg.py#L1316) |
+| `pkg export` | [`pkg_export`](../src/orchestrator/cli/pkg.py#L1161) | [`src/orchestrator/cli/pkg.py:1160`](../src/orchestrator/cli/pkg.py#L1160) |
 | `pkg extract` | [`pkg_extract`](../src/orchestrator/cli/pkg.py#L20) | [`src/orchestrator/cli/pkg.py:19`](../src/orchestrator/cli/pkg.py#L19) |
-| `pkg fix-sites` | [`pkg_fix_sites`](../src/orchestrator/cli/pkg.py#L833) | [`src/orchestrator/cli/pkg.py:832`](../src/orchestrator/cli/pkg.py#L832) |
-| `pkg joins` | [`pkg_joins`](../src/orchestrator/cli/pkg.py#L152) | [`src/orchestrator/cli/pkg.py:151`](../src/orchestrator/cli/pkg.py#L151) |
-| `pkg labels` | [`pkg_labels`](../src/orchestrator/cli/pkg.py#L896) | [`src/orchestrator/cli/pkg.py:895`](../src/orchestrator/cli/pkg.py#L895) |
-| `pkg verify` | [`pkg_verify`](../src/orchestrator/cli/pkg.py#L312) | [`src/orchestrator/cli/pkg.py:311`](../src/orchestrator/cli/pkg.py#L311) |
+| `pkg fix-sites` | [`pkg_fix_sites`](../src/orchestrator/cli/pkg.py#L837) | [`src/orchestrator/cli/pkg.py:836`](../src/orchestrator/cli/pkg.py#L836) |
+| `pkg joins` | [`pkg_joins`](../src/orchestrator/cli/pkg.py#L156) | [`src/orchestrator/cli/pkg.py:155`](../src/orchestrator/cli/pkg.py#L155) |
+| `pkg labels` | [`pkg_labels`](../src/orchestrator/cli/pkg.py#L900) | [`src/orchestrator/cli/pkg.py:899`](../src/orchestrator/cli/pkg.py#L899) |
+| `pkg verify` | [`pkg_verify`](../src/orchestrator/cli/pkg.py#L316) | [`src/orchestrator/cli/pkg.py:315`](../src/orchestrator/cli/pkg.py#L315) |
 | `profile` | [`profile`](../src/orchestrator/cli/understand.py#L65) | [`src/orchestrator/cli/understand.py:64`](../src/orchestrator/cli/understand.py#L64) |
 | `rca` | [`rca`](../src/orchestrator/cli/change.py#L396) | [`src/orchestrator/cli/change.py:395`](../src/orchestrator/cli/change.py#L395) |
 | `regression` | [`regression`](../src/orchestrator/cli/change.py#L494) | [`src/orchestrator/cli/change.py:493`](../src/orchestrator/cli/change.py#L493) |

@@ -106,6 +106,12 @@ def test_default_includes_kotlin_when_available() -> None:
     assert ("kotlin" in langs) == have_kotlin
 
 
+def test_default_includes_ruby_when_available() -> None:
+    have_ruby = importlib.util.find_spec("tree_sitter_ruby") is not None
+    langs = {e.language for e in default_extractors()}
+    assert ("ruby" in langs) == have_ruby
+
+
 def test_default_includes_gradle_when_kotlin_is_available() -> None:
     """The Gradle reader rides the Kotlin grammar, so it registers with it (D11)."""
     have_kotlin = importlib.util.find_spec("tree_sitter_kotlin") is not None
@@ -215,6 +221,15 @@ def test_repo_extractor_default_handles_perl(tmp_path: Path) -> None:
     batch = RepoCodeExtractor().extract(tmp_path)
     types = {n.name for n in batch.nodes if n.kind is NodeKind.TYPE and n.language == "perl"}
     assert "Demo::Widget" in types
+
+
+def test_repo_extractor_default_handles_ruby(tmp_path: Path) -> None:
+    pytest.importorskip("tree_sitter_ruby", reason="install the 'ruby' extra")
+    (tmp_path / "widget.rb").write_text("module Demo\n  class Widget\n    def score; 1; end\n  end\nend\n")
+    # Default RepoCodeExtractor (no explicit extractors) must now pick up .rb.
+    batch = RepoCodeExtractor().extract(tmp_path)
+    types = {n.id for n in batch.nodes if n.kind is NodeKind.TYPE and n.language == "ruby"}
+    assert "rb:Demo::Widget" in types
 
 
 def test_repo_extractor_default_handles_kotlin(tmp_path: Path) -> None:

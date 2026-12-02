@@ -120,6 +120,98 @@ def test_rust_semantic_child_modules_are_reachable_without_imports(tmp_path: Pat
     assert report.ok, [i.message for i in report.issues]
 
 
+def _ruby_chain(root: Path, count: int) -> None:
+    """``count`` files, none required by another; each class inherits the previous file's."""
+    (root / "lib").mkdir(parents=True, exist_ok=True)
+    for i in range(count):
+        parent = f" < Shop::C{i - 1}" if i else ""
+        (root / "lib" / f"c{i}.rb").write_text(
+            'require "json"\nrequire "set"\nrequire "csv"\n\n'
+            f"module Shop\n  class C{i}{parent}\n  end\nend\n",
+            encoding="utf-8",
+        )
+
+
+def test_ruby_constant_references_reach_a_file_no_require_names(tmp_path: Path) -> None:
+    """Autoloaded Ruby is reached by constant, not `require`: a superclass reaches its file."""
+    pytest.importorskip("tree_sitter_ruby")
+    _ruby_chain(tmp_path, 10)
+    report = verify_batch(RepoCodeExtractor().extract(tmp_path), tmp_path)
+    assert "orphan-rate" not in {i.check for i in report.errors}, [i.message for i in report.issues]
+
+
+def test_ruby_orphan_rate_still_fires_when_nothing_references_the_files(tmp_path: Path) -> None:
+    """Counting constant references must not switch the check off: unreferenced files stay orphans."""
+    pytest.importorskip("tree_sitter_ruby")
+    (tmp_path / "lib").mkdir()
+    for i in range(10):
+        (tmp_path / "lib" / f"c{i}.rb").write_text(
+            # a file referencing only its own class does not reach itself
+            f'require "json"\nrequire "set"\nrequire "csv"\n\nclass C{i}\nend\n\nclass D{i} < C{i}\nend\n',
+            encoding="utf-8",
+        )
+    report = verify_batch(RepoCodeExtractor().extract(tmp_path), tmp_path)
+    orphan = [i.message for i in report.errors if i.check == "orphan-rate"]
+    assert orphan and "constant references" in orphan[0]
+
+
+def test_a_reference_to_a_reopened_class_reaches_every_file_that_opens_it(tmp_path: Path) -> None:
+    """A Ruby class reopened in two files is one Type under both; a reference reaches both files."""
+    _write_ruby_files(tmp_path, 10)
+    batch = FactBatch()
+    for i in range(10):
+        batch.add_node(
+            Node(f"rb:lib/r{i}.rb", NodeKind.MODULE, f"lib/r{i}.rb", "ruby", Provenance(f"lib/r{i}.rb", 1))
+        )
+        for j in range(3):
+            ext = f"rb:gem{j}"
+            batch.add_node(Node(ext, NodeKind.MODULE, ext, "ruby", external=True))
+            batch.add_edge(Edge(f"rb:lib/r{i}.rb", ext, EdgeKind.IMPORTS, Provenance(f"lib/r{i}.rb", 1)))
+    # rb:Money is opened by r0 and r1; r2..r9 each declare a subclass of it
+    batch.add_node(Node("rb:Money", NodeKind.TYPE, "Money", "ruby", Provenance("lib/r0.rb", 1)))
+    batch.add_edge(Edge("rb:lib/r0.rb", "rb:Money", EdgeKind.CONTAINS))
+    batch.add_edge(Edge("rb:lib/r1.rb", "rb:Money", EdgeKind.CONTAINS))
+    for i in range(2, 10):
+        sub = f"rb:Sub{i}"
+        batch.add_node(Node(sub, NodeKind.TYPE, f"Sub{i}", "ruby", Provenance(f"lib/r{i}.rb", 1)))
+        batch.add_edge(Edge(f"rb:lib/r{i}.rb", sub, EdgeKind.CONTAINS))
+        batch.add_edge(Edge(sub, "rb:Money", EdgeKind.IMPLEMENTS, Provenance(f"lib/r{i}.rb", 1)))
+    # r0 and r1 are reached; r2..r9 are not: 8 of 10 = 80%, at the limit
+    report = verify_batch(batch, tmp_path)
+    [issue] = [i for i in report.errors if i.check == "orphan-rate"]
+    assert "8 of 10" in issue.message
+    assert "rb:lib/r0.rb" not in issue.message and "rb:lib/r1.rb" not in issue.message
+
+
+def test_constant_references_count_only_for_ruby(tmp_path: Path) -> None:
+    """Python loads by import, so an IMPLEMENTS edge across modules is not reach."""
+    count = max(MIN_MODULES, 10)
+    _write_module_files(tmp_path, count)
+    batch = FactBatch()
+    for i in range(count):
+        batch.add_node(_module(i))
+        cls = f"py:pkg.m{i}.C"
+        batch.add_node(Node(cls, NodeKind.TYPE, "C", "python", Provenance(f"pkg/m{i}.py", 1)))
+        batch.add_edge(Edge(f"py:pkg.m{i}", cls, EdgeKind.CONTAINS))
+        if i:
+            batch.add_edge(
+                Edge(cls, f"py:pkg.m{i - 1}.C", EdgeKind.IMPLEMENTS, Provenance(f"pkg/m{i}.py", 1))
+            )
+        for j in range(3):
+            batch.add_node(Node(f"py:ext{j}", NodeKind.MODULE, f"ext{j}", "python", external=True))
+            batch.add_edge(
+                Edge(f"py:pkg.m{i}", f"py:ext{j}", EdgeKind.IMPORTS, Provenance(f"pkg/m{i}.py", 1))
+            )
+    report = verify_batch(batch, tmp_path)
+    assert "orphan-rate" in {i.check for i in report.errors}
+
+
+def _write_ruby_files(root: Path, count: int) -> None:
+    (root / "lib").mkdir(parents=True, exist_ok=True)
+    for i in range(count):
+        (root / "lib" / f"r{i}.rb").write_text("x = 1\n", encoding="utf-8")
+
+
 def test_small_fixtures_are_exempt_from_rates(tmp_path: Path) -> None:
     _write_module_files(tmp_path, 2)
     batch = FactBatch()
@@ -528,3 +620,26 @@ def test_a_same_named_method_is_not_a_twin(tmp_path: Path) -> None:
     batch.add_node(Node("py:app.run", NodeKind.FUNCTION, "run", "python", external=True))
     batch.add_edge(Edge("py:client.go", "py:app.run", EdgeKind.CALLS))
     assert _phantom_symbol(batch, tmp_path) == []
+
+
+def test_a_rails_route_reaches_its_controller(tmp_path: Path) -> None:
+    """Rails dispatches to a controller by name: the route's EXPOSES reaches the controller's file."""
+    pytest.importorskip("tree_sitter_ruby")
+    names = [f"c{i}" for i in range(10)]
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "routes.rb").write_text(
+        "Rails.application.routes.draw do\n"
+        + "".join(f"  resources :{n}, only: [:index]\n" for n in names)
+        + "end\n",
+        encoding="utf-8",
+    )
+    ctl = tmp_path / "app" / "controllers"
+    ctl.mkdir(parents=True)
+    for n in names:
+        (ctl / f"{n}_controller.rb").write_text(
+            'require "json"\nrequire "set"\nrequire "csv"\n\n'
+            f"class {n.capitalize()}Controller\n  def index\n  end\nend\n",
+            encoding="utf-8",
+        )
+    report = verify_batch(RepoCodeExtractor().extract(tmp_path), tmp_path)
+    assert "orphan-rate" not in {i.check for i in report.errors}, [i.message for i in report.issues]

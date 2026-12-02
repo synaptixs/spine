@@ -55,7 +55,8 @@ jobs:
       # registers and the biconditional test in test_default_extractors.py proves nothing.
       # `perl` joined the same way (perl-support-roadmap.md P1), and `kotlin`
       # (kotlin-support-roadmap.md P1) — without it every Kotlin test `importorskip`s
-      # and the front-end is unverified in CI while looking green.
+      # and the front-end is unverified in CI while looking green. `ruby` joined the same way
+      # (ruby-rails-support-roadmap P1).
       # `semantic` (hybrid search's meaning leg) joined the same way: without it the static and ONNX
       # adapters' tests `importorskip`. No model is downloaded — the tests use fixture models built in the
       # test and a hash-based stand-in, so this job stays offline (hybrid KG search, D16).
@@ -63,7 +64,7 @@ jobs:
         run: >-
           uv sync --extra dev --extra mcp
           --extra typescript --extra java --extra csharp
-          --extra c --extra cpp --extra go --extra rust --extra php --extra perl --extra kotlin --extra clang
+          --extra c --extra cpp --extra go --extra rust --extra php --extra perl --extra kotlin --extra ruby --extra clang
           --extra semantic
 
       - name: Lint (ruff)

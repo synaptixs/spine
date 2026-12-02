@@ -805,6 +805,84 @@
             }
           }
         },
+        "ruby": {
+          "edges": {
+            "CALLS": {
+              "emitted": 43,
+              "expected": 46,
+              "known_gaps": 3,
+              "matched": 43
+            },
+            "CONTAINS": {
+              "emitted": 159,
+              "expected": 163,
+              "known_gaps": 4,
+              "matched": 159
+            },
+            "EXPOSES": {
+              "emitted": 22,
+              "expected": 25,
+              "known_gaps": 3,
+              "matched": 22
+            },
+            "IMPLEMENTS": {
+              "emitted": 33,
+              "expected": 33,
+              "known_gaps": 0,
+              "matched": 33
+            },
+            "IMPORTS": {
+              "emitted": 2,
+              "expected": 2,
+              "known_gaps": 0,
+              "matched": 2
+            },
+            "REFERENCES": {
+              "emitted": 16,
+              "expected": 18,
+              "known_gaps": 2,
+              "matched": 16
+            }
+          },
+          "nodes": {
+            "Endpoint": {
+              "emitted": 26,
+              "expected": 29,
+              "known_gaps": 0,
+              "matched": 26
+            },
+            "Entity": {
+              "emitted": 17,
+              "expected": 18,
+              "known_gaps": 0,
+              "matched": 17
+            },
+            "Field": {
+              "emitted": 9,
+              "expected": 9,
+              "known_gaps": 0,
+              "matched": 9
+            },
+            "Function": {
+              "emitted": 81,
+              "expected": 83,
+              "known_gaps": 0,
+              "matched": 81
+            },
+            "Module": {
+              "emitted": 57,
+              "expected": 57,
+              "known_gaps": 0,
+              "matched": 57
+            },
+            "Type": {
+              "emitted": 60,
+              "expected": 61,
+              "known_gaps": 0,
+              "matched": 60
+            }
+          }
+        },
         "rust": {
           "edges": {
             "CALLS": {

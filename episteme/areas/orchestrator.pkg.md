@@ -3,7 +3,7 @@
 
 [← Episteme](../README.md) · [Architecture](../architecture.md)
 
-**`orchestrator.pkg`** is one of 69 areas in this repo, in the `orchestrator` zone. It holds 89 modules — 210 types and 917 functions. It sits in the middle of the graph: 2 areas below it, 22 above. Changes here can reach both ways.
+**`orchestrator.pkg`** is one of 69 areas in this repo, in the `orchestrator` zone. It holds 94 modules — 225 types and 972 functions. It sits in the middle of the graph: 2 areas below it, 22 above. Changes here can reach both ways.
 
 ```mermaid
 flowchart LR
@@ -99,11 +99,16 @@ _Showing 10 of 24 neighbouring areas._
 - [`orchestrator.pkg.python_receivers`](../modules/orchestrator.pkg.python_receivers.md)
 - [`orchestrator.pkg.python_reexport`](../../src/orchestrator/pkg/python_reexport.py#L1)
 - [`orchestrator.pkg.python_routes`](../../src/orchestrator/pkg/python_routes.py#L1)
+- [`orchestrator.pkg.rails_inflect`](../../src/orchestrator/pkg/rails_inflect.py#L1)
+- [`orchestrator.pkg.rails_orm`](../../src/orchestrator/pkg/rails_orm.py#L1)
+- [`orchestrator.pkg.rails_routes`](../../src/orchestrator/pkg/rails_routes.py#L1)
 - [`orchestrator.pkg.razor`](../../src/orchestrator/pkg/razor.py#L1)
 - [`orchestrator.pkg.rdf`](../../src/orchestrator/pkg/rdf.py#L1)
 - [`orchestrator.pkg.repos`](../../src/orchestrator/pkg/repos.py#L1)
 - [`orchestrator.pkg.repro_material`](../../src/orchestrator/pkg/repro_material.py#L1)
 - [`orchestrator.pkg.retrieval`](../../src/orchestrator/pkg/retrieval.py#L1)
+- [`orchestrator.pkg.ruby_calls`](../../src/orchestrator/pkg/ruby_calls.py#L1)
+- [`orchestrator.pkg.ruby_extractor`](../modules/orchestrator.pkg.ruby_extractor.md)
 - [`orchestrator.pkg.runtime_oracle`](../../src/orchestrator/pkg/runtime_oracle.py#L1)
 - [`orchestrator.pkg.rust_cargo`](../../src/orchestrator/pkg/rust_cargo.py#L1)
 - [`orchestrator.pkg.rust_extractor`](../../src/orchestrator/pkg/rust_extractor.py#L1)

@@ -54,7 +54,7 @@
 
 [`src/orchestrator/knowledge/renderers.py:317`](../../src/orchestrator/knowledge/renderers.py#L317)
 
-- **Called by** (1 production · 6 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`_deps`](../../tests/knowledge/test_memory_bank.py#L133), [`test_c_import_cycles_are_not_called_a_hazard`](../../tests/knowledge/test_insights.py#L259), [`test_import_cycles_finds_a_mutual_pair`](../../tests/knowledge/test_insights.py#L90), [`test_onboarding_starts_at_the_entry_point_then_follows_fan_in`](../../tests/knowledge/test_insights.py#L126), [`test_safety_block_silent_without_a_call_graph`](../../tests/knowledge/test_module_briefing.py#L129), [`test_symbol_with_no_edges_says_so`](../../tests/knowledge/test_weak_pages.py#L152)
+- **Called by** (1 production · 6 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`_deps`](../../tests/knowledge/test_memory_bank.py#L133), [`test_c_import_cycles_are_not_called_a_hazard`](../../tests/knowledge/test_insights.py#L264), [`test_import_cycles_finds_a_mutual_pair`](../../tests/knowledge/test_insights.py#L91), [`test_onboarding_starts_at_the_entry_point_then_follows_fan_in`](../../tests/knowledge/test_insights.py#L127), [`test_safety_block_silent_without_a_call_graph`](../../tests/knowledge/test_module_briefing.py#L129), [`test_symbol_with_no_edges_says_so`](../../tests/knowledge/test_weak_pages.py#L152)
 - **Fields**: `importers`, `imports`
 - **Documented in**: `docs/specs/pkg-navigable-reports.md#phase-3-shipped`
 
@@ -72,7 +72,7 @@
 [`src/orchestrator/knowledge/renderers.py:1132`](../../src/orchestrator/knowledge/renderers.py#L1132)
 
 - **Called by** (1): [`render_architecture`](../../src/orchestrator/knowledge/renderers.py#L1269)
-- **Calls** (4): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`api_split`](../../src/orchestrator/knowledge/insights.py#L102), [`rank`](../../src/orchestrator/knowledge/renderers.py#L260)
+- **Calls** (4): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`api_split`](../../src/orchestrator/knowledge/insights.py#L103), [`rank`](../../src/orchestrator/knowledge/renderers.py#L260)
 
 ### `_area_diagram`
 
@@ -94,7 +94,7 @@
 [`src/orchestrator/knowledge/renderers.py:189`](../../src/orchestrator/knowledge/renderers.py#L189)
 
 - **Called by** (1): [`render_architecture`](../../src/orchestrator/knowledge/renderers.py#L1269)
-- **Calls** (2): [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`callers_of`](../../src/orchestrator/pkg/store.py#L91)
+- **Calls** (2): [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`callers_of`](../../src/orchestrator/pkg/store.py#L93)
 - **Documented in**: `docs/specs/pkg-navigable-reports.md#phase-1-shipped-5daf1b8`
 
 ### `_complexity_block`
@@ -121,15 +121,15 @@
 
 [`src/orchestrator/knowledge/renderers.py:1164`](../../src/orchestrator/knowledge/renderers.py#L1164)
 
-- **Called by** (1 production · 1 test): [`render_architecture`](../../src/orchestrator/knowledge/renderers.py#L1269), [`test_c_import_cycles_are_not_called_a_hazard`](../../tests/knowledge/test_insights.py#L259)
-- **Calls** (2): [`import_cycles`](../../src/orchestrator/knowledge/insights.py#L135), [`node`](../../src/orchestrator/pkg/store.py#L63)
+- **Called by** (1 production · 1 test): [`render_architecture`](../../src/orchestrator/knowledge/renderers.py#L1269), [`test_c_import_cycles_are_not_called_a_hazard`](../../tests/knowledge/test_insights.py#L264)
+- **Calls** (2): [`import_cycles`](../../src/orchestrator/knowledge/insights.py#L136), [`node`](../../src/orchestrator/pkg/store.py#L63)
 
 ### `_dead_code_block`
 
 [`src/orchestrator/knowledge/renderers.py:1206`](../../src/orchestrator/knowledge/renderers.py#L1206)
 
 - **Called by** (1): [`render_architecture`](../../src/orchestrator/knowledge/renderers.py#L1269)
-- **Calls** (2): [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`dead_code_candidates`](../../src/orchestrator/knowledge/insights.py#L250)
+- **Calls** (2): [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`dead_code_candidates`](../../src/orchestrator/knowledge/insights.py#L251)
 
 ### `_declared_versions`
 
@@ -161,7 +161,7 @@
 [`src/orchestrator/knowledge/renderers.py:1521`](../../src/orchestrator/knowledge/renderers.py#L1521)
 
 - **Called by** (1): [`render_conventions`](../../src/orchestrator/knowledge/renderers.py#L1559)
-- **Calls** (4): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`implementors_of`](../../src/orchestrator/pkg/store.py#L523), [`implements_of`](../../src/orchestrator/pkg/store.py#L534), [`rank`](../../src/orchestrator/knowledge/renderers.py#L260)
+- **Calls** (4): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`implementors_of`](../../src/orchestrator/pkg/store.py#L525), [`implements_of`](../../src/orchestrator/pkg/store.py#L536), [`rank`](../../src/orchestrator/knowledge/renderers.py#L260)
 
 ### `_external_deps_block`
 
@@ -220,7 +220,7 @@
 [`src/orchestrator/knowledge/renderers.py:407`](../../src/orchestrator/knowledge/renderers.py#L407)
 
 - **Called by** (1): [`render_module_page`](../../src/orchestrator/knowledge/renderers.py#L520)
-- **Calls** (7): [`_coverage_note`](../../src/orchestrator/knowledge/renderers.py#L395), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`blast_radius`](../../src/orchestrator/sdlc/coverage.py#L213), [`children_of`](../../src/orchestrator/pkg/store.py#L173), [`is_covered`](../../src/orchestrator/sdlc/coverage.py#L205), [`is_dispatch_reached`](../../src/orchestrator/sdlc/coverage.py#L209), [`node`](../../src/orchestrator/pkg/store.py#L63)
+- **Calls** (7): [`_coverage_note`](../../src/orchestrator/knowledge/renderers.py#L395), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`blast_radius`](../../src/orchestrator/sdlc/coverage.py#L213), [`children_of`](../../src/orchestrator/pkg/store.py#L175), [`is_covered`](../../src/orchestrator/sdlc/coverage.py#L205), [`is_dispatch_reached`](../../src/orchestrator/sdlc/coverage.py#L209), [`node`](../../src/orchestrator/pkg/store.py#L63)
 
 ### `_slug`
 
@@ -234,7 +234,7 @@
 [`src/orchestrator/knowledge/renderers.py:342`](../../src/orchestrator/knowledge/renderers.py#L342)
 
 - **Called by** (1): [`render_module_page`](../../src/orchestrator/knowledge/renderers.py#L520)
-- **Calls** (8): [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`callees_of`](../../src/orchestrator/pkg/store.py#L168), [`callers_of`](../../src/orchestrator/pkg/store.py#L91), [`children_of`](../../src/orchestrator/pkg/store.py#L173), [`docs_for`](../../src/orchestrator/pkg/store.py#L539), [`implementors_of`](../../src/orchestrator/pkg/store.py#L523), [`implements_of`](../../src/orchestrator/pkg/store.py#L534), `urllib.parse.quote`
+- **Calls** (8): [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`callees_of`](../../src/orchestrator/pkg/store.py#L170), [`callers_of`](../../src/orchestrator/pkg/store.py#L93), [`children_of`](../../src/orchestrator/pkg/store.py#L175), [`docs_for`](../../src/orchestrator/pkg/store.py#L541), [`implementors_of`](../../src/orchestrator/pkg/store.py#L525), [`implements_of`](../../src/orchestrator/pkg/store.py#L536), `urllib.parse.quote`
 
 ### `_system_architecture_block`
 
@@ -261,7 +261,7 @@
 [`src/orchestrator/knowledge/renderers.py:704`](../../src/orchestrator/knowledge/renderers.py#L704)
 
 - **Called by** (1 production · 5 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_area_diagram_declares_a_mutual_neighbour_once`](../../tests/knowledge/test_memory_bank.py#L213), [`test_area_diagram_never_emits_click_directives`](../../tests/knowledge/test_memory_bank.py#L201), [`test_area_page_render_is_stable_across_runs`](../../tests/knowledge/test_memory_bank.py#L237), [`test_area_prose_is_derived_and_names_the_role`](../../tests/knowledge/test_memory_bank.py#L192), [`test_collect_areas_lifts_module_imports_to_area_edges`](../../tests/knowledge/test_memory_bank.py#L185)
-- **Calls** (4): [`AreaFacts`](../../src/orchestrator/knowledge/renderers.py#L687), [`area_of_name`](../../src/orchestrator/knowledge/areas.py#L96), [`children_of`](../../src/orchestrator/pkg/store.py#L173), [`store_namespace_prefix`](../../src/orchestrator/knowledge/areas.py#L75)
+- **Calls** (4): [`AreaFacts`](../../src/orchestrator/knowledge/renderers.py#L687), [`area_of_name`](../../src/orchestrator/knowledge/areas.py#L96), [`children_of`](../../src/orchestrator/pkg/store.py#L175), [`store_namespace_prefix`](../../src/orchestrator/knowledge/areas.py#L75)
 - **Documented in**: `docs/specs/kotlin-support-roadmap.md#maintainer-review-2026-09-17-the-fabrication-class`, `docs/specs/pkg-navigable-reports.md#phase-3-shipped`
 
 ### `has_api_surface`
@@ -291,7 +291,7 @@
 [`src/orchestrator/knowledge/renderers.py:1696`](../../src/orchestrator/knowledge/renderers.py#L1696)
 
 - **Called by** (1 production · 3 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_api_surface_for_a_cli_only_repo_has_only_the_commands_section`](../../tests/knowledge/test_module_briefing.py#L200), [`test_api_surface_puts_cli_commands_in_their_own_section`](../../tests/knowledge/test_module_briefing.py#L192), [`test_api_surface_renders_routes_and_handlers`](../../tests/knowledge/test_module_briefing.py#L161)
-- **Calls** (4): [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), `collections.defaultdict`, [`edges_of_kind`](../../src/orchestrator/pkg/store.py#L183), [`node`](../../src/orchestrator/pkg/store.py#L63)
+- **Calls** (4): [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), `collections.defaultdict`, [`edges_of_kind`](../../src/orchestrator/pkg/store.py#L185), [`node`](../../src/orchestrator/pkg/store.py#L63)
 - **Documented in**: `docs/specs/python-frontend-parity.md#51-phase-1-endpoint-exposes`
 
 ### `render_architecture`
@@ -299,7 +299,7 @@
 [`src/orchestrator/knowledge/renderers.py:1269`](../../src/orchestrator/knowledge/renderers.py#L1269)
 
 - **Called by** (1 production · 8 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_architecture_excludes_test_modules`](../../tests/knowledge/test_memory_bank.py#L48), [`test_architecture_greenfield_note`](../../tests/knowledge/test_memory_bank.py#L431), [`test_architecture_hotspot_lists_its_callers`](../../tests/knowledge/test_memory_bank.py#L66), [`test_architecture_links_symbols_to_source`](../../tests/knowledge/test_memory_bank.py#L54), [`test_architecture_render_is_stable_across_runs`](../../tests/knowledge/test_memory_bank.py#L424), [`test_architecture_without_src_degrades_to_text_not_broken_links`](../../tests/knowledge/test_memory_bank.py#L59), [`test_hotspots_exclude_third_party_and_test_symbols`](../../tests/knowledge/test_memory_bank.py#L363), [`test_hotspots_report_transitive_blast_radius`](../../tests/knowledge/test_memory_bank.py#L390)
-- **Calls** (17): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`_api_split_block`](../../src/orchestrator/knowledge/renderers.py#L1132), [`_caller_line`](../../src/orchestrator/knowledge/renderers.py#L189), [`_complexity_block`](../../src/orchestrator/knowledge/renderers.py#L1226), [`_cycles_block`](../../src/orchestrator/knowledge/renderers.py#L1164), [`_dead_code_block`](../../src/orchestrator/knowledge/renderers.py#L1206), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_documentation_block`](../../src/orchestrator/knowledge/renderers.py#L1099), [`_layers_block`](../../src/orchestrator/knowledge/renderers.py#L1051), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`_system_architecture_block`](../../src/orchestrator/knowledge/renderers.py#L1027), [`_test_coverage_block`](../../src/orchestrator/knowledge/renderers.py#L1247), [`caller_split`](../../src/orchestrator/knowledge/renderers.py#L264), [`children_of`](../../src/orchestrator/pkg/store.py#L173), `collections.defaultdict`, [`impact_of`](../../src/orchestrator/pkg/store.py#L409), [`node`](../../src/orchestrator/pkg/store.py#L63)
+- **Calls** (17): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`_api_split_block`](../../src/orchestrator/knowledge/renderers.py#L1132), [`_caller_line`](../../src/orchestrator/knowledge/renderers.py#L189), [`_complexity_block`](../../src/orchestrator/knowledge/renderers.py#L1226), [`_cycles_block`](../../src/orchestrator/knowledge/renderers.py#L1164), [`_dead_code_block`](../../src/orchestrator/knowledge/renderers.py#L1206), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_documentation_block`](../../src/orchestrator/knowledge/renderers.py#L1099), [`_layers_block`](../../src/orchestrator/knowledge/renderers.py#L1051), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`_system_architecture_block`](../../src/orchestrator/knowledge/renderers.py#L1027), [`_test_coverage_block`](../../src/orchestrator/knowledge/renderers.py#L1247), [`caller_split`](../../src/orchestrator/knowledge/renderers.py#L264), [`children_of`](../../src/orchestrator/pkg/store.py#L175), `collections.defaultdict`, [`impact_of`](../../src/orchestrator/pkg/store.py#L411), [`node`](../../src/orchestrator/pkg/store.py#L63)
 - **Documented in**: `docs/specs/pkg-navigable-reports.md#phase-2-shipped`, `docs/specs/pkg-navigable-reports.md#phase-4-shipped`
 
 ### `render_area_page`
@@ -322,14 +322,14 @@
 [`src/orchestrator/knowledge/renderers.py:1408`](../../src/orchestrator/knowledge/renderers.py#L1408)
 
 - **Called by** (1 production · 4 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_domain_model_falls_back_to_source_types`](../../tests/knowledge/test_memory_bank.py#L436), [`test_domain_model_ranks_core_types_when_there_are_no_entities`](../../tests/knowledge/test_memory_bank.py#L355), [`test_domain_model_tabulates_entities_and_links_to_pages`](../../tests/knowledge/test_memory_bank.py#L346), [`test_entity_page_and_domain_model_are_stable_across_runs`](../../tests/knowledge/test_memory_bank.py#L336)
-- **Calls** (6): [`_core_types_page`](../../src/orchestrator/knowledge/renderers.py#L1063), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`children_of`](../../src/orchestrator/pkg/store.py#L173), [`dependents_of`](../../src/orchestrator/pkg/store.py#L516), [`references_of`](../../src/orchestrator/pkg/store.py#L511)
+- **Calls** (6): [`_core_types_page`](../../src/orchestrator/knowledge/renderers.py#L1063), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`children_of`](../../src/orchestrator/pkg/store.py#L175), [`dependents_of`](../../src/orchestrator/pkg/store.py#L518), [`references_of`](../../src/orchestrator/pkg/store.py#L513)
 
 ### `render_entity_page`
 
 [`src/orchestrator/knowledge/renderers.py:620`](../../src/orchestrator/knowledge/renderers.py#L620)
 
 - **Called by** (1 production · 4 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_entity_page_and_domain_model_are_stable_across_runs`](../../tests/knowledge/test_memory_bank.py#L336), [`test_entity_page_names_the_code_that_reads_and_writes_it`](../../tests/knowledge/test_memory_bank.py#L326), [`test_entity_page_renders_foreign_keys_from_both_ends`](../../tests/knowledge/test_memory_bank.py#L303), [`test_entity_page_strips_the_table_prefix_from_field_names`](../../tests/knowledge/test_memory_bank.py#L315)
-- **Calls** (8): [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_field_label`](../../src/orchestrator/knowledge/renderers.py#L600), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`children_of`](../../src/orchestrator/pkg/store.py#L173), [`dependents_of`](../../src/orchestrator/pkg/store.py#L516), [`node`](../../src/orchestrator/pkg/store.py#L63), [`references_of`](../../src/orchestrator/pkg/store.py#L511), `urllib.parse.quote`
+- **Calls** (8): [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_field_label`](../../src/orchestrator/knowledge/renderers.py#L600), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`children_of`](../../src/orchestrator/pkg/store.py#L175), [`dependents_of`](../../src/orchestrator/pkg/store.py#L518), [`node`](../../src/orchestrator/pkg/store.py#L63), [`references_of`](../../src/orchestrator/pkg/store.py#L513), `urllib.parse.quote`
 - **Documented in**: `docs/specs/pkg-navigable-reports.md#phase-4-shipped`
 
 ### `render_glossary`
@@ -337,7 +337,7 @@
 [`src/orchestrator/knowledge/renderers.py:1592`](../../src/orchestrator/knowledge/renderers.py#L1592)
 
 - **Called by** (1 production · 2 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_glossary_excludes_private_types`](../../tests/knowledge/test_weak_pages.py#L92), [`test_glossary_excludes_tests`](../../tests/knowledge/test_memory_bank.py#L441)
-- **Calls** (5): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`docs_for`](../../src/orchestrator/pkg/store.py#L539), [`rank`](../../src/orchestrator/knowledge/renderers.py#L260)
+- **Calls** (5): [`Importance`](../../src/orchestrator/knowledge/renderers.py#L207), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`docs_for`](../../src/orchestrator/pkg/store.py#L541), [`rank`](../../src/orchestrator/knowledge/renderers.py#L260)
 
 ### `render_index`
 
@@ -352,7 +352,7 @@
 [`src/orchestrator/knowledge/renderers.py:520`](../../src/orchestrator/knowledge/renderers.py#L520)
 
 - **Called by** (1 production · 6 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_module_page_anchors_symbols_and_links_both_directions`](../../tests/knowledge/test_memory_bank.py#L145), [`test_module_page_never_links_to_a_page_that_was_not_written`](../../tests/knowledge/test_memory_bank.py#L164), [`test_module_page_render_is_stable_across_runs`](../../tests/knowledge/test_memory_bank.py#L173), [`test_module_page_shows_importers_from_symbol_targeted_edges`](../../tests/knowledge/test_memory_bank.py#L154), [`test_safety_block_silent_without_a_call_graph`](../../tests/knowledge/test_module_briefing.py#L129), [`test_symbol_with_no_edges_says_so`](../../tests/knowledge/test_weak_pages.py#L152)
-- **Calls** (7): [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_module_dep_section`](../../src/orchestrator/knowledge/renderers.py#L494), [`_safety_block`](../../src/orchestrator/knowledge/renderers.py#L407), [`_symbol_section`](../../src/orchestrator/knowledge/renderers.py#L342), [`children_of`](../../src/orchestrator/pkg/store.py#L173), [`docs_for`](../../src/orchestrator/pkg/store.py#L539), `urllib.parse.quote`
+- **Calls** (7): [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_module_dep_section`](../../src/orchestrator/knowledge/renderers.py#L494), [`_safety_block`](../../src/orchestrator/knowledge/renderers.py#L407), [`_symbol_section`](../../src/orchestrator/knowledge/renderers.py#L342), [`children_of`](../../src/orchestrator/pkg/store.py#L175), [`docs_for`](../../src/orchestrator/pkg/store.py#L541), `urllib.parse.quote`
 - **Documented in**: `docs/specs/pkg-navigable-reports.md#phase-2-shipped`
 
 ### `render_onboarding`
@@ -379,8 +379,8 @@
 
 [`src/orchestrator/knowledge/renderers.py:1635`](../../src/orchestrator/knowledge/renderers.py#L1635)
 
-- **Called by** (1 production · 4 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_symbol_index_excludes_dunders_and_tests`](../../tests/knowledge/test_insights.py#L183), [`test_the_symbol_index_keeps_a_product_function_named_like_a_test`](../../tests/knowledge/test_test_rule.py#L139), [`test_the_symbol_index_leaves_out_symbols_from_a_go_test_file`](../../tests/knowledge/test_test_rule.py#L131), [`test_the_symbol_index_links_an_unparented_function_to_its_files_module_page`](../../tests/pkg/test_one_owning_module.py#L286)
-- **Calls** (4): [`_anchor`](../../src/orchestrator/knowledge/renderers.py#L1675), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`owning_module`](../../src/orchestrator/pkg/store.py#L200)
+- **Called by** (1 production · 4 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_symbol_index_excludes_dunders_and_tests`](../../tests/knowledge/test_insights.py#L184), [`test_the_symbol_index_keeps_a_product_function_named_like_a_test`](../../tests/knowledge/test_test_rule.py#L139), [`test_the_symbol_index_leaves_out_symbols_from_a_go_test_file`](../../tests/knowledge/test_test_rule.py#L131), [`test_the_symbol_index_links_an_unparented_function_to_its_files_module_page`](../../tests/pkg/test_one_owning_module.py#L286)
+- **Calls** (4): [`_anchor`](../../src/orchestrator/knowledge/renderers.py#L1675), [`_doc`](../../src/orchestrator/knowledge/renderers.py#L120), [`_link`](../../src/orchestrator/knowledge/renderers.py#L170), [`owning_module`](../../src/orchestrator/pkg/store.py#L202)
 
 ### `render_tech_context`
 
@@ -400,7 +400,7 @@
 [`src/orchestrator/knowledge/renderers.py:607`](../../src/orchestrator/knowledge/renderers.py#L607)
 
 - **Called by** (1): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122)
-- **Calls** (2): [`dependents_of`](../../src/orchestrator/pkg/store.py#L516), [`references_of`](../../src/orchestrator/pkg/store.py#L511)
+- **Calls** (2): [`dependents_of`](../../src/orchestrator/pkg/store.py#L518), [`references_of`](../../src/orchestrator/pkg/store.py#L513)
 - **Documented in**: `docs/specs/pkg-navigable-reports.md#phase-4-shipped`
 
 ### `select_module_pages`
@@ -408,7 +408,7 @@
 [`src/orchestrator/knowledge/renderers.py:301`](../../src/orchestrator/knowledge/renderers.py#L301)
 
 - **Called by** (1 production · 2 test): [`render_memory_bank`](../../src/orchestrator/knowledge/understand.py#L122), [`test_a_typescript_test_module_gets_no_module_page`](../../tests/pkg/test_nine_consumers.py#L243), [`test_select_module_pages_is_capped_and_excludes_tests`](../../tests/knowledge/test_memory_bank.py#L106)
-- **Calls** (1): [`children_of`](../../src/orchestrator/pkg/store.py#L173)
+- **Calls** (1): [`children_of`](../../src/orchestrator/pkg/store.py#L175)
 - **Documented in**: `docs/specs/pkg-navigable-reports.md#phase-2-shipped`
 
 ### `strip_stamp`

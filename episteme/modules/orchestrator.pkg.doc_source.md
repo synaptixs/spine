@@ -80,7 +80,7 @@ _4 of the symbols other code depends on here have no test path the graph can see
 [`src/orchestrator/pkg/doc_source.py:226`](../../src/orchestrator/pkg/doc_source.py#L226)
 
 - **Called by** (1): [`read_doc_pages`](../../src/orchestrator/pkg/doc_source.py#L198)
-- **Calls** (3): [`DocPage`](../../src/orchestrator/pkg/docs.py#L116), `pathlib.Path`, [`split_sections`](../../src/orchestrator/pkg/doc_source.py#L136)
+- **Calls** (3): [`DocPage`](../../src/orchestrator/pkg/docs.py#L120), `pathlib.Path`, [`split_sections`](../../src/orchestrator/pkg/doc_source.py#L136)
 
 ### `_read_docx`
 
@@ -170,7 +170,7 @@ _4 of the symbols other code depends on here have no test path the graph can see
 [`src/orchestrator/pkg/doc_source.py:136`](../../src/orchestrator/pkg/doc_source.py#L136)
 
 - **Called by** (2 production · 2 test): [`_pages_of`](../../src/orchestrator/pkg/doc_source.py#L226), [`doc_pages`](../../src/orchestrator/pkg/external_docs.py#L405), [`test_split_sections_by_heading`](../../tests/pkg/test_doc_link.py#L174), [`test_split_sections_leaves_heading_less_docs_whole`](../../tests/pkg/test_doc_link.py#L187)
-- **Calls** (3): [`DocPage`](../../src/orchestrator/pkg/docs.py#L116), [`_heading_lines`](../../src/orchestrator/pkg/doc_source.py#L112), [`_slug`](../../src/orchestrator/pkg/doc_source.py#L106)
+- **Calls** (3): [`DocPage`](../../src/orchestrator/pkg/docs.py#L120), [`_heading_lines`](../../src/orchestrator/pkg/doc_source.py#L112), [`_slug`](../../src/orchestrator/pkg/doc_source.py#L106)
 - **Documented in**: `docs/specs/doc-ingestion-spec.md#phases`, `docs/specs/document-ingestion-reference.md#3-split`, `docs/specs/gap2-document-modality-roadmap.md#what-already-exists-reuse-dont-rebuild`
 
 ## Imports

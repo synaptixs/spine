@@ -115,7 +115,7 @@ Five repositories, one per language front-end, each pinned to an exact commit.
 tree Spine searches is the **pre-fix** state. We are asking it to find where a fix will go, not
 to notice one that has already happened.
 
-**C# has no slot.** Five repositories, six front-ends at 3.29.0 (there are fourteen now) — one
+**C# has no slot.** Five repositories, six front-ends at 3.29.0 (there are fifteen now) — one
 language measured then is unrepresented, and nothing here says anything about it.
 
 Rust has a separate [source-fact validation](docs/evals/rust-comprehension-validation.md),
@@ -528,7 +528,7 @@ cannot quietly become a measurement of one project.
 predicted blast radius contain what a PR actually touched), fault-site top-1 on real tracebacks,
 `regression_gaps` precision, and anything about C#. Two of Spine's four accuracy oracles
 (`runtime`, and parts of `invention`) are Python-only, so their clean results say nothing about
-the other front-ends — seven at 3.29.0, twelve now.
+the other front-ends — seven at 3.29.0, fifteen now.
 
 **6 · The retrieval sections measure retrieval, not repair.** Nothing in them says the code Spine writes is
 correct. The one repair measurement is "End to end: a random sample of 100", above: 26 of 100, with limits of its own.

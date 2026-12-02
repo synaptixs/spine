@@ -191,7 +191,7 @@
 
 [`src/orchestrator/pkg/kotlin_extractor.py:2116`](../../src/orchestrator/pkg/kotlin_extractor.py#L2116)
 
-- **Called by** (3 production · 2 test): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L662), [`extract`](../../src/orchestrator/pkg/gradle_extractor.py#L105), [`extract`](../../src/orchestrator/pkg/kotlin_extractor.py#L368), [`_literal`](../../tests/pkg/test_kotlin_literals.py#L24), [`test_an_unrelated_syntax_error_spends_no_parse_on_distant_brace_pairs`](../../tests/pkg/test_kotlin_extractor.py#L382)
+- **Called by** (3 production · 2 test): [`_parser_for`](../../src/orchestrator/pkg/scope.py#L768), [`extract`](../../src/orchestrator/pkg/gradle_extractor.py#L105), [`extract`](../../src/orchestrator/pkg/kotlin_extractor.py#L368), [`_literal`](../../tests/pkg/test_kotlin_literals.py#L24), [`test_an_unrelated_syntax_error_spends_no_parse_on_distant_brace_pairs`](../../tests/pkg/test_kotlin_extractor.py#L382)
 - **Calls** (3): `language`, `tree_sitter.Language`, `tree_sitter.Parser`
 
 ### `_member_may_be_inherited`

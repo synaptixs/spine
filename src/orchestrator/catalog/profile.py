@@ -38,6 +38,10 @@ _LANG_BY_SUFFIX = {
     ".go": "go",
     ".rs": "rust",
     ".rb": "ruby",
+    # The other Ruby source suffixes the front-end reads (ruby-rails-support-roadmap D12).
+    ".rake": "ruby",
+    ".gemspec": "ruby",
+    ".ru": "ruby",
     ".sql": "sql",
     ".php": "php",
     ".pl": "perl",
@@ -161,6 +165,10 @@ def _read_markers(root: Path) -> str:
         "Makefile.PL",
         "Build.PL",
         "dist.ini",
+        # Ruby: the dependency list and its resolved lock (ruby-rails-support-roadmap D12). The
+        # lock carries `railties` even when the Gemfile only says `gem "rails"` through a group.
+        "Gemfile",
+        "Gemfile.lock",
     ):
         path = root / rel
         if path.is_file():
@@ -224,6 +232,12 @@ def _detect_framework(markers: str, languages: frozenset[str]) -> str | None:
         ("fastapi", "fastapi"),
         ("flask", "flask"),
         ("springframework", "spring"),
+        # Rails before React: a Rails app with a JavaScript front-end has both, and Rails is what
+        # the repository is. `railties` is in every Rails Gemfile.lock; the Gemfile forms cover a
+        # repository that commits no lock.
+        ("railties (", "rails"),
+        ("gem 'rails'", "rails"),
+        ('gem "rails"', "rails"),
         ('"react"', "react"),
         # Blazor before ASP.NET: every Blazor project also references Microsoft.AspNetCore, and
         # the first needle wins. The Components package or the WebAssembly SDK is the tell.
@@ -263,6 +277,9 @@ def _detect_db(markers: str) -> bool:
 def _detect_test_runner(root: Path, markers: str, languages: frozenset[str]) -> str | None:
     if "rust" in languages and (root / "Cargo.toml").is_file():
         return "cargo"
+    # Before the generic needles: a Ruby lock naming `rspec_junit_formatter` is not JUnit.
+    if "ruby" in languages and ("rspec-core" in markers or "rspec-rails" in markers):
+        return "rspec"
     if (root / "pytest.ini").is_file() or "[tool.pytest" in markers or "pytest" in markers:
         return "pytest"
     if '"jest"' in markers or "jest" in markers:

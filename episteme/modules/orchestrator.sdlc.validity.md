@@ -142,7 +142,7 @@
 [`src/orchestrator/sdlc/validity.py:453`](../../src/orchestrator/sdlc/validity.py#L453)
 
 - **Called by** (1): [`assess`](../../src/orchestrator/sdlc/validity.py#L784)
-- **Calls** (3): [`Finding`](../../src/orchestrator/sdlc/validity.py#L117), [`is_bug`](../../src/orchestrator/sdlc/profile_select.py#L82), [`summary`](../../src/orchestrator/pkg/store.py#L570)
+- **Calls** (3): [`Finding`](../../src/orchestrator/sdlc/validity.py#L117), [`is_bug`](../../src/orchestrator/sdlc/profile_select.py#L82), [`summary`](../../src/orchestrator/pkg/store.py#L572)
 
 ### `_check_unbound_criteria`
 

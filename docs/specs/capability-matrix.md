@@ -28,7 +28,7 @@ docs · **n/a** out of category
 
 ---
 
-| Capability | **Spine 3.74.1** | CodeGraph | Graphify | GitNexus | Serena | Joern | Sourcegraph | OpenHands | Devin |
+| Capability | **Spine 3.75.0** | CodeGraph | Graphify | GitNexus | Serena | Joern | Sourcegraph | OpenHands | Devin |
 |---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | **LAYER A — CODE INTELLIGENCE** |
 | Deterministic, no-LLM extraction | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ |
@@ -188,7 +188,7 @@ No competitor in this category was found publishing a measurement that declined 
 capability. It is a claim about method rather than function, which is why it sits last.
 
 **¹⁰ "Never regex" is several cases too strong, and they are named rather than defended.** All
-fourteen front-ends parse with a real parser (tree-sitter, stdlib `ast` or sqlglot) and read
+fifteen front-ends parse with a real parser (tree-sitter, stdlib `ast` or sqlglot) and read
 structure off the tree. Regex survives in these places, re-counted 2026-10-15 (the earlier text
 said three): `java`, `csharp`, `kotlin` and `php` recover the one-line `package`/`namespace`
 declaration to *name* a module the parser already found; `razor` recognises `@`-directives and
@@ -228,7 +228,7 @@ Re-read 2026-10-15 (the earlier cell read "🟡 py"; STATE-OF-SPINE had already 
 on 2026-08-24). The detector flags a `CALLS` edge whose target name is *bound inside the calling
 function* — a call through a parameter or local mislabelled as a call to a module-level symbol.
 It runs on Python (stdlib `ast`) and, through `pkg/scope.py` `WALKERS`, on TypeScript,
-JavaScript, Go, Rust, C#, C, C++ and Kotlin. Java, SQL, PHP and Perl are *excluded with a stated
+JavaScript, Go, Rust, C#, C, C++, Kotlin and Ruby. Java, SQL, PHP and Perl are *excluded with a stated
 reason* (a local cannot shadow a bare call there), which `status` reports as not-applicable
 rather than clean; Gradle emits no `CALLS`. Other invention classes — `CONSUMES` matched on
 verb and path, `EXPOSES` composed from mount prefixes — have no detector, which is why the
@@ -249,10 +249,10 @@ graph, which `--check` reports), and the matcher is precision-first, so its own 
 recall is deliberately well under 1.00. I did not find a published recall figure for joins in this
 pass.
 
-**¹⁵ Languages: 14 front-ends — 13 languages plus a Gradle reader.** `FRONT_ENDS` in
+**¹⁵ Languages: 15 front-ends — 14 languages plus a Gradle reader.** `FRONT_ENDS` in
 `pkg/capabilities.py` (also `orchestrator pkg capabilities`) lists Python, Java, TypeScript,
-JavaScript, C#, C, C++, Go, Rust, PHP, Perl, Kotlin, SQL and Gradle, which turns `.kts` build
-scripts into module facts only. STATE-OF-SPINE §2 counts it the same way (13 languages, 14
+JavaScript, C#, C, C++, Go, Rust, PHP, Perl, Kotlin, Ruby, SQL and Gradle, which turns `.kts` build
+scripts into module facts only. STATE-OF-SPINE §2 counts it the same way (14 languages, 15
 front-ends). The cell was 8 until this pass. Counts are not like-for-like across the row:
 competitor figures are what each vendor's public docs call a "language", and front-ends differ in
 depth (the capabilities table shows which node and edge kinds each can emit). Every non-Python
@@ -312,5 +312,5 @@ and interactive visualization was first read as a deliberate design choice rathe
 the choice is real, but it is not the capability.
 
 **Still genuinely behind:** adoption, by orders of magnitude, and language breadth against the
-largest graph-only tools (14 front-ends against ~21–40 — see ¹⁵ for what is and is not
+largest graph-only tools (15 front-ends against ~21–40 — see ¹⁵ for what is and is not
 comparable). Neither is disputed, and neither is what this matrix is for.

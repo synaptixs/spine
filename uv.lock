@@ -4088,7 +4088,7 @@ wheels = [
 
 [[package]]
 name = "synaptixs-spine"
-version = "3.74.1"
+version = "3.75.0"
 source = { editable = "." }
 dependencies = [
     { name = "aioboto3" },
@@ -4133,6 +4133,7 @@ all = [
     { name = "tree-sitter-kotlin" },
     { name = "tree-sitter-perl" },
     { name = "tree-sitter-php" },
+    { name = "tree-sitter-ruby" },
     { name = "tree-sitter-rust-orchard" },
     { name = "tree-sitter-typescript" },
 ]
@@ -4195,6 +4196,7 @@ languages = [
     { name = "tree-sitter-kotlin" },
     { name = "tree-sitter-perl" },
     { name = "tree-sitter-php" },
+    { name = "tree-sitter-ruby" },
     { name = "tree-sitter-rust-orchard" },
     { name = "tree-sitter-typescript" },
 ]
@@ -4220,6 +4222,10 @@ perl = [
 php = [
     { name = "tree-sitter" },
     { name = "tree-sitter-php" },
+]
+ruby = [
+    { name = "tree-sitter" },
+    { name = "tree-sitter-ruby" },
 ]
 rust = [
     { name = "tree-sitter" },
@@ -4299,7 +4305,7 @@ requires-dist = [
     { name = "sqlalchemy", extras = ["asyncio"], specifier = ">=2.0" },
     { name = "sqlglot", marker = "extra == 'dev'", specifier = ">=25" },
     { name = "sqlglot", marker = "extra == 'sql'", specifier = ">=25" },
-    { name = "synaptixs-spine", extras = ["c", "cpp", "csharp", "go", "java", "kotlin", "perl", "php", "rust", "sql", "typescript"], marker = "extra == 'languages'" },
+    { name = "synaptixs-spine", extras = ["c", "cpp", "csharp", "go", "java", "kotlin", "perl", "php", "ruby", "rust", "sql", "typescript"], marker = "extra == 'languages'" },
     { name = "synaptixs-spine", extras = ["clang", "languages", "mcp", "docs", "office", "sdlc"], marker = "extra == 'all'" },
     { name = "temporalio", specifier = ">=1.7" },
     { name = "testcontainers", marker = "extra == 'sql-postgres'", specifier = ">=4" },
@@ -4312,6 +4318,7 @@ requires-dist = [
     { name = "tree-sitter", marker = "extra == 'kotlin'", specifier = ">=0.21" },
     { name = "tree-sitter", marker = "extra == 'perl'", specifier = ">=0.21" },
     { name = "tree-sitter", marker = "extra == 'php'", specifier = ">=0.21" },
+    { name = "tree-sitter", marker = "extra == 'ruby'", specifier = ">=0.21" },
     { name = "tree-sitter", marker = "extra == 'rust'", specifier = ">=0.21" },
     { name = "tree-sitter", marker = "extra == 'typescript'", specifier = ">=0.21" },
     { name = "tree-sitter-c", marker = "extra == 'c'", specifier = ">=0.21" },
@@ -4322,6 +4329,7 @@ requires-dist = [
     { name = "tree-sitter-kotlin", marker = "extra == 'kotlin'", specifier = ">=1.1.0" },
     { name = "tree-sitter-perl", marker = "extra == 'perl'", specifier = ">=2.0.0" },
     { name = "tree-sitter-php", marker = "extra == 'php'", specifier = ">=0.23" },
+    { name = "tree-sitter-ruby", marker = "extra == 'ruby'", specifier = "==0.23.1" },
     { name = "tree-sitter-rust-orchard", marker = "extra == 'rust'", specifier = "==0.16.11" },
     { name = "tree-sitter-typescript", marker = "extra == 'typescript'", specifier = ">=0.21" },
     { name = "typer", specifier = ">=0.12" },
@@ -4329,7 +4337,7 @@ requires-dist = [
     { name = "types-pyyaml", specifier = ">=6.0" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
 ]
-provides-extras = ["security", "java", "typescript", "csharp", "c", "cpp", "clang", "semantic", "go", "rust", "php", "perl", "kotlin", "sql", "sql-postgres", "docs", "office", "mcp", "media", "asr", "sdlc", "otel", "dev", "languages", "all"]
+provides-extras = ["security", "java", "typescript", "csharp", "c", "cpp", "clang", "semantic", "go", "rust", "php", "perl", "kotlin", "ruby", "sql", "sql-postgres", "docs", "office", "mcp", "media", "asr", "sdlc", "otel", "dev", "languages", "all"]
 
 [[package]]
 name = "temporalio"
@@ -4678,6 +4686,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/42/6f/4e3a735c9d40a5295ef83853e8f09daf546b85ea9b6518df5b849e3683a7/tree_sitter_php-0.25.2-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:e75b5f4044e74bb56798daf31d9c613ac1f5f59ae0eac53f73d009ed2d0387ab", size = 308697, upload-time = "2026-11-19T16:29:13.088Z" },
     { url = "https://files.pythonhosted.org/packages/60/f8/0278ad1c1c99fc1d0eddd6f5029c09b3f06aa7febe6c5e5311b19a56f839/tree_sitter_php-0.25.2-cp310-abi3-win_amd64.whl", hash = "sha256:f08f52fcc0660cdc417f5361fb74134f45eea3cdd7b1377f02aa2615329a5c06", size = 208500, upload-time = "2026-11-19T16:29:14.143Z" },
     { url = "https://files.pythonhosted.org/packages/bc/f8/9af66ee571969f6d166c6af86276e10d30cc09eb56906ce3c0d20de830a2/tree_sitter_php-0.25.2-cp310-abi3-win_arm64.whl", hash = "sha256:f8e6904ecc51d62d5424fa6167356574d1faec6717ea4dbd9894873335b8a4d6", size = 209857, upload-time = "2026-11-19T16:29:15.126Z" },
+]
+
+[[package]]
+name = "tree-sitter-ruby"
+version = "0.23.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/09/5b/6d24be4fde4743481bd8e3fd24b434870cb6612238c8544b71fe129ed850/tree_sitter_ruby-0.23.1.tar.gz", hash = "sha256:886ed200bfd1f3ca7628bf1c9fefd42421bbdba70c627363abda67f662caa21e", size = 489602, upload-time = "2024-11-11T04:51:30.328Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/23/2e/2717b9451c712b60f833827a696baf29d8e50a0f7dccbf22a8d7006cc19e/tree_sitter_ruby-0.23.1-cp39-abi3-macosx_10_9_x86_64.whl", hash = "sha256:39f391322d2210843f07081182dbf00f8f69cfbfa4687b9575cac6d324bae443", size = 177959, upload-time = "2024-11-11T04:51:19.958Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/38/c41ecf7692b8ecccd26861d3293a88150a4a52fc081abe60f837030d7315/tree_sitter_ruby-0.23.1-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:aa4ee7433bd42fac22e2dad4a3c0f332292ecf482e610316828c711a0bb7f794", size = 195069, upload-time = "2024-11-11T04:51:21.82Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/01/14ef2d5107e6f42b64a400c3bbc3dd3b8fd24c3cef5306004ae03668f231/tree_sitter_ruby-0.23.1-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:62b36813a56006b7569db7868f6b762caa3f4e419bd0f8cf9ccbb4abb1b6254c", size = 226761, upload-time = "2024-11-11T04:51:23.021Z" },
+    { url = "https://files.pythonhosted.org/packages/23/dd/1171b5dd25da10f768732a20fb62d2e3ae66e3b42329351f2ce5bf723abb/tree_sitter_ruby-0.23.1-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:f7bcd93972b4ca2803856d4fe0fbd04123ff29c4592bbb9f12a27528bd252341", size = 214427, upload-time = "2024-11-11T04:51:24.854Z" },
+    { url = "https://files.pythonhosted.org/packages/60/bc/de76c877a90fd8a62cd60f496d7832efddc1b18a148593d9aa9b4a9ce5e0/tree_sitter_ruby-0.23.1-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:66c65d6c2a629783ca4ab2bab539bd6f271ce6f77cacb62845831e11665b5bd3", size = 210409, upload-time = "2024-11-11T04:51:26.093Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/4a/f5bcca350b84cdf75a53e918b8efa06c46ed650d99d3ef22195e9d8020cc/tree_sitter_ruby-0.23.1-cp39-abi3-win_amd64.whl", hash = "sha256:02e2c19ebefe29226c14aa63e11e291d990f5b5c20a99940ab6e7eda44e744e5", size = 179843, upload-time = "2024-11-11T04:51:27.265Z" },
+    { url = "https://files.pythonhosted.org/packages/71/5c/a2e068ad4b2c4ba9b774a88b24149168d3bcd94f58b964e49dcabfe5fd24/tree_sitter_ruby-0.23.1-cp39-abi3-win_arm64.whl", hash = "sha256:ed042007e89f2cceeb1cbdd8b0caa68af1e2ce54c7eb2053ace760f90657ac9f", size = 178025, upload-time = "2024-11-11T04:51:29.051Z" },
 ]
 
 [[package]]
