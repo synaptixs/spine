@@ -250,7 +250,9 @@ is: `orchestrator understand .` → commit `episteme/`, then re-run whenever the
 > greenfield projects.
 
 > **Multi-language.** Comprehension covers Python, Java, TypeScript, JavaScript, C#, C, C++,
-> Go, Rust, PHP, Perl, Kotlin and SQL. Install the matching [SETUP extras](SETUP.md#optional-extras).
+> Go, Rust, PHP, Perl, Kotlin, Ruby and SQL. Install the matching [SETUP extras](SETUP.md#optional-extras).
+> Ruby reads `.rb`/`.rake`/`.gemspec`/`.ru` (structure, mixins and `require`s; its call graph comes
+> later) and skips `db/migrate` and `db/post_migrate` by name — `pkg extract` prints how many.
 > Rust comprehension reads Cargo target and semantic module identities without running Cargo;
 > Rust code generation and build/test execution are a later phase.
 > Kotlin reads `.kt` only — a `.kts` Gradle script is a build DSL, not source, so it gets a

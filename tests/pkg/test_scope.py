@@ -23,6 +23,7 @@ _SUFFIX = {
     "cpp": ".cpp",
     "c": ".c",
     "kotlin": ".kt",
+    "ruby": ".rb",
 }
 _EXTRA = {
     "typescript": "tree_sitter_typescript",
@@ -32,6 +33,7 @@ _EXTRA = {
     "cpp": "tree_sitter_cpp",
     "c": "tree_sitter_c",
     "kotlin": "tree_sitter_kotlin",
+    "ruby": "tree_sitter_ruby",
 }
 
 
@@ -281,6 +283,64 @@ def test_kotlin_catch_parameter_shadows_a_bare_call() -> None:
         "    try { x() } catch (report: Throwable) { report() }\n}\nfun report() {}\n"
     )
     assert "report" in _shadowed("kotlin", src, 4)
+
+
+def test_ruby_is_walked_rather_than_excused() -> None:
+    """A bare `foo` is a local or a call depending on an earlier assignment — Ruby's own
+    parser rule — so a local *can* shadow a call and Ruby cannot be NOT_APPLICABLE."""
+    assert "ruby" in WALKERS
+    assert "ruby" not in NOT_APPLICABLE
+
+
+def test_ruby_an_earlier_assignment_shadows_a_bare_identifier() -> None:
+    src = "class A\n  def run\n    helper = 1\n    helper\n  end\n  def helper; end\nend\n"
+    assert "helper" in _shadowed("ruby", src, 4)
+    assert "helper" in _bare("ruby", src, 4)
+
+
+def test_ruby_a_bare_identifier_before_any_assignment_is_a_call() -> None:
+    src = "class A\n  def run\n    helper\n    helper = 1\n  end\nend\n"
+    assert "helper" not in _shadowed("ruby", src, 3)
+    assert "helper" in _bare("ruby", src, 3)
+
+
+def test_ruby_parameters_block_parameters_and_rescue_variables_bind() -> None:
+    src = (
+        "def run(a, b = 1, *c, d:, **e, &f)\n"
+        "  a\n"
+        "  [1].each { |item, (x, y)| item }\n"
+        "  begin\n  rescue => err\n    err\n  end\n"
+        "end\n"
+    )
+    assert {"a", "b", "c", "d", "e", "f"} <= _shadowed("ruby", src, 2)
+    assert {"item", "x", "y"} <= _shadowed("ruby", src, 3)
+    assert "err" in _shadowed("ruby", src, 6)
+
+
+def test_ruby_a_block_parameter_does_not_leak_out_of_its_block() -> None:
+    src = "def run\n  [1].each do |item|\n    item\n  end\n  item\nend\n"
+    assert "item" in _shadowed("ruby", src, 3)
+    assert "item" not in _shadowed("ruby", src, 5)
+
+
+def test_ruby_a_call_with_arguments_or_a_receiver_is_not_a_bare_call() -> None:
+    """`helper(1)` is always a method call, even with a local `helper` in scope — so it is not
+    a shape a local can shadow, and the walker must not offer it as one."""
+    src = "def run\n  helper = 1\n  helper(2)\n  self.helper\nend\n"
+    assert _bare("ruby", src, 3) == frozenset()
+    assert _bare("ruby", src, 4) == frozenset()
+
+
+def test_ruby_assignment_targets_and_method_names_are_not_calls() -> None:
+    src = "def run\n  a, b = pair\n  @x = a\nend\n"
+    assert "a" not in _bare("ruby", src, 2) and "b" not in _bare("ruby", src, 2)
+    assert "run" not in _bare("ruby", src, 1)
+
+
+def test_ruby_a_def_is_a_scope_gate_for_class_body_locals() -> None:
+    """Locals assigned in a class body are not visible inside its methods."""
+    src = "class A\n  helper = 1\n  def run\n    helper\n  end\nend\n"
+    assert "helper" not in _shadowed("ruby", src, 4)
 
 
 def test_kotlin_is_walked_rather_than_excused() -> None:

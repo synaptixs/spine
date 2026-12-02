@@ -94,6 +94,10 @@ _URL_TAILS = frozenset(
         "php",
         "pl",
         "pm",
+        "rb",
+        "rake",
+        "gemspec",
+        "ru",
     }
 )
 _SNAKE_RE = re.compile(r"\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b")

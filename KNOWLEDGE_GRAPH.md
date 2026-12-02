@@ -145,6 +145,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `gradle` | ✓ | · | · | · | · | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | · | · |
 | `sql` | ✓ | · | ✓ | ✓ | · | ✓ | · | · |
 
 **Edges**
@@ -164,6 +165,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | ✓ | · | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | ✓ |
 | `gradle` | ✓ | · | · | · | · | · | · | · | · | · | · | · |
+| `ruby` | ✓ | ✓ | · | ✓ | · | · | · | · | · | · | · | · |
 | `sql` | · | ✓ | ✓ | · | ✓ | ✓ | · | · | ✓ | · | · | · |
 
 Read a `·` as *this front-end has no code that emits that kind* — not as *your repo
@@ -264,6 +266,7 @@ flowchart LR
   | C++ | ✅ classes/namespaces/inheritance | `pip install 'synaptixs-spine[cpp]'` |
   | Go | ✅ + interface satisfaction (`IMPLEMENTS`) | `pip install 'synaptixs-spine[go]'` |
   | PHP | ✅ + call graph (traits as `IMPLEMENTS`; `$this`/`self`/`parent`/`new`/static-call resolution, incl. typed receivers) + Laravel/Slim/Symfony routes + Eloquent/Doctrine entities | `pip install 'synaptixs-spine[php]'` |
+  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) — call graph next | `pip install 'synaptixs-spine[ruby]'` |
   | Perl | ✅ comprehension + call graph + routes + data layer (every `package`/5.38 `class` is its own `Type`; inheritance across its five spellings as `IMPLEMENTS`; `$self->`/`SUPER::`/qualified/bare `CALLS` incl. a typed-receiver rule; Mojolicious/Mojolicious::Lite/Dancer2 routes as `Endpoint`+`EXPOSES`; DBIx::Class `__PACKAGE__->table(...)` as `Entity`, `add_columns` as `Field`, `belongs_to`/`has_many`/`might_have`/`has_one` as `REFERENCES`) | `pip install 'synaptixs-spine[perl]'` |
 
   Java lifts JAX-RS / Jakarta REST resource methods into `Endpoint` nodes with
@@ -316,6 +319,19 @@ flowchart LR
   value **and** pointer receivers — so a type that structurally satisfies an interface is
   linked to it. `CALLS` resolve same-package functions and receiver-method calls, and a
   struct field whose type is another same-package type becomes a `REFERENCES` edge.
+
+  Ruby's `Module` is **path-keyed** too (`rb:app/models/user.rb`), and its `Type` ids keep Ruby's own
+  `::` (`rb:Admin::User`). Methods use Ruby's documentation notation: `rb:Admin::User#save` for an
+  instance method, `rb:Admin::User.find` for a singleton one (`def self.find`, or a `def` inside
+  `class << self`), and a top-level `def` belongs to its file (`rb:lib/x.rb#helper`), never to
+  `Object`. `blast_radius User#save` and `explain_symbol User.find` resolve on those boundaries. A
+  class reopened in several files is **one** `Type` contained by every file that opens it, so a
+  monkeypatch shows in a blast radius. Constants resolve through `Module.nesting` (innermost first,
+  then the top level) against what the whole repository declares — the compact
+  `class Admin::UsersController` does not put `Admin` in the nesting, as in Ruby. In a Rails app the
+  Zeitwerk autoload path chooses a class's provenance only where it agrees with the declared name;
+  it never renames one. Metaprogramming (`define_method`, `class_eval`, `Struct.new`) and a `def`
+  inside a block emit nothing.
 
   Perl's `Module` is always **path-keyed** (`perl:lib/Shop/Cart.pm`) — unlike a
   namespace-keyed language, a Perl file has no single reliable namespace of its own (it
@@ -631,9 +647,9 @@ reviews honest.
 
 - **Static, not runtime.** The PKG is built from source structure; it doesn't capture
   runtime behavior, dynamic dispatch it can't see, or values only known at execution.
-- **Parser coverage.** Python/Java/TypeScript/**JavaScript**/C#/C/C++/**Go**/**PHP**/**Perl**/**Kotlin**
-  and **SQL** today, plus a **Gradle** reader for `.kts` build scripts — thirteen front-ends,
-  of which twelve are languages. Kotlin reads `.kt` only and mints ids in **Java's**
+- **Parser coverage.** Python/Java/TypeScript/**JavaScript**/C#/C/C++/**Go**/**Rust**/**PHP**/**Perl**/**Kotlin**/**Ruby**
+  and **SQL** today, plus a **Gradle** reader for `.kts` build scripts — fifteen front-ends,
+  of which fourteen are languages. Kotlin reads `.kt` only and mints ids in **Java's**
   `java:` namespace, so a mixed Kotlin/Java module is one graph rather than two (D2); JavaScript
   does the same with TypeScript's `ts:` namespace, so a `.ts` file importing a `.js` one resolves
   across the pair, and it reads CommonJS (`require`, `module.exports`) as well as ESM; a `.kts`

@@ -76,7 +76,7 @@ Optional extras, added when you need them:
   validation. The tested native version is 18.1.1; the declared `>=18` dependency
   is not proof that every newer release behaves identically. See the
   [support and platform matrix](docs/evals/clang-semantic-release-readiness.md#support-contract).
-- `[java]`, `[typescript]`, `[csharp]`, `[c]`, `[cpp]`, `[go]`, `[rust]`, `[php]`, `[perl]`, `[kotlin]`, `[sql]` — language
+- `[java]`, `[typescript]`, `[csharp]`, `[c]`, `[cpp]`, `[go]`, `[rust]`, `[php]`, `[perl]`, `[kotlin]`, `[ruby]`, `[sql]` — language
   parsers for comprehension + grounding (Python needs no extra). `[typescript]` also reads
   **JavaScript** (`.js`/`.jsx`/`.mjs`/`.cjs`) — the same grammar, so there is no separate extra, as
   `[kotlin]` also gives the Gradle `.kts` reader. JavaScript is comprehension-only: there is no
@@ -94,6 +94,9 @@ Optional extras, added when you need them:
   codegen uses Composer or a pinned PHPUnit PHAR. `[perl]` adds `.pl`/`.pm`/`.t` comprehension
   (every package is its own type, inheritance across its five spellings)
   and codegen: install `perl` and `prove` on PATH; `cpanm` is optional for dependencies.
+  `[ruby]` adds `.rb`/`.rake`/`.gemspec`/`.ru` comprehension (classes and modules — a class reopened
+  in several files is one type — methods as `User#save`/`User.find`, attributes, mixins, `require`s;
+  Rails migrations are skipped by name). Comprehension only: no Ruby toolchain is needed or used.
   `[kotlin]` adds `.kt` comprehension + a call graph (classes and objects in every flavour,
   companions folded onto their class, extension and top-level functions, constructor
   properties, and typed-receiver `CALLS` — Kotlin declares every property and parameter
@@ -168,7 +171,7 @@ the interpreter answering. Host plugin update/removal commands stay in
 git clone https://github.com/synaptixs/spine
 cd spine
 uv sync --frozen --extra dev --extra mcp --extra typescript --extra java --extra csharp \
-  --extra c --extra cpp --extra go --extra php --extra perl --extra kotlin --extra clang
+  --extra c --extra cpp --extra go --extra php --extra perl --extra kotlin --extra ruby --extra clang
 uv run orchestrator --help
 ```
 

@@ -205,3 +205,5 @@ def test_symbolish_drift_filter() -> None:
     assert not symbolish_drift("jira://PROJ-123")  # URL
     assert not symbolish_drift("graph.html")  # filename (asset extension)
     assert not symbolish_drift("app_test.go")  # filename (code extension, still a file)
+    for ruby_file in ("user.rb", "db.rake", "shop.gemspec", "config.ru"):
+        assert not symbolish_drift(ruby_file), ruby_file

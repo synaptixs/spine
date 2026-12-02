@@ -100,6 +100,10 @@ def pkg_extract(
         # An omission is only honest if it is visible: these can hold real source (B63).
         seen = ", ".join(f"{name} ({n})" for name, n in sorted(extractor.ignored_dirs_seen.items()))
         typer.echo(f"  (ignored directories: {seen})")
+    if merged is None and extractor.skipped_by_rule:
+        # D12 of the Ruby track: migrations are history, not structure — skipped by name, and said so.
+        rules = ", ".join(f"{rule} ({n})" for rule, n in sorted(extractor.skipped_by_rule.items()))
+        typer.echo(f"  (skipped by name: {rules})")
     if merged is None and extractor.gitignored_skipped:
         # B119: what git ignores (a compiled `out/`) is not source. Top 5 of M, never a clipped list
         # that reads as complete.

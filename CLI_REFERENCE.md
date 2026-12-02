@@ -614,7 +614,7 @@ orchestrator pkg accuracy [PATH] [OPTIONS]
 | `--dialect` | SQL dialect (postgres\|mysql\|tsql\|oracle\|…); default: auto-detect. |
 
 **Current corpus results** (119 fixture cases — 113 single-language, 6 multi-repo — across
-all 14 front-ends, including eleven Rust cases). Precision is
+every front-end but Ruby, whose cases arrive with its call graph, including eleven Rust cases). Precision is
 **1.00 on every node kind and every edge kind in every language**; recall is 1.00 on every
 kind except `CALLS`, JavaScript `IMPORTS` (189 of 190: an immediately-called `require`) and
 multi-repo `CONSUMES` (5 of 6) — each a declared known gap:

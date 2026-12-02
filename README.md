@@ -14,8 +14,8 @@ inspect the graph and a build plan before spending model tokens, build locally,
 then choose when to push a pull request for human review.
 
 The product is **Spine**, its package is **`synaptixs-spine`**, and its command is
-**`orchestrator`**. Comprehension supports fourteen front-ends: Python, Java, TypeScript,
-JavaScript, C#, C, C++, Go, Rust, PHP, Perl, Kotlin and SQL — plus a Gradle reader that turns `.kts`
+**`orchestrator`**. Comprehension supports fifteen front-ends: Python, Java, TypeScript,
+JavaScript, C#, C, C++, Go, Rust, PHP, Perl, Kotlin, Ruby and SQL — plus a Gradle reader that turns `.kts`
 build scripts into the module graph an Android app is assembled from — with the
 matching parser extras installed.
 
@@ -430,6 +430,7 @@ in [CLI_REFERENCE.md](https://github.com/synaptixs/spine/blob/main/CLI_REFERENCE
 | Rust Cargo packages/targets, semantic modules, imports, traits and precision-safe local calls; Cargo-aware codegen/build/test | ✅ Core; ✅ Extensive validation | `[rust]`; `pkg extract`, `sdlc feature --language rust`; [Core sign-off](https://github.com/synaptixs/spine/blob/main/docs/evals/rust-core-signoff.md) and [Extensive validation](https://github.com/synaptixs/spine/blob/main/docs/evals/rust-extensive-validation.md). Async, macro-boundary, feature-gated and `no_std` source patterns are covered within the documented limits. |
 | PHP namespaces/traits/calls, Laravel/Slim/Symfony routes, Eloquent/Doctrine entities; Composer/PHAR PHPUnit | ✅ | [PHP workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#php-code-generation) |
 | Perl packages/inheritance/fields/calls, routes and data layer; syntax checks and `prove` | ✅ | [Perl workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#perl-code-generation) |
+| Ruby classes/modules (a reopened class is one type), methods, attributes, mixins and `require`s; Rails-aware constant resolution and migration skipping; call graph, routes and data layer to follow | 🟡 comprehension | `[ruby]`; `pkg extract` |
 | Kotlin classes/objects/companions/extensions and typed-receiver calls; Room entities and DAO reads/writes; Retrofit calls as cross-repo consumers; Compose navigation routes; Hilt/Dagger wiring via `PROVIDES`; Gradle `.kts` module graph; **Ktor and Spring MVC server routes**; **Multiplatform source sets and `expect`/`actual`** | 🟡 comprehension only, no codegen | `[kotlin]`; [Kotlin roadmap](https://github.com/synaptixs/spine/blob/main/docs/specs/kotlin-support-roadmap.md) |
 | Multi-repo graph across HTTP calls, shared tables and library imports; evidence-derived joins | ✅ | `.spine/repos.yaml`; `pkg joins --propose` / `--check`, `investigate --repos` |
 | Hybrid search for where a change lands: symbol names, source text, meaning (a local, pinned model) and a graph walk, fused, each hit saying what found it — top-10 234 of 250 unseen SWE-bench issues against 170 | ✅ on by default | `investigate`, `rca`, `design`, `search_graph`; `[semantic]` for the meaning leg; `SPINE_HYBRID_SEARCH=0` to turn off; [measurement](https://github.com/synaptixs/spine/blob/main/BENCHMARK.md#hybrid-search-one-sealed-read-of-250-unseen-issues-sspn-366) |
@@ -486,7 +487,7 @@ see the [Setup guide](https://github.com/synaptixs/spine/blob/main/SETUP.md).
 
 **Which languages and models?**
 Comprehension and codegen cover **Python, Java, TypeScript, C#, C, C++, Go, PHP, Perl and
-Kotlin**, and comprehension alone covers **JavaScript** — each
+Kotlin**, and comprehension alone covers **JavaScript** and **Ruby** — each
 front-end going beyond structure into what that stack actually does (Java and C# REST
 endpoints, EF Core entities, C's `#include` graph, C++ templates and namespaces, Go
 interface satisfaction by method-set matching). Rust comprehension and Cargo-aware codegen

@@ -172,6 +172,11 @@ _SOURCES: dict[str, tuple[str, str, str]] = {
         "App.pm",
         "package App::Greeter;\n\nsub greet {\n    return 'hi';\n}\n",
     ),
+    ".rb": (
+        "tree_sitter_ruby",
+        "greeter.rb",
+        "module App\n  class Greeter\n    def greet\n      'hi'\n    end\n  end\nend\n",
+    ),
 }
 
 
@@ -220,16 +225,16 @@ def test_a_language_with_no_front_end_is_skipped_not_judged(tmp_path: Path) -> N
     """Silence over fiction — and on a base install this is *every* non-Python file."""
     repo = tmp_path / "repo"
     repo.mkdir()
-    (repo / "lib.rb").write_text('def greet\n  "hi"\nend\n', encoding="utf-8")
-    # Ruby has no front-end, so nothing extracts it: assert the recorded fact by hand,
-    # which is also what a graph carried over from a build that *did* know the file looks
-    # like.
+    (repo / "lib.ex").write_text('defmodule Lib do\n  def greet, do: "hi"\nend\n', encoding="utf-8")
+    # Elixir has no front-end (Ruby was the example until it got one), so nothing extracts it:
+    # assert the recorded fact by hand, which is also what a graph carried over from a build that
+    # *did* know the file looks like.
     batch = FactBatch()
-    batch.add_node(Node("rb:lib.greet", NodeKind.FUNCTION, "greet", "code", Provenance("lib.rb", 1)))
+    batch.add_node(Node("ex:Lib.greet", NodeKind.FUNCTION, "greet", "code", Provenance("lib.ex", 1)))
 
     verifier = GroundingVerifier(batch)
-    assert verifier.stale_findings(repo, ["lib.rb"]) == []
-    assert verifier.skipped_freshness == ["lib.rb"]
+    assert verifier.stale_findings(repo, ["lib.ex"]) == []
+    assert verifier.skipped_freshness == ["lib.ex"]
 
 
 def test_a_file_its_own_front_end_cannot_parse_is_still_stale(tmp_path: Path) -> None:

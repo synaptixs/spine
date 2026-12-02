@@ -156,6 +156,11 @@ _FIXTURES: dict[str, tuple[str, str]] = {
         "sample.pm",
         "package Demo::Thing;\nuse parent -norequire, 'Demo::Base';\n\nsub go {\n    return 1;\n}\n",
     ),
+    "ruby": (
+        "sample.rb",
+        'require "json"\n\nmodule Demo\n  class Thing < Base\n    include Comparable\n'
+        "    attr_reader :name\n\n    def go; end\n  end\nend\n",
+    ),
     # CommonJS on purpose: `require` and `exports.` are the paths the JavaScript front-end adds
     # over the TypeScript one it subclasses, so an ESM fixture would exercise only the parent.
     "javascript": (

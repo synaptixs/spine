@@ -1,0 +1,502 @@
+"""Ruby front-end for the PKG extractor (15th front-end; P1 comprehension of the Ruby-on-Rails track).
+
+Maps Ruby source onto the universal ``facts`` vocabulary. Parsing is via tree-sitter-ruby, an
+OPTIONAL dependency: install the ``ruby`` extra (``uv pip install 'synaptixs-spine[ruby]'``). The
+import is lazy, so the base install stays stdlib-only and importing this module never fails.
+
+**What it reads (§3.1 of the track's plan).** A file is a ``Module`` keyed on its repo-relative path
+(``rb:app/models/user.rb``). ``class``/``module`` is a ``Type`` whose id is the constant its lexical
+nesting composes, with Ruby's own ``::`` (``rb:Admin::User``). ``def m`` is ``rb:Admin::User#m`` and
+``def self.m`` (or a ``def`` inside ``class << self``) is ``rb:Admin::User.m`` — ``#`` for instance
+methods and ``.`` for singleton ones, the way Ruby's own documentation writes them, so ``#`` is also a
+qualifier boundary in ``FactStore.resolve``. A top-level ``def`` belongs to its file
+(``rb:lib/x.rb#helper``), never to ``Object``. ``attr_reader``/``attr_writer``/``attr_accessor`` with
+literal names are ``Field`` nodes. A literal superclass and ``include``/``extend``/``prepend`` of a
+constant are ``IMPLEMENTS``; a literal ``require``/``require_relative`` is ``IMPORTS``.
+
+**A reopened class is one node.** ``class String`` in five files is one ``Type`` with a ``CONTAINS``
+edge from each file's ``Module`` — a monkeypatch is exactly what a blast radius should show (the C#
+partial-class precedent). Every class/module declaration hangs off its file's ``Module`` directly,
+nested ones included, so a namespace wrapper reopened in a hundred files is never the only way back to
+a file.
+
+**Constants are resolved the way Ruby resolves them, or not at all.** A constant reference
+(``< BaseController``, ``include Searchable``) is looked up through ``Module.nesting`` — innermost
+first, then the top level — against the classes the whole repository declares, which is why the
+``IMPLEMENTS`` edges are emitted in :meth:`RubyExtractor.finalize` rather than per file. The compact
+form ``class Admin::UsersController`` does *not* put ``Admin`` in the nesting (Ruby's rule, and the
+classic trap), so its ``BaseController`` is the top-level one. A constant nothing declares becomes an
+external ``Type`` named as written.
+
+**Zeitwerk (D9) never renames anything.** In a Rails app the autoloader maps
+``app/models/admin/user.rb`` to ``Admin::User``. The path-derived constant is used only where it
+agrees with a declared class: that file becomes the class's provenance (the place a reader goes for a
+class reopened in several files), and :attr:`RubyExtractor.name_source` records ``"zeitwerk"``. Where
+the path and the source disagree the declared name stands, recorded as ``"declared"`` — recall lost
+on a non-conforming repository, never a wrong name.
+
+**What it refuses (the precision rule).** Nothing is emitted for metaprogramming — ``define_method``,
+``method_missing``, ``class_eval``, ``Struct.new``/``Class.new`` — nor for a ``def`` inside a block
+(``included do``, ``Class.new do``, an RSpec ``describe``): the block may be evaluated against any
+receiver, so the method's owner is not in the source. A computed superclass or mixin, ``extend self``,
+an interpolated or computed ``require``, and a ``def obj.m`` on anything but ``self`` or the enclosing
+class emit nothing either. Heredocs are strings: Ruby source inside one never becomes a fact.
+
+**Files (D12).** ``.rb .rake .gemspec .ru``. Migrations under ``db/migrate`` and ``db/post_migrate``
+are history, not structure (``db/schema.rb`` carries the schema), so they are skipped by name and
+counted in :attr:`RubyExtractor.skipped_by_rule`, which ``pkg extract`` prints. A suffix-less
+``Gemfile``/``Rakefile`` is not walked: the dispatcher is suffix-only.
+
+``CALLS`` is P2 of the track and is not emitted yet.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, replace
+from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING, Any
+
+from orchestrator.pkg.extractor import rel_module_name
+from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
+
+if TYPE_CHECKING:
+    from tree_sitter import Node as TSNode
+
+#: A constant path as written: ``Foo``, ``Foo::Bar``, ``::Foo``. Anything else — ``Struct.new(...)``,
+#: ``Migration[7.1]``, ``self``, a method call — is computed, and computed names emit nothing.
+_CONSTANT_PATH = re.compile(r"(?:::)?[A-Z]\w*(?:::[A-Z]\w*)*")
+
+#: Directory pairs whose files are skipped by name (D12), keyed by the label ``pkg extract`` prints.
+_SKIPPED_DIRS: dict[tuple[str, str], str] = {
+    ("db", "migrate"): "db/migrate",
+    ("db", "post_migrate"): "db/post_migrate",
+}
+
+_MIXINS = frozenset({"include", "extend", "prepend"})
+_ATTRS = frozenset({"attr_reader", "attr_writer", "attr_accessor"})
+_REQUIRES = frozenset({"require", "require_relative"})
+
+#: Containers that do not change what ``def`` defines on: a conditional or ``begin`` definition is
+#: still a definition on the enclosing class. A *block* is not among them, on purpose.
+_TRANSPARENT = frozenset(
+    {
+        "if",
+        "unless",
+        "elsif",
+        "else",
+        "then",
+        "begin",
+        "body_statement",
+        "parenthesized_statements",
+        "if_modifier",
+        "unless_modifier",
+        "case",
+        "when",
+        "rescue",
+        "ensure",
+    }
+)
+
+#: Ruby source suffixes this front-end reads (D12). Also the shape a path-keyed module id ends in.
+RUBY_SUFFIXES: tuple[str, ...] = (".rb", ".rake", ".gemspec", ".ru")
+
+
+@dataclass(frozen=True)
+class _ConstRef:
+    """A constant reference awaiting the whole repository's declarations (see ``finalize``)."""
+
+    src: str
+    written: str
+    nesting: tuple[str, ...]
+    provenance: Provenance
+
+
+@dataclass
+class _Ctx:
+    """Where a statement sits: the file, the constant nesting, and what ``def`` defines on."""
+
+    module_id: str
+    rel: str
+    source: bytes
+    batch: FactBatch
+    nesting: tuple[str, ...] = ()
+    definee: str | None = None
+    singleton: bool = False
+
+
+class RubyExtractor:
+    """Ruby front-end (tree-sitter). Install the ``ruby`` extra to use it."""
+
+    language: str = "ruby"
+    suffixes: tuple[str, ...] = RUBY_SUFFIXES
+
+    def __init__(self) -> None:
+        self._pending: list[_ConstRef] = []
+        #: Every file declaring each Type, for Zeitwerk's provenance choice in ``finalize``.
+        self._declared_in: dict[str, list[Provenance]] = {}
+        #: Files skipped by name (D12), by rule label — a side-channel, never facts.
+        self.skipped_by_rule: dict[str, int] = {}
+        #: Each Type's name source after the last ``finalize``: ``"zeitwerk"`` where the autoload
+        #: path agrees with the declaration, else ``"declared"`` (D9). A side-channel, never facts.
+        self.name_source: dict[str, str] = {}
+
+    def prepare(self, root: Path, paths: list[Path]) -> None:
+        """Start a run clean: nothing from a previous repository may leak into this one."""
+        self._pending = []
+        self._declared_in = {}
+        self.skipped_by_rule = {}
+        self.name_source = {}
+
+    def module_name(self, path: Path, root: Path) -> str:
+        return rel_module_name(path, root)
+
+    def extract(self, *, path: Path, module: str, rel: str) -> FactBatch:
+        batch = FactBatch()
+        rule = _skip_rule(rel)
+        if rule is not None:
+            self.skipped_by_rule[rule] = self.skipped_by_rule.get(rule, 0) + 1
+            return batch
+        source = path.read_bytes()
+        tree = _ruby_parser().parse(source)
+        module_id = f"rb:{module or rel}"
+        batch.add_node(Node(module_id, NodeKind.MODULE, module or rel, "ruby", Provenance(rel, 1)))
+        ctx = _Ctx(module_id=module_id, rel=rel, source=source, batch=batch)
+        self._walk(tree.root_node.named_children, ctx)
+        _emit_requires(tree.root_node, ctx)
+        return batch
+
+    # ---- whole-repository pass -----------------------------------------------------------------
+
+    def finalize(self, batch: FactBatch) -> FactBatch:
+        """Resolve constant references against every declared class, then apply Zeitwerk (D9).
+
+        Ruby looks a constant up through ``Module.nesting`` (innermost first), then the top level.
+        A candidate is taken only if some file in the repository declares it; a class is never its
+        own superclass (``module Api; class Base < Base`` names the outer ``Base`` — the inner one
+        does not exist yet when the superclass is evaluated). Nothing declared: an external
+        ``Type`` named as written.
+        """
+        if not self._pending and not self._declared_in:
+            return batch
+        declared = {
+            n.id for n in batch.nodes if n.kind is NodeKind.TYPE and n.grounded and n.language == "ruby"
+        }
+        homes: dict[str, Provenance] = {}
+        self.name_source = {}
+        for type_id, decls in sorted(self._declared_in.items()):
+            constant = type_id[len("rb:") :]
+            home = next(
+                (p for p in sorted(decls, key=_prov_key) if zeitwerk_constant(p.file) == constant), None
+            )
+            if home is not None:
+                homes[type_id] = home
+            self.name_source[type_id] = "zeitwerk" if home is not None else "declared"
+
+        out = FactBatch()
+        for node in batch.nodes:
+            home = homes.get(node.id)
+            out.add_node(node if home is None or node.provenance == home else replace(node, provenance=home))
+        for edge in batch.edges:
+            out.add_edge(edge)
+        for ref in self._pending:
+            target = _resolve_constant(ref, declared)
+            if target is None:
+                continue
+            if target not in declared:
+                name = target[len("rb:") :].rsplit("::", 1)[-1]
+                out.add_node(Node(target, NodeKind.TYPE, name, "ruby", external=True))
+            out.add_edge(Edge(ref.src, target, EdgeKind.IMPLEMENTS, ref.provenance))
+        out.walk_health = batch.walk_health
+        self._pending = []
+        self._declared_in = {}
+        return out
+
+    # ---- declarations ---------------------------------------------------------------------------
+
+    def _walk(self, nodes: list[TSNode], ctx: _Ctx) -> None:
+        for node in nodes:
+            kind = node.type
+            if kind in ("class", "module"):
+                self._emit_type(node, ctx)
+            elif kind == "singleton_class":
+                value = node.child_by_field_name("value")
+                body = node.child_by_field_name("body")
+                if (
+                    value is not None
+                    and value.type == "self"
+                    and ctx.definee is not None
+                    and body is not None
+                ):
+                    self._walk(body.named_children, replace(ctx, singleton=True))
+            elif kind == "method":
+                self._emit_method(node, ctx, singleton=ctx.singleton)
+            elif kind == "singleton_method":
+                if _names_self(node.child_by_field_name("object"), ctx):
+                    self._emit_method(node, ctx, singleton=True)
+            elif kind == "call":
+                self._visit_call(node, ctx)
+            elif kind in _TRANSPARENT:
+                self._walk(node.named_children, ctx)
+
+    def _emit_type(self, node: TSNode, ctx: _Ctx) -> None:
+        name_node = node.child_by_field_name("name")
+        written = _text(name_node, ctx.source)
+        if name_node is None or not _CONSTANT_PATH.fullmatch(written):
+            return  # `class self::Foo`, `class foo.bar::Baz` — computed, so the body has no owner either
+        if written.startswith("::"):
+            full = written[2:]
+        elif ctx.nesting:
+            full = f"{ctx.nesting[-1]}::{written}"
+        else:
+            full = written
+        type_id = f"rb:{full}"
+        line = node.start_point[0] + 1
+        prov = Provenance(ctx.rel, line, node.end_point[0] + 1)
+        ctx.batch.add_node(Node(type_id, NodeKind.TYPE, full.rsplit("::", 1)[-1], "ruby", prov))
+        ctx.batch.add_edge(Edge(ctx.module_id, type_id, EdgeKind.CONTAINS, Provenance(ctx.rel, line)))
+        self._declared_in.setdefault(type_id, []).append(prov)
+
+        if node.type == "class":
+            superclass = node.child_by_field_name("superclass")
+            target = (
+                superclass.named_children[0] if superclass is not None and superclass.named_children else None
+            )
+            # The superclass is evaluated in the *enclosing* scope, before the class body opens.
+            self._ref(type_id, target, ctx.nesting, line, ctx)
+
+        body = node.child_by_field_name("body")
+        if body is not None:
+            self._walk(
+                body.named_children,
+                replace(ctx, nesting=(*ctx.nesting, full), definee=type_id, singleton=False),
+            )
+
+    def _emit_method(self, node: TSNode, ctx: _Ctx, *, singleton: bool) -> None:
+        name = _text(node.child_by_field_name("name"), ctx.source)
+        if not name:
+            return
+        if ctx.definee is None:
+            if singleton:
+                return  # `def self.x` at the top level defines on `main` — no class owns it
+            owner, fid = ctx.module_id, f"{ctx.module_id}#{name}"
+        else:
+            owner, fid = ctx.definee, f"{ctx.definee}{'.' if singleton else '#'}{name}"
+        line = node.start_point[0] + 1
+        ctx.batch.add_node(
+            Node(fid, NodeKind.FUNCTION, name, "ruby", Provenance(ctx.rel, line, node.end_point[0] + 1))
+        )
+        ctx.batch.add_edge(Edge(owner, fid, EdgeKind.CONTAINS, Provenance(ctx.rel, line)))
+
+    def _visit_call(self, node: TSNode, ctx: _Ctx) -> None:
+        method = _text(node.child_by_field_name("method"), ctx.source)
+        receiver = node.child_by_field_name("receiver")
+        args = node.child_by_field_name("arguments")
+        line = node.start_point[0] + 1
+        if receiver is None and ctx.definee is not None and args is not None:
+            if method in _MIXINS:
+                for arg in args.named_children:
+                    self._ref(ctx.definee, arg, ctx.nesting, line, ctx)
+                return
+            if method in _ATTRS:
+                sep = "." if ctx.singleton else "#"
+                for arg in args.named_children:
+                    field = _literal_name(arg, ctx.source)
+                    if field:
+                        fid = f"{ctx.definee}{sep}{field}"
+                        ctx.batch.add_node(
+                            Node(fid, NodeKind.FIELD, field, "ruby", Provenance(ctx.rel, line))
+                        )
+                        ctx.batch.add_edge(
+                            Edge(ctx.definee, fid, EdgeKind.CONTAINS, Provenance(ctx.rel, line))
+                        )
+                return
+        # `private def x`, `memoize def y`: a `def` passed as an argument still defines on the
+        # enclosing class. Only the arguments — never the call's block.
+        if args is not None:
+            self._walk([a for a in args.named_children if a.type in ("method", "singleton_method")], ctx)
+
+    def _ref(self, src: str, target: TSNode | None, nesting: tuple[str, ...], line: int, ctx: _Ctx) -> None:
+        written = _text(target, ctx.source)
+        if target is None or not _CONSTANT_PATH.fullmatch(written):
+            return  # `Struct.new(...)`, `self`, `Module.new` — computed, never guessed
+        self._pending.append(_ConstRef(src, written, nesting, Provenance(ctx.rel, line)))
+
+
+# --- constants and Zeitwerk ---------------------------------------------------------------------
+
+
+def _resolve_constant(ref: _ConstRef, declared: set[str]) -> str | None:
+    """``Module.nesting`` innermost first, then the top level; the first declared candidate wins.
+
+    ``None`` only for a reference to the class itself with no other candidate (never a self-loop).
+    """
+    if ref.written.startswith("::"):
+        bare = ref.written[2:]
+        candidates = [bare]
+    else:
+        bare = ref.written
+        candidates = [f"{scope}::{bare}" for scope in reversed(ref.nesting)] + [bare]
+    for candidate in candidates:
+        target = f"rb:{candidate}"
+        if target != ref.src and target in declared:
+            return target
+    fallback = f"rb:{bare}"
+    return None if fallback == ref.src else fallback
+
+
+def zeitwerk_constant(rel: str) -> str | None:
+    """The constant Zeitwerk would expect a file to define, or ``None`` outside an autoload root.
+
+    Autoload roots: every directory directly under ``app/`` (``app/models``, ``app/controllers``,
+    …), each ``concerns`` directory beneath one, and ``lib/`` — at the repository root or inside an
+    engine/component directory, never under ``spec/``, ``test/`` or ``vendor/``. Each path segment
+    camelizes (``cart_item`` → ``CartItem``) with Rails's default inflector; a custom acronym
+    (``API``) simply fails to agree, which costs a provenance choice and nothing else.
+    """
+    parts = PurePosixPath(rel).parts
+    if not parts or not parts[-1].endswith(".rb"):
+        return None
+    rest: tuple[str, ...] | None = None
+    for i, part in enumerate(parts[:-1]):
+        if part in ("spec", "test", "vendor"):
+            return None
+        if part == "app" and i + 2 < len(parts):
+            rest = parts[i + 2 :]
+            if len(rest) > 1 and rest[0] == "concerns":
+                rest = rest[1:]
+            break
+        if part == "lib":
+            rest = parts[i + 1 :]
+            break
+    if not rest:
+        return None
+    segments = [*rest[:-1], rest[-1][: -len(".rb")]]
+    if not all(re.fullmatch(r"[a-z_][a-z0-9_]*", s) for s in segments):
+        return None
+    return "::".join("".join(w[:1].upper() + w[1:] for w in s.split("_") if w) for s in segments)
+
+
+# --- require / require_relative -----------------------------------------------------------------
+
+
+def _emit_requires(root: TSNode, ctx: _Ctx) -> None:
+    """``IMPORTS`` for a literal ``require``/``require_relative`` anywhere in the file.
+
+    ``require_relative "../lib/money"`` names a file relative to this one: its id is that file's own
+    path-keyed id, so an in-repo target joins by plain de-duplication. ``require "shop/cart"`` names a
+    *feature* found on ``$LOAD_PATH``; its id is the feature (``rb:shop/cart``), and the import join
+    maps it to ``lib/shop/cart.rb`` when one exists. An interpolated, computed, ``./``-relative or
+    absolute argument emits nothing.
+    """
+    stack = [root]
+    while stack:
+        node = stack.pop()
+        if node.type == "call" and node.child_by_field_name("receiver") is None:
+            method = _text(node.child_by_field_name("method"), ctx.source)
+            if method in _REQUIRES:
+                literal = _single_string_arg(node, ctx.source)
+                target = _require_target(method, literal, ctx.rel) if literal else None
+                if target is not None:
+                    line = node.start_point[0] + 1
+                    tid = f"rb:{target}"
+                    ctx.batch.add_node(Node(tid, NodeKind.MODULE, target, "ruby", external=True))
+                    ctx.batch.add_edge(Edge(ctx.module_id, tid, EdgeKind.IMPORTS, Provenance(ctx.rel, line)))
+                continue
+        stack.extend(node.named_children)
+
+
+def _require_target(method: str, literal: str, rel: str) -> str | None:
+    literal = literal.strip()
+    if not literal or literal.startswith("/"):
+        return None
+    if method == "require":
+        if literal.startswith("."):
+            return None  # relative to the process's cwd, not to this file
+        return literal[: -len(".rb")] if literal.endswith(".rb") else literal
+    parts: list[str] = []
+    for part in (PurePosixPath(rel).parent / literal).parts:
+        if part == "..":
+            if not parts:
+                return None  # escapes the repository
+            parts.pop()
+        elif part not in (".", ""):
+            parts.append(part)
+    if not parts:
+        return None
+    path = "/".join(parts)
+    return path if path.endswith(RUBY_SUFFIXES) else f"{path}.rb"
+
+
+def _single_string_arg(call: TSNode, source: bytes) -> str | None:
+    args = call.child_by_field_name("arguments")
+    if args is None or len(args.named_children) != 1:
+        return None
+    arg = args.named_children[0]
+    if arg.type != "string" or any(c.type != "string_content" for c in arg.named_children):
+        return None
+    return "".join(_text(c, source) for c in arg.named_children)
+
+
+# --- helpers ------------------------------------------------------------------------------------
+
+
+def _skip_rule(rel: str) -> str | None:
+    parts = PurePosixPath(rel).parts[:-1]
+    for pair in zip(parts, parts[1:], strict=False):
+        label = _SKIPPED_DIRS.get(pair)
+        if label is not None:
+            return label
+    return None
+
+
+def _names_self(obj: TSNode | None, ctx: _Ctx) -> bool:
+    """``def self.m``, or ``def Klass.m`` naming the enclosing class — anything else has no owner here."""
+    if obj is None or ctx.definee is None:
+        return False
+    if obj.type == "self":
+        return True
+    written = _text(obj, ctx.source)
+    return obj.type == "constant" and bool(ctx.nesting) and ctx.nesting[-1].rsplit("::", 1)[-1] == written
+
+
+def _literal_name(arg: TSNode, source: bytes) -> str:
+    """``:name`` or ``"name"`` — a splat, a constant or an interpolated string is not a literal."""
+    if arg.type == "simple_symbol":
+        return _text(arg, source)[1:]
+    if (
+        arg.type == "string"
+        and arg.named_children
+        and all(c.type == "string_content" for c in arg.named_children)
+    ):
+        return "".join(_text(c, source) for c in arg.named_children)
+    return ""
+
+
+def _prov_key(p: Provenance) -> tuple[str, int]:
+    return (p.file, p.line)
+
+
+def _text(node: TSNode | None, source: bytes) -> str:
+    return "" if node is None else source[node.start_byte : node.end_byte].decode("utf-8", "replace")
+
+
+def _ruby_parser() -> Any:
+    try:
+        import tree_sitter_ruby
+        from tree_sitter import Language, Parser
+    except ImportError as exc:  # pragma: no cover - exercised only without the extra
+        raise RuntimeError(
+            "Ruby extraction needs tree-sitter; install the extra: "
+            "uv pip install 'tree-sitter>=0.21' 'tree-sitter-ruby==0.23.1'"
+        ) from exc
+    language = Language(tree_sitter_ruby.language())
+    try:
+        return Parser(language)
+    except TypeError:  # older tree-sitter API
+        parser = Parser()
+        parser.language = language
+        return parser
+
+
+__all__ = ["RUBY_SUFFIXES", "RubyExtractor", "zeitwerk_constant"]

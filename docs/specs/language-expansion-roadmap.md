@@ -10,7 +10,8 @@ comprehension + `CALLS` shipped, **Kotlin shipped through P9** — comprehension
 Room/Retrofit, Compose navigation + Hilt, Gradle modules, Ktor/Spring routes, Multiplatform source sets, and codegen for both
 Kotlin/JVM and Android; Rust still a
 proposal). Open question 1 (below) resolved
-PHP over Ruby for the 4th slot on 2026-09-08 — Ruby stays queued, not dropped. **Perl is not
+PHP over Ruby for the 4th slot on 2026-09-08 — Ruby stayed queued, and its own track opened
+2026-12-01 (comprehension shipping on `feat/ruby-support`; Rails routes and data layer to follow). **Perl is not
 in this four-language set** — it is a demand-pulled addition, admitted under this document's
 first prioritisation criterion; its own track is
 [perl-support-roadmap.md](perl-support-roadmap.md) (P1–P5 landed with evidence, P6 review in

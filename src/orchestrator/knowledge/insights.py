@@ -45,13 +45,14 @@ VISIBILITY_RULES = {
     "go": "a lower-case initial (unexported)",
     "perl": "a leading underscore",
     "rust": "visibility modifier not retained in facts; unknown",
+    "ruby": "`private`/`protected` not retained in facts; unknown",
 }
 
 
 def is_public(node: Node) -> bool | None:
     """Is this symbol part of the surface another project could use?
 
-    Returns ``None`` when the language gives no signal the graph can read — Java, Kotlin
+    Returns ``None`` when the language gives no signal the graph can read — Ruby, Java, Kotlin
     and C# express visibility with keywords the front-ends don't record (Kotlin's default
     is public, and `private`/`internal` are modifiers D6 does not store), and guessing
     would be worse than declining to answer.
