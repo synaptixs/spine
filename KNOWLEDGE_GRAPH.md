@@ -165,7 +165,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | ✓ | · | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | ✓ |
 | `gradle` | ✓ | · | · | · | · | · | · | · | · | · | · | · |
-| `ruby` | ✓ | ✓ | · | ✓ | · | · | · | · | · | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | · | · |
 | `sql` | · | ✓ | ✓ | · | ✓ | ✓ | · | · | ✓ | · | · | · |
 
 Read a `·` as *this front-end has no code that emits that kind* — not as *your repo
@@ -266,7 +266,7 @@ flowchart LR
   | C++ | ✅ classes/namespaces/inheritance | `pip install 'synaptixs-spine[cpp]'` |
   | Go | ✅ + interface satisfaction (`IMPLEMENTS`) | `pip install 'synaptixs-spine[go]'` |
   | PHP | ✅ + call graph (traits as `IMPLEMENTS`; `$this`/`self`/`parent`/`new`/static-call resolution, incl. typed receivers) + Laravel/Slim/Symfony routes + Eloquent/Doctrine entities | `pip install 'synaptixs-spine[php]'` |
-  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) — call graph next | `pip install 'synaptixs-spine[ruby]'` |
+  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) + call graph (calls on `self` through Ruby's own lookup order — prepends, the class, includes, the superclass; constant receivers through `Module.nesting`; `Const.new` and an undeclared class method as `CALLS` to the `Type`; `super`; top-level and RSpec block code called from its file; untyped receivers and `send` on the untraced side list, never edges) | `pip install 'synaptixs-spine[ruby]'` |
   | Perl | ✅ comprehension + call graph + routes + data layer (every `package`/5.38 `class` is its own `Type`; inheritance across its five spellings as `IMPLEMENTS`; `$self->`/`SUPER::`/qualified/bare `CALLS` incl. a typed-receiver rule; Mojolicious/Mojolicious::Lite/Dancer2 routes as `Endpoint`+`EXPOSES`; DBIx::Class `__PACKAGE__->table(...)` as `Entity`, `add_columns` as `Field`, `belongs_to`/`has_many`/`might_have`/`has_one` as `REFERENCES`) | `pip install 'synaptixs-spine[perl]'` |
 
   Java lifts JAX-RS / Jakarta REST resource methods into `Endpoint` nodes with
@@ -332,6 +332,16 @@ flowchart LR
   Zeitwerk autoload path chooses a class's provenance only where it agrees with the declared name;
   it never renames one. Metaprogramming (`define_method`, `class_eval`, `Struct.new`) and a `def`
   inside a block emit nothing.
+
+  Ruby's `CALLS` apply Ruby's own parser rule: a bare `name` is a local only after an assignment
+  to it earlier in the scope, and a call otherwise. A call on `self` follows the lookup order —
+  prepended modules, the class, included modules, the superclass — and stops, unresolved, at the
+  first ancestor declared outside the repository (a gem may define the method). `User.find`
+  resolves to `rb:User.find`; `User.where`, declared nowhere in the repository, is `CALLS` to
+  `rb:User`; `User.new` is always `CALLS` to `rb:User`. Calls in a spec's `describe`/`it` blocks
+  come from the spec file's `Module`. An untyped receiver (`order.lines`), `send`/`public_send`/
+  `method(:m)` and a value constant (`MAX_ITEMS.times`) are never edges: they are listed as untraced
+  calls, which `blast_radius` reports beside the callers it found.
 
   Perl's `Module` is always **path-keyed** (`perl:lib/Shop/Cart.pm`) — unlike a
   namespace-keyed language, a Perl file has no single reliable namespace of its own (it

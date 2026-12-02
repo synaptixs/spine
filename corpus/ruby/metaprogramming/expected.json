@@ -1,0 +1,151 @@
+{
+  "language": "ruby",
+  "case": "metaprogramming",
+  "why": "The precision rule: nothing for metaprogramming. A computed superclass (`Struct.new(:name)`) is no IMPLEMENTS; `define_method`, a `def` inside a block (`Class.new do`, `class_eval do`) and Ruby inside a heredoc are no nodes. `send`/`public_send`/`__send__`/`method(:render)` truly call `render`, and are refused anyway (D8) — known gaps, predicted. Top-level code (the computed superclass is evaluated at load time, and `Class.new`) calls from the file's Module (D21).",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:lib/widget.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Widget",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Concern",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Widget#method_missing",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Widget#respond_to_missing?",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Widget#dispatch",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Widget#render",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Concern.included",
+      "kind": "Function"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:lib/widget.rb",
+      "dst": "rb:Widget",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/widget.rb",
+      "dst": "rb:Concern",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Widget",
+      "dst": "rb:Widget#method_missing",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Widget",
+      "dst": "rb:Widget#respond_to_missing?",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Widget",
+      "dst": "rb:Widget#dispatch",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Widget",
+      "dst": "rb:Widget#render",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Concern",
+      "dst": "rb:Concern.included",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/widget.rb",
+      "dst": "rb:Struct",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:lib/widget.rb",
+      "dst": "rb:Class",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Widget#dispatch",
+      "dst": "rb:Widget#render",
+      "kind": "CALLS"
+    }
+  ],
+  "known_gaps": [
+    {
+      "edge": {
+        "src": "rb:Widget#dispatch",
+        "dst": "rb:Widget#render",
+        "kind": "CALLS"
+      },
+      "why": "PREDICTED BEFORE SCORING. Only reached through `send(:render)`, `public_send`, `__send__` and `method(:render)` — refused by design (D8), however literal the symbol."
+    }
+  ],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:Widget",
+        "dst": "rb:Struct",
+        "kind": "IMPLEMENTS"
+      },
+      "why": "`Struct.new(:name)` is a computed superclass."
+    },
+    {
+      "edge": {
+        "src": "rb:Widget",
+        "dst": "rb:Widget#shout",
+        "kind": "CONTAINS"
+      },
+      "why": "`define_method` is metaprogramming."
+    },
+    {
+      "edge": {
+        "src": "rb:Widget",
+        "dst": "rb:Widget#generated",
+        "kind": "CONTAINS"
+      },
+      "why": "Ruby inside a heredoc is a string."
+    },
+    {
+      "edge": {
+        "src": "rb:Concern",
+        "dst": "rb:Concern#injected",
+        "kind": "CONTAINS"
+      },
+      "why": "a `def` inside a block has no owner in the source."
+    },
+    {
+      "edge": {
+        "src": "rb:lib/widget.rb",
+        "dst": "rb:Widget#render",
+        "kind": "CALLS"
+      },
+      "why": "calls inside a `def` that has no node are not the file's."
+    }
+  ],
+  "excluded": [
+    "`Gadget = Class.new do … end` makes no Type: its `def spin` is inside a block.",
+    "`super` in `method_missing` targets the Struct-generated class, which is computed: no edge.",
+    "`rb:Struct` and `rb:Class` are external; the CALLS edges to them count."
+  ],
+  "open_questions": []
+}

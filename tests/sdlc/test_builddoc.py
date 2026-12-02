@@ -920,8 +920,8 @@ def test_an_unmeasured_language_is_named_rather_than_dropped() -> None:
     """Silence reads as "no gap here". Unmeasured is not zero, and it is not perfect either."""
     from orchestrator.sdlc.builddoc import _blast_prose
 
-    prose = _blast_prose({"call_graph_available": True, "modules": [], "languages": ["ruby"]}, "python")
-    assert "No corpus measurement exists for ruby" in prose
+    prose = _blast_prose({"call_graph_available": True, "modules": [], "languages": ["elixir"]}, "python")
+    assert "No corpus measurement exists for elixir" in prose
     assert "unknown, not perfect" in prose
     assert "0.00" not in prose
 
@@ -1057,11 +1057,12 @@ def test_an_unmeasured_language_keeps_the_original_wording() -> None:
     This used `go` until the corpus grew to cover all eight front-ends, at which point the
     test's premise disappeared and it failed. That is the corpus working. The stand-in is now
     a language Spine has no front-end for at all, which keeps the None path covered however
-    far corpus coverage extends.
+    far corpus coverage extends. (It was `ruby` until Ruby's corpus arrived — the same premise
+    disappearing a second time.)
     """
     from orchestrator.sdlc.builddoc import _blast_prose
 
-    prose = _blast_prose({"call_graph_available": True, "modules": []}, "ruby")
+    prose = _blast_prose({"call_graph_available": True, "modules": []}, "elixir")
     assert "per-method counts can under-report" in prose
     assert "Measured `CALLS` recall" not in prose
     assert "0.00" not in prose

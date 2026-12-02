@@ -62,7 +62,7 @@ Labelling in the wrong vocabulary scores 0.00 and reads as a catastrophic front-
 | `rust` | `rust:package@lib/crate::module` | `rust:package@lib/crate::module::Type` | `::`; trait-impl method: `::<Trait>::` |
 | `php` | `php:App.Svc` | `php:App.Svc.Cart` | `.` |
 | `perl` | `perl:lib/Shop/Cart.pm` *(always a path)* | `perl:Shop.Cart` | `.` |
-| `ruby` | `rb:lib/shop/cart.rb` *(always a path)* | `rb:Shop::Cart` | **`#` instance, `.` singleton** (`rb:Shop::Cart#total`, `rb:Shop::Cart.build`) |
+| `ruby` | `rb:lib/shop/cart.rb` *(always a path)* | `rb:Shop::Cart` | **`#` instance, `.` singleton** (`rb:Shop::Cart#total`, `rb:Shop::Cart.build`) — six cases under `corpus/ruby/` |
 | **`kotlin`** | **`java:package`** *(Java's prefix, not `kt:`)* | **`java:shop.Cart`** | `.` |
 | **`c`** | `c:src/cart.c` *(a path)* | — | **bare symbol: `c:subtotal`** |
 | **`cpp`** | `cpp:src/cart.cpp` *(a path)* | **bare: `cpp:Cart`** | **`::`** |

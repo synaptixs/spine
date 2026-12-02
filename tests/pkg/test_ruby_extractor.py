@@ -234,7 +234,12 @@ def test_computed_superclasses_and_non_constant_mixins_emit_nothing(tmp_path: Pa
     assert {"rb:Point", "rb:Shape", "rb:Util"} <= _ids(batch, NodeKind.TYPE)
     impl = {(s, d) for s, d in _edges(batch, EdgeKind.IMPLEMENTS) if s.startswith("rb:")}
     assert impl == set()
-    assert not any(n.id in ("rb:self", "rb:Struct", "rb:Module") for n in batch.nodes)
+    assert not any(n.id in ("rb:self", "rb:Module") for n in batch.nodes)
+    # `Struct.new(...)` in the header runs at load time: a call from the file (P2, D19/D21), never a
+    # superclass edge.
+    assert {(e.src, e.kind) for e in batch.edges if e.dst == "rb:Struct"} == {
+        ("rb:lib/point.rb", EdgeKind.CALLS)
+    }
 
 
 # ---- require / require_relative --------------------------------------------------------------

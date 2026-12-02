@@ -1,0 +1,331 @@
+{
+  "language": "ruby",
+  "case": "inheritance_calls",
+  "why": "D23: Ruby's method lookup order over in-repo declarations. `Item#touch -> save` lands on the *prepended* `Tracing#save`, not `Item#save` (prepends come before the class). `Item#save -> audit` finds the included module; `super` in `Item#save` skips the class's own includes that lack the method and reaches `Base#save`. Singleton calls look in `extend`ed modules (`Item.everything -> find_all`) and then the superclass's singleton side (`table` -> `Base.table`). `Record < ActiveRecord::Base`: `mark` is found on the class before the external ancestor and resolves; `update_column` reaches the external ancestor first and stays unresolved — the gem may define it.",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:lib/base.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/auditable.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/tracing.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/finders.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/item.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/record.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Base",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Auditable",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Tracing",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Finders",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Item",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Record",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Base#save",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Base#persist",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Base.table",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Auditable#audit",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Auditable#log_change",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Tracing#save",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Finders#find_all",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Item#save",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Item#touch",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Item.everything",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Record#archive",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Record#mark",
+      "kind": "Function"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:lib/base.rb",
+      "dst": "rb:Base",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/auditable.rb",
+      "dst": "rb:Auditable",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/tracing.rb",
+      "dst": "rb:Tracing",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/finders.rb",
+      "dst": "rb:Finders",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/item.rb",
+      "dst": "rb:Item",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/record.rb",
+      "dst": "rb:Record",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Base",
+      "dst": "rb:Base#save",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Base",
+      "dst": "rb:Base#persist",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Base",
+      "dst": "rb:Base.table",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Auditable",
+      "dst": "rb:Auditable#audit",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Auditable",
+      "dst": "rb:Auditable#log_change",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Tracing",
+      "dst": "rb:Tracing#save",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Finders",
+      "dst": "rb:Finders#find_all",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Item",
+      "dst": "rb:Item#save",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Item",
+      "dst": "rb:Item#touch",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Item",
+      "dst": "rb:Item.everything",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Record",
+      "dst": "rb:Record#archive",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Record",
+      "dst": "rb:Record#mark",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Item",
+      "dst": "rb:Base",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Item",
+      "dst": "rb:Auditable",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Item",
+      "dst": "rb:Tracing",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Item",
+      "dst": "rb:Finders",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Record",
+      "dst": "rb:ActiveRecord::Base",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Base#save",
+      "dst": "rb:Base#persist",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Auditable#audit",
+      "dst": "rb:Auditable#log_change",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Tracing#save",
+      "dst": "rb:Item#save",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Finders#find_all",
+      "dst": "rb:Base.table",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Item#save",
+      "dst": "rb:Auditable#audit",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Item#save",
+      "dst": "rb:Base#save",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Item#touch",
+      "dst": "rb:Tracing#save",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Item#touch",
+      "dst": "rb:Base#persist",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Item.everything",
+      "dst": "rb:Finders#find_all",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Item.everything",
+      "dst": "rb:Base.table",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Record#archive",
+      "dst": "rb:Record#mark",
+      "kind": "CALLS"
+    }
+  ],
+  "known_gaps": [
+    {
+      "edge": {
+        "src": "rb:Tracing#save",
+        "dst": "rb:Item#save",
+        "kind": "CALLS"
+      },
+      "why": "PREDICTED BEFORE SCORING. `super` inside a module depends on the class it is mixed into; Tracing is prepended to Item, but a module's super is resolved for no includer (D23)."
+    },
+    {
+      "edge": {
+        "src": "rb:Finders#find_all",
+        "dst": "rb:Base.table",
+        "kind": "CALLS"
+      },
+      "why": "PREDICTED BEFORE SCORING. A bare call inside a module method is looked up on the module itself; `self` is whatever extends it (Item), which the module body does not say."
+    }
+  ],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:Item#touch",
+        "dst": "rb:Item#save",
+        "kind": "CALLS"
+      },
+      "why": "the prepended Tracing#save comes first in the lookup order."
+    },
+    {
+      "edge": {
+        "src": "rb:Item#save",
+        "dst": "rb:Item#save",
+        "kind": "CALLS"
+      },
+      "why": "`super` never resolves to the method it is written in."
+    },
+    {
+      "edge": {
+        "src": "rb:Item#save",
+        "dst": "rb:Tracing#save",
+        "kind": "CALLS"
+      },
+      "why": "`super` from Item#save looks *after* Item; the prepend sits before it."
+    },
+    {
+      "edge": {
+        "src": "rb:Record#archive",
+        "dst": "rb:ActiveRecord::Base",
+        "kind": "CALLS"
+      },
+      "why": "an unresolved instance call is never 'call the type': that policy (D20) is for a constant receiver only."
+    }
+  ],
+  "excluded": [],
+  "open_questions": []
+}

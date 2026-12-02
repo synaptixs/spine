@@ -1,4 +1,4 @@
-"""Ruby front-end for the PKG extractor (15th front-end; P1 comprehension of the Ruby-on-Rails track).
+"""Ruby front-end for the PKG extractor (15th front-end; P1 comprehension and P2 calls, Ruby-on-Rails track).
 
 Maps Ruby source onto the universal ``facts`` vocabulary. Parsing is via tree-sitter-ruby, an
 OPTIONAL dependency: install the ``ruby`` extra (``uv pip install 'synaptixs-spine[ruby]'``). The
@@ -47,7 +47,11 @@ are history, not structure (``db/schema.rb`` carries the schema), so they are sk
 counted in :attr:`RubyExtractor.skipped_by_rule`, which ``pkg extract`` prints. A suffix-less
 ``Gemfile``/``Rakefile`` is not walked: the dispatcher is suffix-only.
 
-``CALLS`` is P2 of the track and is not emitted yet.
+**CALLS (P2, D8 and D19–D23).** Each ``def`` body and each file's top-level code is scanned while the
+file is parsed (:mod:`orchestrator.pkg.ruby_calls`); the calls are resolved in :meth:`finalize`, once
+every class, method and mixin in the repository is known. What resolves becomes a ``CALLS`` edge; what
+does not goes on :attr:`RubyExtractor.unbound_member_calls`, the side list, never the graph. The rules
+are in that module's docstring.
 """
 
 from __future__ import annotations
@@ -59,6 +63,8 @@ from typing import TYPE_CHECKING, Any
 
 from orchestrator.pkg.extractor import rel_module_name
 from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
+from orchestrator.pkg.ruby_calls import CallResolver, CallSite, Mixin, scan_method, scan_top_level
+from orchestrator.pkg.unbound import UnboundCall, sort_key
 
 if TYPE_CHECKING:
     from tree_sitter import Node as TSNode
@@ -110,6 +116,10 @@ class _ConstRef:
     written: str
     nesting: tuple[str, ...]
     provenance: Provenance
+    #: ``superclass``, ``include``, ``extend`` or ``prepend`` — the lookup order needs to know (D23).
+    kind: str = "superclass"
+    #: (file, line, position in the file): source order, for "the last include wins".
+    order: tuple[str, int, int] = ("", 0, 0)
 
 
 @dataclass
@@ -140,6 +150,24 @@ class RubyExtractor:
         #: Each Type's name source after the last ``finalize``: ``"zeitwerk"`` where the autoload
         #: path agrees with the declaration, else ``"declared"`` (D9). A side-channel, never facts.
         self.name_source: dict[str, str] = {}
+        self._reset_calls()
+        #: Calls refused after the last ``finalize`` (D22) — the B62 side list, never facts.
+        self.unbound_member_calls: list[UnboundCall] = []
+        #: How many calls took each shape in the last ``finalize`` — a measurement, never facts.
+        self.call_shapes: dict[str, int] = {}
+
+    def _reset_calls(self) -> None:
+        self._sites: list[CallSite] = []
+        #: (owner, singleton side) -> method name -> Function id; owner is a Type or, for a top-level
+        #: ``def``, the file's Module.
+        self._methods: dict[tuple[str, bool], dict[str, str]] = {}
+        #: Readable ``attr_reader``/``attr_accessor`` names, same keys: a call to one is no edge.
+        self._attrs: dict[tuple[str, bool], set[str]] = {}
+        #: Types declared with ``module`` (no superclass, and ``super`` inside one is the includer's).
+        self._module_types: set[str] = set()
+        #: Value constants (``MAX = 10``) by full name: a call on one is never a call on a class.
+        self._values: set[str] = set()
+        self._seq = 0
 
     def prepare(self, root: Path, paths: list[Path]) -> None:
         """Start a run clean: nothing from a previous repository may leak into this one."""
@@ -147,6 +175,9 @@ class RubyExtractor:
         self._declared_in = {}
         self.skipped_by_rule = {}
         self.name_source = {}
+        self._reset_calls()
+        self.unbound_member_calls = []
+        self.call_shapes = {}
 
     def module_name(self, path: Path, root: Path) -> str:
         return rel_module_name(path, root)
@@ -164,6 +195,7 @@ class RubyExtractor:
         ctx = _Ctx(module_id=module_id, rel=rel, source=source, batch=batch)
         self._walk(tree.root_node.named_children, ctx)
         _emit_requires(tree.root_node, ctx)
+        self._sites += scan_top_level(tree.root_node, rel=rel, source=source, module_id=module_id)
         return batch
 
     # ---- whole-repository pass -----------------------------------------------------------------
@@ -177,7 +209,7 @@ class RubyExtractor:
         does not exist yet when the superclass is evaluated). Nothing declared: an external
         ``Type`` named as written.
         """
-        if not self._pending and not self._declared_in:
+        if not self._pending and not self._declared_in and not self._sites:
             return batch
         declared = {
             n.id for n in batch.nodes if n.kind is NodeKind.TYPE and n.grounded and n.language == "ruby"
@@ -199,18 +231,52 @@ class RubyExtractor:
             out.add_node(node if home is None or node.provenance == home else replace(node, provenance=home))
         for edge in batch.edges:
             out.add_edge(edge)
+        superclasses: dict[str, set[str]] = {}
+        mixins: dict[str, list[Mixin]] = {}
         for ref in self._pending:
             target = _resolve_constant(ref, declared)
             if target is None:
                 continue
             if target not in declared:
-                name = target[len("rb:") :].rsplit("::", 1)[-1]
-                out.add_node(Node(target, NodeKind.TYPE, name, "ruby", external=True))
+                _add_external_type(out, target)
             out.add_edge(Edge(ref.src, target, EdgeKind.IMPLEMENTS, ref.provenance))
+            if ref.kind == "superclass":
+                superclasses.setdefault(ref.src, set()).add(target)
+            else:
+                mixins.setdefault(ref.src, []).append(Mixin(ref.kind, target, ref.provenance.file, ref.order))
+        self._emit_calls(out, declared, superclasses, mixins)
         out.walk_health = batch.walk_health
         self._pending = []
         self._declared_in = {}
+        self._reset_calls()
         return out
+
+    def _emit_calls(
+        self,
+        out: FactBatch,
+        declared: set[str],
+        superclasses: dict[str, set[str]],
+        mixins: dict[str, list[Mixin]],
+    ) -> None:
+        resolver = CallResolver(
+            declared=declared,
+            modules=self._module_types,
+            methods=self._methods,
+            attrs=self._attrs,
+            superclasses=superclasses,
+            mixins=mixins,
+            values=self._values,
+        )
+        for site in self._sites:
+            hit = resolver.resolve(site)
+            if hit is None:
+                continue
+            target, external = hit
+            if external:
+                _add_external_type(out, target)
+            out.add_edge(Edge(site.caller, target, EdgeKind.CALLS, Provenance(site.rel, site.line)))
+        self.unbound_member_calls = sorted(set(resolver.unbound), key=sort_key)
+        self.call_shapes = resolver.shapes
 
     # ---- declarations ---------------------------------------------------------------------------
 
@@ -236,6 +302,11 @@ class RubyExtractor:
                     self._emit_method(node, ctx, singleton=True)
             elif kind == "call":
                 self._visit_call(node, ctx)
+            elif kind == "assignment":
+                left = node.child_by_field_name("left")
+                if left is not None and left.type == "constant":
+                    name = _text(left, ctx.source)
+                    self._values.add(f"rb:{ctx.nesting[-1]}::{name}" if ctx.nesting else f"rb:{name}")
             elif kind in _TRANSPARENT:
                 self._walk(node.named_children, ctx)
 
@@ -256,6 +327,8 @@ class RubyExtractor:
         ctx.batch.add_node(Node(type_id, NodeKind.TYPE, full.rsplit("::", 1)[-1], "ruby", prov))
         ctx.batch.add_edge(Edge(ctx.module_id, type_id, EdgeKind.CONTAINS, Provenance(ctx.rel, line)))
         self._declared_in.setdefault(type_id, []).append(prov)
+        if node.type == "module":
+            self._module_types.add(type_id)
 
         if node.type == "class":
             superclass = node.child_by_field_name("superclass")
@@ -263,7 +336,7 @@ class RubyExtractor:
                 superclass.named_children[0] if superclass is not None and superclass.named_children else None
             )
             # The superclass is evaluated in the *enclosing* scope, before the class body opens.
-            self._ref(type_id, target, ctx.nesting, line, ctx)
+            self._ref(type_id, target, ctx.nesting, line, ctx, kind="superclass")
 
         body = node.child_by_field_name("body")
         if body is not None:
@@ -287,6 +360,18 @@ class RubyExtractor:
             Node(fid, NodeKind.FUNCTION, name, "ruby", Provenance(ctx.rel, line, node.end_point[0] + 1))
         )
         ctx.batch.add_edge(Edge(owner, fid, EdgeKind.CONTAINS, Provenance(ctx.rel, line)))
+        side = singleton and ctx.definee is not None
+        self._methods.setdefault((owner, side), {}).setdefault(name, fid)
+        self._sites += scan_method(
+            node,
+            caller=fid,
+            rel=ctx.rel,
+            source=ctx.source,
+            module_id=ctx.module_id,
+            owner=ctx.definee,
+            singleton=side,
+            nesting=ctx.nesting,
+        )
 
     def _visit_call(self, node: TSNode, ctx: _Ctx) -> None:
         method = _text(node.child_by_field_name("method"), ctx.source)
@@ -296,13 +381,15 @@ class RubyExtractor:
         if receiver is None and ctx.definee is not None and args is not None:
             if method in _MIXINS:
                 for arg in args.named_children:
-                    self._ref(ctx.definee, arg, ctx.nesting, line, ctx)
+                    self._ref(ctx.definee, arg, ctx.nesting, line, ctx, kind=method)
                 return
             if method in _ATTRS:
                 sep = "." if ctx.singleton else "#"
                 for arg in args.named_children:
                     field = _literal_name(arg, ctx.source)
                     if field:
+                        if method != "attr_writer":
+                            self._attrs.setdefault((ctx.definee, ctx.singleton), set()).add(field)
                         fid = f"{ctx.definee}{sep}{field}"
                         ctx.batch.add_node(
                             Node(fid, NodeKind.FIELD, field, "ruby", Provenance(ctx.rel, line))
@@ -316,11 +403,16 @@ class RubyExtractor:
         if args is not None:
             self._walk([a for a in args.named_children if a.type in ("method", "singleton_method")], ctx)
 
-    def _ref(self, src: str, target: TSNode | None, nesting: tuple[str, ...], line: int, ctx: _Ctx) -> None:
+    def _ref(
+        self, src: str, target: TSNode | None, nesting: tuple[str, ...], line: int, ctx: _Ctx, *, kind: str
+    ) -> None:
         written = _text(target, ctx.source)
         if target is None or not _CONSTANT_PATH.fullmatch(written):
             return  # `Struct.new(...)`, `self`, `Module.new` — computed, never guessed
-        self._pending.append(_ConstRef(src, written, nesting, Provenance(ctx.rel, line)))
+        self._seq += 1
+        self._pending.append(
+            _ConstRef(src, written, nesting, Provenance(ctx.rel, line), kind, (ctx.rel, line, self._seq))
+        )
 
 
 # --- constants and Zeitwerk ---------------------------------------------------------------------
@@ -343,6 +435,11 @@ def _resolve_constant(ref: _ConstRef, declared: set[str]) -> str | None:
             return target
     fallback = f"rb:{bare}"
     return None if fallback == ref.src else fallback
+
+
+def _add_external_type(batch: FactBatch, target: str) -> None:
+    name = target[len("rb:") :].rsplit("::", 1)[-1]
+    batch.add_node(Node(target, NodeKind.TYPE, name, "ruby", external=True))
 
 
 def zeitwerk_constant(rel: str) -> str | None:

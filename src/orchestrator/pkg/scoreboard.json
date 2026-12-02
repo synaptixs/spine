@@ -805,6 +805,54 @@
             }
           }
         },
+        "ruby": {
+          "edges": {
+            "CALLS": {
+              "emitted": 40,
+              "expected": 43,
+              "known_gaps": 3,
+              "matched": 40
+            },
+            "CONTAINS": {
+              "emitted": 77,
+              "expected": 77,
+              "known_gaps": 0,
+              "matched": 77
+            },
+            "IMPLEMENTS": {
+              "emitted": 5,
+              "expected": 5,
+              "known_gaps": 0,
+              "matched": 5
+            },
+            "IMPORTS": {
+              "emitted": 2,
+              "expected": 2,
+              "known_gaps": 0,
+              "matched": 2
+            }
+          },
+          "nodes": {
+            "Function": {
+              "emitted": 54,
+              "expected": 54,
+              "known_gaps": 0,
+              "matched": 54
+            },
+            "Module": {
+              "emitted": 17,
+              "expected": 17,
+              "known_gaps": 0,
+              "matched": 17
+            },
+            "Type": {
+              "emitted": 21,
+              "expected": 21,
+              "known_gaps": 0,
+              "matched": 21
+            }
+          }
+        },
         "rust": {
           "edges": {
             "CALLS": {
