@@ -92,11 +92,16 @@ def link_data_layer(batch: FactBatch) -> FactBatch:
     return linked
 
 
+def _schema_grounded(edge: Edge) -> bool:
+    """A foreign key read from a schema: ``.sql`` source, or a Rails ``db/schema.rb``, whose
+    ``add_foreign_key`` is the database's own constraint (ruby-rails-support D30)."""
+    file = edge.provenance.file if edge.provenance else ""
+    return file.endswith(".sql") or file == "db/schema.rb" or file.endswith("/db/schema.rb")
+
+
 def _prefer(candidate: Edge, existing: Edge) -> bool:
-    """Prefer a foreign key grounded in ``.sql`` source over an inferred one."""
-    cand_sql = bool(candidate.provenance and candidate.provenance.file.endswith(".sql"))
-    exist_sql = bool(existing.provenance and existing.provenance.file.endswith(".sql"))
-    return cand_sql and not exist_sql
+    """Prefer a foreign key grounded in a schema over an inferred one."""
+    return _schema_grounded(candidate) and not _schema_grounded(existing)
 
 
 __all__ = ["link_data_layer"]

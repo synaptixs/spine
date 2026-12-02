@@ -138,6 +138,16 @@ LANGUAGES: tuple[LanguageSpec, ...] = (
         grammar="tree_sitter_kotlin",
         suffixes=(".kts",),
     ),
+    # Ruby (ruby-rails-support-roadmap P1): `.rake`, `.gemspec` and `.ru` are Ruby source too;
+    # migrations are skipped by name inside the front-end (D12), not here.
+    LanguageSpec(
+        "ruby",
+        "ruby_extractor.py",
+        "RubyExtractor",
+        extra="ruby",
+        grammar="tree_sitter_ruby",
+        suffixes=(".rb", ".rake", ".gemspec", ".ru"),
+    ),
     # SQL uses sqlglot (pure Python, no tree-sitter) behind the `sql` extra.
     LanguageSpec(
         "sql",

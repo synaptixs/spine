@@ -52,6 +52,10 @@ Only the matching rule is per-language:
   importing file has no namespace) is a repo-relative path ending in ``.php``,
   matched as a path-suffix exactly like C's ``#include`` — genuinely this
   module's job, since D7's target is deliberately *not* the exact grounded id.
+- **ruby** — every ``Module`` id is a repo-relative path. A ``require_relative`` target is
+  resolved to that path at extraction time, so it joins by de-duplication alone. A ``require``
+  names a *feature* (``rb:shop/cart``), which Ruby finds on ``$LOAD_PATH``: joined to
+  ``lib/shop/cart.rb`` (or exactly one ``<dir>/lib/shop/cart.rb``), never by basename.
 - **perl** — same two-shapes split as PHP, for the same reason (D2 vs. D7 of
   ``perl-support-roadmap.md``): a ``use``/bareword-``require`` target names a
   *package*, which is a ``Type`` under D2, so it already joins via the exact
@@ -70,6 +74,7 @@ from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind
 _DOTTED_PREFIXES = frozenset({"py", "java", "csharp"})
 _C_PREFIXES = ("c", "cpp")
 _TS_SUFFIXES = (".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs")
+_RUBY_SUFFIXES = (".rb", ".rake", ".gemspec", ".ru")
 
 
 class _Index:
@@ -98,6 +103,12 @@ class _Index:
             mid[len("perl:") :]
             for mid in self.modules
             if mid.startswith("perl:") and mid.endswith((".pl", ".pm", ".t"))
+        )
+        # Every Ruby Module id is path-keyed too (ruby-rails-support-roadmap §3.1).
+        self.ruby_paths: list[str] = sorted(
+            mid[len("rb:") :]
+            for mid in self.modules
+            if mid.startswith("rb:") and mid.endswith(_RUBY_SUFFIXES)
         )
         self.go_module = self._read_go_module(root)
 
@@ -192,6 +203,24 @@ def _match_perl_path(dst_id: str, idx: _Index) -> str | None:
     return hits[0] if len(hits) == 1 else None
 
 
+def _match_ruby_feature(edge: Edge, idx: _Index) -> str | None:
+    """A ``require "shop/cart"`` feature — Ruby finds it on ``$LOAD_PATH``, which for a gem or a
+    Rails app is ``lib/``: ``lib/shop/cart.rb`` at the root, else exactly one ``<dir>/lib/shop/cart.rb``
+    (a monorepo of gems). RSpec also puts ``spec/`` on the path and Rails's test runner ``test/``, so
+    a file under ``spec/`` (or ``test/``) also finds ``spec/rails_helper.rb`` (``test/test_helper.rb``)
+    — only from there. Never a bare basename search: ``require "json"`` must not land on an in-repo
+    ``app/serializers/json.rb``. A ``require_relative`` target needs no matcher — its id is already
+    the file's own path-keyed id, so it joins by de-duplication."""
+    rel = edge.dst.partition(":")[2] + ".rb"
+    importer = edge.provenance.file if edge.provenance is not None else ""
+    roots = ["lib"] + [r for r in ("spec", "test") if importer.startswith(f"{r}/")]
+    for root in roots:
+        if f"{root}/{rel}" in idx.ruby_paths:
+            return f"rb:{root}/{rel}"
+    hits = [body for body in idx.ruby_paths if body.endswith(f"/lib/{rel}")]
+    return f"rb:{hits[0]}" if len(hits) == 1 else None
+
+
 def _resolve(edge: Edge, idx: _Index) -> str | None:
     prefix, _, body = edge.dst.partition(":")
     # Checked before the dotted-prefix branch below: neither php nor perl is in
@@ -202,6 +231,8 @@ def _resolve(edge: Edge, idx: _Index) -> str | None:
         return _match_php_path(edge.dst, idx)
     if prefix == "perl" and body.endswith((".pl", ".pm", ".t")):
         return _match_perl_path(edge.dst, idx)
+    if prefix == "rb" and not body.endswith(_RUBY_SUFFIXES):
+        return _match_ruby_feature(edge, idx)
     if prefix in _DOTTED_PREFIXES:
         return _match_dotted(edge.dst, idx)
     if prefix == "ts":

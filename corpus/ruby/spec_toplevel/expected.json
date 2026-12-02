@@ -1,0 +1,94 @@
+{
+  "language": "ruby",
+  "case": "spec_toplevel",
+  "why": "D21 (the B120 rule): an RSpec file is all top-level blocks, so its calls are the file's — otherwise `regression_gaps` would call every Ruby method untested. Constant receivers inside `describe`/`let`/`it` blocks resolve with the file's Module as caller. RSpec's own DSL (`let`, `it`, `expect`, `eq`) has no node in the repo and goes to the side list. A `def` inside the `describe` block has no node, so its body's calls belong to nobody.",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:spec/cart_spec.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/cart.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Cart",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Cart.empty",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Cart#total",
+      "kind": "Function"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:lib/cart.rb",
+      "dst": "rb:Cart",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Cart",
+      "dst": "rb:Cart.empty",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Cart",
+      "dst": "rb:Cart#total",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:spec/cart_spec.rb",
+      "dst": "rb:lib/cart.rb",
+      "kind": "IMPORTS"
+    },
+    {
+      "src": "rb:spec/cart_spec.rb",
+      "dst": "rb:RSpec",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:spec/cart_spec.rb",
+      "dst": "rb:Cart",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:spec/cart_spec.rb",
+      "dst": "rb:Cart.empty",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Cart.empty",
+      "dst": "rb:Cart",
+      "kind": "CALLS"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:spec/cart_spec.rb",
+        "dst": "rb:Ledger",
+        "kind": "CALLS"
+      },
+      "why": "`Ledger.clear` is inside `def build_cart`, which runs only when called — not top-level code."
+    },
+    {
+      "edge": {
+        "src": "rb:spec/cart_spec.rb",
+        "dst": "rb:Cart#total",
+        "kind": "CALLS"
+      },
+      "why": "`.total` is called on the result of `Cart.empty`, an untyped receiver (D8)."
+    }
+  ],
+  "excluded": [
+    "`rb:RSpec` is external; the CALLS edge to it counts (D20)."
+  ],
+  "open_questions": []
+}

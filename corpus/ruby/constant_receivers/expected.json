@@ -1,0 +1,314 @@
+{
+  "language": "ruby",
+  "case": "constant_receivers",
+  "why": "Constant receivers resolve through `Module.nesting`, innermost first, then the top level: `Tax.rate` inside `Billing::Invoice` is `Billing::Tax.rate`; the compact `class Admin::Audit` does not put `Admin` in the nesting, so its `Helper` is the top-level one, not `Admin::Helper`. `Const.new` is CALLS to the Type (D19), including a bare `new` in a singleton method. A method the repo does not declare on a constant is CALLS to the receiver's Type, in-repo (`Invoice.where`) or external (`JSON.generate`) — D20. A class reopened in another file calls across the two (`overdue? -> total`). A value constant (`MAX_LINES = 10`) is not a class and its method call is no edge.",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:lib/billing/invoice.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/billing/invoice_ext.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/ledger.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/admin/report.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:lib/admin/audit.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Billing",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Billing::Invoice",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Billing::Tax",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Ledger",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::Report",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::Helper",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::Audit",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Helper",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Billing::Invoice.issue",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Billing::Invoice.void_all",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Billing::Invoice#total",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Billing::Invoice#overdue?",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Billing::Tax.rate",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Ledger.post",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Admin::Report#render",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Admin::Helper.format",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Admin::Audit#run",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Helper.format",
+      "kind": "Function"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:lib/billing/invoice.rb",
+      "dst": "rb:Billing",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/billing/invoice.rb",
+      "dst": "rb:Billing::Invoice",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/billing/invoice.rb",
+      "dst": "rb:Billing::Tax",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/billing/invoice_ext.rb",
+      "dst": "rb:Billing",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/billing/invoice_ext.rb",
+      "dst": "rb:Billing::Invoice",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/ledger.rb",
+      "dst": "rb:Ledger",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/admin/report.rb",
+      "dst": "rb:Admin",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/admin/report.rb",
+      "dst": "rb:Admin::Report",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/admin/report.rb",
+      "dst": "rb:Admin::Helper",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/admin/audit.rb",
+      "dst": "rb:Admin::Audit",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:lib/admin/audit.rb",
+      "dst": "rb:Helper",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Billing::Invoice",
+      "dst": "rb:Billing::Invoice.issue",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Billing::Invoice",
+      "dst": "rb:Billing::Invoice.void_all",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Billing::Invoice",
+      "dst": "rb:Billing::Invoice#total",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Billing::Invoice",
+      "dst": "rb:Billing::Invoice#overdue?",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Billing::Tax",
+      "dst": "rb:Billing::Tax.rate",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Ledger",
+      "dst": "rb:Ledger.post",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::Report",
+      "dst": "rb:Admin::Report#render",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::Helper",
+      "dst": "rb:Admin::Helper.format",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::Audit",
+      "dst": "rb:Admin::Audit#run",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Helper",
+      "dst": "rb:Helper.format",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Billing::Invoice.issue",
+      "dst": "rb:Billing::Invoice",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Billing::Invoice#total",
+      "dst": "rb:Billing::Tax.rate",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Billing::Invoice#total",
+      "dst": "rb:Billing::Invoice.void_all",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Billing::Invoice#total",
+      "dst": "rb:Ledger.post",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Billing::Invoice#total",
+      "dst": "rb:JSON",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Billing::Invoice#total",
+      "dst": "rb:Billing::Invoice",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Billing::Invoice#overdue?",
+      "dst": "rb:Billing::Invoice#total",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Ledger.post",
+      "dst": "rb:Billing::Invoice.issue",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Ledger.post",
+      "dst": "rb:Admin::Report",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Admin::Report#render",
+      "dst": "rb:Admin::Helper.format",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Admin::Audit#run",
+      "dst": "rb:Helper.format",
+      "kind": "CALLS"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:Admin::Audit#run",
+        "dst": "rb:Admin::Helper.format",
+        "kind": "CALLS"
+      },
+      "why": "the compact `class Admin::Audit` does not put `Admin` in Module.nesting — the classic trap."
+    },
+    {
+      "edge": {
+        "src": "rb:Billing::Invoice#total",
+        "dst": "rb:MAX_LINES",
+        "kind": "CALLS"
+      },
+      "why": "`MAX_LINES = 10` is a value constant, not a class."
+    },
+    {
+      "edge": {
+        "src": "rb:Billing::Invoice#total",
+        "dst": "rb:Billing::MAX_LINES",
+        "kind": "CALLS"
+      },
+      "why": "same: a value constant is never a Type."
+    },
+    {
+      "edge": {
+        "src": "rb:Billing::Invoice#total",
+        "dst": "rb:Tax.rate",
+        "kind": "CALLS"
+      },
+      "why": "`Tax` resolves through the nesting to `Billing::Tax`."
+    },
+    {
+      "edge": {
+        "src": "rb:Ledger.post",
+        "dst": "rb:Admin::Report#render",
+        "kind": "CALLS"
+      },
+      "why": "`.render` is called on the *result* of `new`, an untyped receiver (D8; instance-variable and local typing is D8b, a follow-up)."
+    }
+  ],
+  "excluded": [
+    "`rb:JSON` is external (declared nowhere in the repo); per corpus/README an external node stays out of the node ratio while the CALLS edge to it counts."
+  ],
+  "open_questions": []
+}

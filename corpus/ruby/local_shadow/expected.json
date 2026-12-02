@@ -1,0 +1,272 @@
+{
+  "language": "ruby",
+  "case": "local_shadow",
+  "why": "Ruby's parser rule: a bare identifier is a local variable only after an assignment to it earlier in the scope; otherwise it is a method call. Every local shape shadows a same-named method here — assignment, `+=`, a block parameter, a `for` variable (which leaks out of the loop), multiple assignment, a `rescue => error` variable, `result = result` (the right-hand side is already the local), and Ruby 3.4's implicit `it` block parameter. A block parameter is block-local: `token` after `map { |token| token }` is a call again. `value` before its assignment is a call.",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:lib/parser.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Parser",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Parser#parse",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#tokenize",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#before_assignment",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#tokens",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#count",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#item",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#line",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#first",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#rest",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#error",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#result",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#it",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#token",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#value",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#cleanup",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Parser#split_head",
+      "kind": "Function"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:lib/parser.rb",
+      "dst": "rb:Parser",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#parse",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#tokenize",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#before_assignment",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#tokens",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#count",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#item",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#line",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#first",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#rest",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#error",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#result",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#it",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#token",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#value",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#cleanup",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser",
+      "dst": "rb:Parser#split_head",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Parser#parse",
+      "dst": "rb:Parser#tokenize",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Parser#parse",
+      "dst": "rb:Parser#split_head",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Parser#parse",
+      "dst": "rb:Parser#cleanup",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Parser#parse",
+      "dst": "rb:Parser#token",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:Parser#before_assignment",
+      "dst": "rb:Parser#value",
+      "kind": "CALLS"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#tokens",
+        "kind": "CALLS"
+      },
+      "why": "`tokens` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#count",
+        "kind": "CALLS"
+      },
+      "why": "`count` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#item",
+        "kind": "CALLS"
+      },
+      "why": "`item` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#line",
+        "kind": "CALLS"
+      },
+      "why": "`line` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#first",
+        "kind": "CALLS"
+      },
+      "why": "`first` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#rest",
+        "kind": "CALLS"
+      },
+      "why": "`rest` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#error",
+        "kind": "CALLS"
+      },
+      "why": "`error` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#result",
+        "kind": "CALLS"
+      },
+      "why": "`result` is a local variable at the point it is read."
+    },
+    {
+      "edge": {
+        "src": "rb:Parser#parse",
+        "dst": "rb:Parser#it",
+        "kind": "CALLS"
+      },
+      "why": "`it` is a local variable at the point it is read."
+    }
+  ],
+  "excluded": [
+    "`input.lines` and `[1, 2].each` have untyped receivers (D8): side list, not edges."
+  ],
+  "open_questions": []
+}

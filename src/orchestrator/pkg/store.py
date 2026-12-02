@@ -74,14 +74,16 @@ class FactStore:
         `find` matches the short name only, so a name shared by many symbols can't be narrowed.
         This accepts, in order: an exact node id (just that node); a qualified name such as
         `Store.summary` or `Point.x`, matching ids that end `.<query>` or `:<query>` (case-
-        insensitive, like `find`; the boundary keeps `Store.summary` off `MyStore.summary`);
+        insensitive, like `find`; the boundary keeps `Store.summary` off `MyStore.summary`) — a
+        Ruby `User#save` qualifies the same way (`#` marks an instance method, D16 of the Ruby
+        track), and a query with no `.`, `:` or `#` takes exactly the path it always took;
         else `find(query)`, unchanged. Sorted grounded-first then by id, so the result is a
         function of the graph and not of insertion order. `find` is left alone: it has other
         callers whose behaviour must not shift."""
         exact = self._nodes.get(query)
         if exact is not None:
             return [exact]
-        if "." in query or ":" in query:
+        if "." in query or ":" in query or "#" in query:
             lowered = query.lower()
             hits = [n for n in self._nodes.values() if n.id.lower().endswith((f".{lowered}", f":{lowered}"))]
             if hits:

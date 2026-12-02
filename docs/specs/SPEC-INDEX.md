@@ -110,7 +110,7 @@ Graphify-gap series only. This file is the complete inventory.
 | [recorded-intent-tier](recorded-intent-tier.md) | **Written 2026-09-01** — producer shipped, nothing reads it | The design record for `--intents`. Phase 1 is ~2 hours: the export has no `--intents` flag while `understand`/`state` do | **✔** |
 | [pkg-code-grounded-understanding](pkg-code-grounded-understanding.md) | Proposed, for review | |
 | [language-support-roadmap](language-support-roadmap.md) | Design/blueprint, not started | Three new front-ends |
-| [language-expansion-roadmap](language-expansion-roadmap.md) | Prioritization only | Go ✅ · PHP ✅ (P1+P2) · Rust · Kotlin · Ruby (queued) |
+| [language-expansion-roadmap](language-expansion-roadmap.md) | Prioritization only | Go ✅ · PHP ✅ (P1+P2) · Rust · Kotlin · Ruby (comprehension, `CALLS`, Rails routes and data layer) |
 | [typescript-call-resolution](typescript-call-resolution.md) | **Written 2026-09-01** — scoped, and argues **against** the compiler API | The recall figure was 0.50 in three places and is 0.57; the loss is one call-shape family, four fifths of it reachable locally. Widen the corpus first | **✔** |
 | [tri-repo-integration](tri-repo-integration.md) | Design only | Spans ontomesh + infodrift |
 | [ontomesh-integration-analysis](ontomesh-integration-analysis.md) | Analysis for decision | Nothing built |

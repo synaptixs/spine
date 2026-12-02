@@ -86,6 +86,9 @@ def validate_one(language: str, url: str) -> bool:
                 f"  extract: {summary['grounded_nodes']} grounded nodes, "
                 f"{summary['external_nodes']} external, {summary['edges']} edges"
             )
+            if extractor.skipped_by_rule:
+                rules = ", ".join(f"{rule} ({n})" for rule, n in sorted(extractor.skipped_by_rule.items()))
+                print(f"  skipped by name: {rules}")
             if extractor.clang_report.total_tus:
                 print("  " + extractor.clang_report.summary())
                 ids = {n.id for n in batch.nodes}

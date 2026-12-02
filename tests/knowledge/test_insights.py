@@ -13,6 +13,7 @@ import pytest
 from orchestrator.knowledge import renderers
 from orchestrator.knowledge.areas import AreaIndex
 from orchestrator.knowledge.insights import (
+    VISIBILITY_RULES,
     api_split,
     dead_code_candidates,
     import_cycles,
@@ -220,6 +221,10 @@ def test_visibility_declines_to_guess_where_the_graph_cannot_tell() -> None:
     """Java/C# express visibility with keywords the front-ends don't record."""
     assert is_public(_sym("java:com.App.run", "java", "run")) is None
     assert is_public(_sym("csharp:App.Run", "csharp", "Run")) is None
+    # Ruby marks visibility with `private`/`protected`, which the front-end does not record —
+    # and its ids hold `::`, which must never be read as C's internal-linkage marker.
+    assert is_public(_sym("rb:Admin::User#save", "ruby", "save")) is None
+    assert "ruby" in VISIBILITY_RULES
 
 
 def test_api_split_excludes_unclassifiable_symbols_from_both_counts() -> None:

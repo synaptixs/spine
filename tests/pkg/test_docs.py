@@ -308,3 +308,13 @@ def test_a_stem_owned_by_two_files_binds_to_neither(tmp_path: Path) -> None:
     (mention,) = [m for m in extract_mentions(page) if m.text == "doc_source"]
     binding = rec.bind(mention, base_dir="")
     assert binding.anchor_files == [] and binding.anchor_ids == []
+
+
+def test_a_ruby_filename_in_prose_is_a_file_not_a_symbol() -> None:
+    """A dotted token ending `.rb`/`.rake`/`.gemspec`/`.ru` names a file, as one ending `.php`
+    does — the dotted scan needs three segments, so these are written the way a dotted file name
+    reaches it."""
+    names = ("app.models.user.rb", "lib.tasks.db.rake", "shop.core.gemspec", "web.app.config.ru")
+    page = DocPage(title="t", text="Edit " + ", ".join(names) + ".")
+    dotted = {m.text for m in extract_mentions(page) if m.kind is MentionKind.DOTTED}
+    assert dotted.isdisjoint(names)

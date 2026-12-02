@@ -1,0 +1,703 @@
+{
+  "language": "ruby",
+  "case": "rails_routes",
+  "why": "P3 (§3.3, D24–D28): `config/routes.rb` drawn by `Rails.application`, and a `draw` file read under the enclosing `namespace :admin`. `resources` and singular `resource` expand to Rails's standard actions, respecting `only:`/`except:`/`param:`/`path:`; `update` is both PATCH and PUT. Nesting puts the parent's singular parameter in the path (`{post_id}`); `shallow: true` takes member routes out of the nest; `only: []` makes no routes. `member`/`collection`, `root`, `to:` and hash-rocket verb routes, a `scope module:/path:`, `match via: [...]`. Parameters are written `{id}` (D24). `root` lands on an action the controller inherits from `ApplicationController` (D25). A redirect and a template-only action (`pages#terms`, no method) are endpoints with no EXPOSES (D27). A route defined twice keeps the first.",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:config/routes.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:config/routes/reports.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/controllers/application_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:ApplicationController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:ApplicationController#index",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/home_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:HomeController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:app/controllers/posts_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:PostsController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:PostsController#index",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:PostsController#show",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:PostsController#publish",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:PostsController#search",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:PostsController#raw",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:PostsController#duplicate",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/comments_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:CommentsController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:CommentsController#create",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/profiles_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:ProfilesController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:ProfilesController#show",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:ProfilesController#update",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/cards_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:CardsController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:CardsController#show",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:CardsController#create",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/pages_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:PagesController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:PagesController#privacy",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/health_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:HealthController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:HealthController#ping",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/admin/users_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Admin::UsersController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::UsersController#create",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Admin::UsersController#update",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/admin/dashboard_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Admin::DashboardController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::DashboardController#stats",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/admin/reports/exports_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Admin::Reports::ExportsController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::Reports::ExportsController#index",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Admin::Reports::ExportsController#show",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:app/controllers/api/health_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:Api::HealthController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Api::HealthController#show",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Admin",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::Reports",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Api",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:endpoint:GET /",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /posts",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /posts/{id}",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:POST /posts/{post_id}/comments",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:POST /posts/{id}/publish",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /posts/search",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /profile",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:PATCH /profile",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:PUT /profile",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:POST /boards/{board_id}/cards",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /cards/{id}",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:POST /admin/users",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:PATCH /admin/users/{id}",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:PUT /admin/users/{id}",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /admin/stats",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /admin/reports/downloads",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /admin/reports/downloads/{token}",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /api/status",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /about",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /terms",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /ping",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:POST /ping",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /posts/{id}/raw",
+      "kind": "Endpoint"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:config/routes.rb",
+      "dst": "rb:Rails",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:app/controllers/application_controller.rb",
+      "dst": "rb:ApplicationController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:ApplicationController",
+      "dst": "rb:ActionController::Base",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:ApplicationController",
+      "dst": "rb:ApplicationController#index",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/home_controller.rb",
+      "dst": "rb:HomeController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:HomeController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/controllers/posts_controller.rb",
+      "dst": "rb:PostsController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:PostsController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:PostsController",
+      "dst": "rb:PostsController#index",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:PostsController",
+      "dst": "rb:PostsController#show",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:PostsController",
+      "dst": "rb:PostsController#publish",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:PostsController",
+      "dst": "rb:PostsController#search",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:PostsController",
+      "dst": "rb:PostsController#raw",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:PostsController",
+      "dst": "rb:PostsController#duplicate",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/comments_controller.rb",
+      "dst": "rb:CommentsController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:CommentsController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:CommentsController",
+      "dst": "rb:CommentsController#create",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/profiles_controller.rb",
+      "dst": "rb:ProfilesController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:ProfilesController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:ProfilesController",
+      "dst": "rb:ProfilesController#show",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:ProfilesController",
+      "dst": "rb:ProfilesController#update",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/cards_controller.rb",
+      "dst": "rb:CardsController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:CardsController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:CardsController",
+      "dst": "rb:CardsController#show",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:CardsController",
+      "dst": "rb:CardsController#create",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/pages_controller.rb",
+      "dst": "rb:PagesController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:PagesController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:PagesController",
+      "dst": "rb:PagesController#privacy",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/health_controller.rb",
+      "dst": "rb:HealthController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:HealthController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:HealthController",
+      "dst": "rb:HealthController#ping",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/admin/users_controller.rb",
+      "dst": "rb:Admin::UsersController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::UsersController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Admin::UsersController",
+      "dst": "rb:Admin::UsersController#create",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::UsersController",
+      "dst": "rb:Admin::UsersController#update",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/admin/dashboard_controller.rb",
+      "dst": "rb:Admin::DashboardController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::DashboardController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Admin::DashboardController",
+      "dst": "rb:Admin::DashboardController#stats",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/admin/reports/exports_controller.rb",
+      "dst": "rb:Admin::Reports::ExportsController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::Reports::ExportsController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Admin::Reports::ExportsController",
+      "dst": "rb:Admin::Reports::ExportsController#index",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::Reports::ExportsController",
+      "dst": "rb:Admin::Reports::ExportsController#show",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/api/health_controller.rb",
+      "dst": "rb:Api::HealthController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Api::HealthController",
+      "dst": "rb:ApplicationController",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Api::HealthController",
+      "dst": "rb:Api::HealthController#show",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/admin/users_controller.rb",
+      "dst": "rb:Admin",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/admin/dashboard_controller.rb",
+      "dst": "rb:Admin",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/admin/reports/exports_controller.rb",
+      "dst": "rb:Admin",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/admin/reports/exports_controller.rb",
+      "dst": "rb:Admin::Reports",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/api/health_controller.rb",
+      "dst": "rb:Api",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:endpoint:GET /",
+      "dst": "rb:ApplicationController#index",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /posts",
+      "dst": "rb:PostsController#index",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /posts/{id}",
+      "dst": "rb:PostsController#show",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:POST /posts/{post_id}/comments",
+      "dst": "rb:CommentsController#create",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:POST /posts/{id}/publish",
+      "dst": "rb:PostsController#publish",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /posts/search",
+      "dst": "rb:PostsController#search",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /profile",
+      "dst": "rb:ProfilesController#show",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:PATCH /profile",
+      "dst": "rb:ProfilesController#update",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:PUT /profile",
+      "dst": "rb:ProfilesController#update",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:POST /boards/{board_id}/cards",
+      "dst": "rb:CardsController#create",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /cards/{id}",
+      "dst": "rb:CardsController#show",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:POST /admin/users",
+      "dst": "rb:Admin::UsersController#create",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:PATCH /admin/users/{id}",
+      "dst": "rb:Admin::UsersController#update",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:PUT /admin/users/{id}",
+      "dst": "rb:Admin::UsersController#update",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /admin/stats",
+      "dst": "rb:Admin::DashboardController#stats",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /admin/reports/downloads",
+      "dst": "rb:Admin::Reports::ExportsController#index",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /admin/reports/downloads/{token}",
+      "dst": "rb:Admin::Reports::ExportsController#show",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /api/status",
+      "dst": "rb:Api::HealthController#show",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /ping",
+      "dst": "rb:HealthController#ping",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:POST /ping",
+      "dst": "rb:HealthController#ping",
+      "kind": "EXPOSES"
+    },
+    {
+      "src": "rb:endpoint:GET /posts/{id}/raw",
+      "dst": "rb:PostsController#raw",
+      "kind": "EXPOSES"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /terms",
+        "dst": "rb:PagesController#terms",
+        "kind": "EXPOSES"
+      },
+      "why": "no `def terms` exists; an EXPOSES would invent the handler."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /posts/{id}/raw",
+        "dst": "rb:PostsController#duplicate",
+        "kind": "EXPOSES"
+      },
+      "why": "the first definition of a route wins in Rails's router."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /",
+        "dst": "rb:HomeController#index",
+        "kind": "EXPOSES"
+      },
+      "why": "`HomeController` declares no `index`; the method is inherited (D25)."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /admin/stats",
+        "dst": "rb:DashboardController#stats",
+        "kind": "EXPOSES"
+      },
+      "why": "`namespace :admin` puts the controller under `Admin`."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /admin/reports/downloads/{id}",
+        "dst": "rb:Admin::Reports::ExportsController#show",
+        "kind": "EXPOSES"
+      },
+      "why": "`param: :token` names the parameter."
+    }
+  ],
+  "excluded": [
+    "`rb:ActionController::Base` and `rb:Rails` are external: the IMPLEMENTS and CALLS edges to them count.",
+    "Route-DSL calls in the two routes files (`resources`, `namespace`, `redirect`, ...) answer to no repository method: untraced calls, not edges.",
+    "`(.:format)` is not part of an endpoint's path."
+  ],
+  "open_questions": []
+}

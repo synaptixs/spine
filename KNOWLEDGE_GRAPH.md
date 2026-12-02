@@ -145,6 +145,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `gradle` | ✓ | · | · | · | · | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `sql` | ✓ | · | ✓ | ✓ | · | ✓ | · | · |
 
 **Edges**
@@ -164,6 +165,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | ✓ | · | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | ✓ |
 | `gradle` | ✓ | · | · | · | · | · | · | · | · | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | ✓ | · | · | · |
 | `sql` | · | ✓ | ✓ | · | ✓ | ✓ | · | · | ✓ | · | · | · |
 
 Read a `·` as *this front-end has no code that emits that kind* — not as *your repo
@@ -264,6 +266,7 @@ flowchart LR
   | C++ | ✅ classes/namespaces/inheritance | `pip install 'synaptixs-spine[cpp]'` |
   | Go | ✅ + interface satisfaction (`IMPLEMENTS`) | `pip install 'synaptixs-spine[go]'` |
   | PHP | ✅ + call graph (traits as `IMPLEMENTS`; `$this`/`self`/`parent`/`new`/static-call resolution, incl. typed receivers) + Laravel/Slim/Symfony routes + Eloquent/Doctrine entities | `pip install 'synaptixs-spine[php]'` |
+  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) + call graph (calls on `self` through Ruby's own lookup order — prepends, the class, includes, the superclass; constant receivers through `Module.nesting`; `Const.new` and an undeclared class method as `CALLS` to the `Type`; `super`; top-level and RSpec block code called from its file; untyped receivers and `send` on the untraced side list, never edges) + **Rails routes** (`config/routes.rb` and its `draw` files: `resources`/`resource` expanded to their standard actions, nesting and `shallow`, `namespace`/`scope`/`member`/`collection`/`root`, every verb form — `Endpoint`+`EXPOSES` to the action, found through the controller's lookup order, so an inherited action counts; `{id}` path parameters; `mount`, concerns, lambda constraints and engines counted, never guessed) + **data layer** (an ActiveRecord model — a class whose in-repo superclass chain reaches `ActiveRecord::Base`, abstract ones excluded, STI included — is an `Entity` named by its table; `belongs_to`/`has_many`/`has_one`/`has_and_belongs_to_many` as `REFERENCES`; `db/schema.rb` tables, columns and `add_foreign_key` as `sql:` entities that `link_data_layer` reconciles the models onto; `through:`, `polymorphic: true`, concerns and serializers' look-alike DSL counted, never guessed) | `pip install 'synaptixs-spine[ruby]'` |
   | Perl | ✅ comprehension + call graph + routes + data layer (every `package`/5.38 `class` is its own `Type`; inheritance across its five spellings as `IMPLEMENTS`; `$self->`/`SUPER::`/qualified/bare `CALLS` incl. a typed-receiver rule; Mojolicious/Mojolicious::Lite/Dancer2 routes as `Endpoint`+`EXPOSES`; DBIx::Class `__PACKAGE__->table(...)` as `Entity`, `add_columns` as `Field`, `belongs_to`/`has_many`/`might_have`/`has_one` as `REFERENCES`) | `pip install 'synaptixs-spine[perl]'` |
 
   Java lifts JAX-RS / Jakarta REST resource methods into `Endpoint` nodes with
@@ -316,6 +319,52 @@ flowchart LR
   value **and** pointer receivers — so a type that structurally satisfies an interface is
   linked to it. `CALLS` resolve same-package functions and receiver-method calls, and a
   struct field whose type is another same-package type becomes a `REFERENCES` edge.
+
+  Ruby's `Module` is **path-keyed** too (`rb:app/models/user.rb`), and its `Type` ids keep Ruby's own
+  `::` (`rb:Admin::User`). Methods use Ruby's documentation notation: `rb:Admin::User#save` for an
+  instance method, `rb:Admin::User.find` for a singleton one (`def self.find`, or a `def` inside
+  `class << self`), and a top-level `def` belongs to its file (`rb:lib/x.rb#helper`), never to
+  `Object`. `blast_radius User#save` and `explain_symbol User.find` resolve on those boundaries. A
+  class reopened in several files is **one** `Type` contained by every file that opens it, so a
+  monkeypatch shows in a blast radius. Constants resolve through `Module.nesting` (innermost first,
+  then the top level) against what the whole repository declares — the compact
+  `class Admin::UsersController` does not put `Admin` in the nesting, as in Ruby. A path's head is
+  looked up lexically first, so `Bar::Baz` where only `A::Bar` exists is never the top-level
+  `Bar::Baz`; `class B::C` inside `module A` is `A::B::C` or `B::C` by the same rule — a module Zeitwerk
+  makes from a conforming `app/` directory (`app/controllers/admin/users/` → `Admin::Users`) or a value
+  constant (`Point = Struct.new`) counts, while a `lib/` directory only blocks a guess — and is
+  refused when neither `B` exists; and a constant an ancestor of the scope declares as its own
+  (`Base::Helper` beside `::Helper`) is refused rather than bound to the top level. In a Rails app the
+  Zeitwerk autoload path chooses a class's provenance only where it agrees with the declared name;
+  it never renames one. Metaprogramming (`define_method`, `class_eval`, `Struct.new`) and a `def`
+  inside a block emit nothing.
+
+  Ruby's `CALLS` apply Ruby's own parser rule: a bare `name` is a local only after an assignment
+  to it earlier in the scope, and a call otherwise. A call on `self` follows the lookup order —
+  prepended modules, the class, included modules, the superclass — and stops, unresolved, at the
+  first ancestor declared outside the repository (a gem may define the method). `User.find`
+  resolves to `rb:User.find`; `User.where`, declared nowhere in the repository, is `CALLS` to
+  `rb:User`; `User.new` is always `CALLS` to `rb:User`. Calls in a spec's `describe`/`it` blocks
+  come from the spec file's `Module`. An untyped receiver (`order.lines`), `send`/`public_send`/
+  `method(:m)` and a value constant (`MAX_ITEMS.times`) are never edges: they are listed as untraced
+  calls, which `blast_radius` reports beside the callers it found.
+
+  Rails routes are `Endpoint` nodes (`rb:endpoint:GET /api/v1/statuses/{status_id}/favourite`) with
+  `EXPOSES` to the controller action, so a controller method's blast radius includes the HTTP routes
+  that reach it. Only `config/routes.rb` drawn by `Rails.application` and the files its `draw` calls
+  reach are read, under their enclosing scope; a route whose handler is not a Ruby method (a redirect, a
+  Rack app, a template-only action) is an endpoint with no `EXPOSES`, and the first definition of a
+  verb and path wins, as in Rails's router. An option that may move the path (`path_names:`,
+  `shallow_path:`, `format: true`, …) or `root` inside a resource refuses that route.
+
+  ActiveRecord models are `Entity` nodes (`rb:entity:Admin::ActionLog`) named by their table — a
+  literal `self.table_name =`, else Rails's rule: the enclosing module's `table_name_prefix`, the
+  parent's singular table for a model nested in a model (`post_comments`), then the pluralized
+  name — with `REFERENCES` for `belongs_to`/`has_many`/`has_one`/`has_and_belongs_to_many`.
+  `db/schema.rb` becomes `sql:<table>` entities, which `link_data_layer` merges the models onto. A
+  model whose table the source does not fix — its own computed or repeated setting, an ancestor's or
+  an enclosing module's naming setting, a parent class from a gem — and an external target from a
+  literal `class_name:` are named `::Const`, a name no table folds to, so nothing is merged by guess.
 
   Perl's `Module` is always **path-keyed** (`perl:lib/Shop/Cart.pm`) — unlike a
   namespace-keyed language, a Perl file has no single reliable namespace of its own (it
@@ -631,9 +680,9 @@ reviews honest.
 
 - **Static, not runtime.** The PKG is built from source structure; it doesn't capture
   runtime behavior, dynamic dispatch it can't see, or values only known at execution.
-- **Parser coverage.** Python/Java/TypeScript/**JavaScript**/C#/C/C++/**Go**/**PHP**/**Perl**/**Kotlin**
-  and **SQL** today, plus a **Gradle** reader for `.kts` build scripts — thirteen front-ends,
-  of which twelve are languages. Kotlin reads `.kt` only and mints ids in **Java's**
+- **Parser coverage.** Python/Java/TypeScript/**JavaScript**/C#/C/C++/**Go**/**Rust**/**PHP**/**Perl**/**Kotlin**/**Ruby**
+  and **SQL** today, plus a **Gradle** reader for `.kts` build scripts — fifteen front-ends,
+  of which fourteen are languages. Kotlin reads `.kt` only and mints ids in **Java's**
   `java:` namespace, so a mixed Kotlin/Java module is one graph rather than two (D2); JavaScript
   does the same with TypeScript's `ts:` namespace, so a `.ts` file importing a `.js` one resolves
   across the pair, and it reads CommonJS (`require`, `module.exports`) as well as ESM; a `.kts`

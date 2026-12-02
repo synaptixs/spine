@@ -8,6 +8,9 @@ The parity tests pin every derived list to the literal it replaced, copied from 
 `64ded0ed`, so the refactor is provably behaviour-preserving: the same front-ends in the same
 order, the same cache-key grammars in the same order (the fingerprint hashes that order), the
 same extra probes in the same order (doctor reports them in it).
+
+Ruby (SSPN-451) is the first language added *through* the table: its row is appended to each
+literal, after Gradle and before SQL, and nothing before it moves.
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ _FRONT_ENDS_BEFORE = [
     ("perl", "perl_extractor.py", "PerlExtractor"),
     ("kotlin", "kotlin_extractor.py", "KotlinExtractor"),
     ("gradle", "gradle_extractor.py", "GradleExtractor"),
+    ("ruby", "ruby_extractor.py", "RubyExtractor"),
     ("sql", "sql_extractor.py", "SqlExtractor"),
 ]
 
@@ -56,6 +60,7 @@ _GRAMMAR_MODULES_BEFORE = (
     "tree_sitter_php",
     "tree_sitter_perl",
     "tree_sitter_kotlin",
+    "tree_sitter_ruby",
     "sqlglot",
     "clang",
 )
@@ -73,6 +78,7 @@ _EXTRA_PROBES_BEFORE = [
     ("php", "tree_sitter_php"),
     ("perl", "tree_sitter_perl"),
     ("kotlin", "tree_sitter_kotlin"),
+    ("ruby", "tree_sitter_ruby"),
     ("sql", "sqlglot"),
     ("docs", "pypdf"),
     ("office", "docx"),
@@ -107,6 +113,10 @@ _SUFFIX_EXTRA_BEFORE = {
     ".t": "perl",
     ".kt": "kotlin",
     ".kts": "kotlin",
+    ".rb": "ruby",
+    ".rake": "ruby",
+    ".gemspec": "ruby",
+    ".ru": "ruby",
     ".sql": "sql",
 }
 

@@ -115,6 +115,13 @@ kotlin = [
     "tree-sitter>=0.21",
     "tree-sitter-kotlin>=1.1.0",
 ]
+# Ruby PKG front-end (.rb/.rake/.gemspec/.ru). Same lazy-import contract as the `java` extra.
+# Pinned to tree-sitter-ruby 0.23.1, the version the parse census measured (0 files with a parse
+# error in a current Rails app); abi3 wheels exist for macOS, manylinux, musl and Windows.
+ruby = [
+    "tree-sitter>=0.21",
+    "tree-sitter-ruby==0.23.1",
+]
 # SQL PKG front-end (.sql). Uses sqlglot (pure-Python, multi-dialect DDL+DML
 # AST — no tree-sitter). Lazy-imported by pkg/sql_extractor.py, so the base
 # install stays dependency-free: pip install 'synaptixs-spine[sql]'.
@@ -205,7 +212,7 @@ dev = [
 # and silently so: a repo whose language has no front-end yields zero nodes rather
 # than an error, which reads as "nothing here" instead of "nothing parsed".
 languages = [
-    "synaptixs-spine[c,cpp,csharp,go,java,kotlin,perl,php,rust,sql,typescript]",
+    "synaptixs-spine[c,cpp,csharp,go,java,kotlin,perl,php,ruby,rust,sql,typescript]",
 ]
 # Everything an installed engine answering an agent should have: every language,
 # the MCP server, and doc ingestion. (The plugins themselves start through `uvx`
@@ -323,7 +330,7 @@ files = ["src", "tests"]
 # tree-sitter is an optional extra (the `java`/`typescript` PKG front-ends); not
 # installed in the default/CI env, so don't fail type-checking on its absence.
 [[tool.mypy.overrides]]
-module = ["tree_sitter", "tree_sitter.*", "tree_sitter_java", "tree_sitter_typescript", "tree_sitter_c_sharp", "tree_sitter_c", "tree_sitter_cpp", "tree_sitter_go", "tree_sitter_rust_orchard", "tree_sitter_php", "tree_sitter_perl", "tree_sitter_kotlin"]
+module = ["tree_sitter", "tree_sitter.*", "tree_sitter_java", "tree_sitter_typescript", "tree_sitter_c_sharp", "tree_sitter_c", "tree_sitter_cpp", "tree_sitter_go", "tree_sitter_rust_orchard", "tree_sitter_php", "tree_sitter_perl", "tree_sitter_kotlin", "tree_sitter_ruby"]
 ignore_missing_imports = true
 
 # `mcp` is an optional extra (the MCP client transport), lazy-imported; not in

@@ -6,7 +6,7 @@
         "--python",
         ">=3.12",
         "--from",
-        "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,sql,typescript]@latest",
+        "synaptixs-spine[mcp,docs,c,cpp,csharp,go,java,kotlin,perl,php,ruby,sql,typescript]@latest",
         "orchestrator-mcp"
       ]
     }

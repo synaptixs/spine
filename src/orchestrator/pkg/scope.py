@@ -20,7 +20,8 @@ too, but that is the target the extractor resolved to, and calling it is correct
 tables (file-level callables, sibling methods) cannot see. So :class:`Scope` carries ``local``,
 and the file scope is excluded from the test.
 
-Five languages are walked here. Two are excluded, with reasons rather than silence:
+Every walked language is in :data:`WALKERS`; the excluded ones are in :data:`NOT_APPLICABLE`, with
+reasons rather than silence — two of them:
 
 - **Java** — the JLS gives variables and methods separate namespaces (§6.5.7), so ``int send``
   does not shadow ``send()``. A shadowing test would report false positives, not findings.
@@ -629,6 +630,110 @@ def _rust_pattern_names(node: TSNode | None) -> list[TSNode]:
     return out
 
 
+# ---- Ruby -------------------------------------------------------------------
+
+#: Parameter node types whose declared name sits in a ``name`` field.
+_RUBY_NAMED_PARAMS = frozenset(
+    {"optional_parameter", "keyword_parameter", "splat_parameter", "hash_splat_parameter", "block_parameter"}
+)
+#: Parents under which an ``identifier`` is a declaration or a label, never a reference.
+_RUBY_NOT_A_REFERENCE = frozenset(
+    {
+        "method_parameters",
+        "block_parameters",
+        "lambda_parameters",
+        "destructured_parameter",
+        "left_assignment_list",
+        "destructured_left_assignment",
+        "rest_assignment",
+        "exception_variable",
+        "alias",
+        "undef",
+        *_RUBY_NAMED_PARAMS,
+    }
+)
+
+
+def _ruby_param_names(holder: TSNode | None, src: bytes) -> list[str]:
+    if holder is None:
+        return []
+    out: list[str] = []
+    for p in holder.named_children:
+        if p.type == "identifier":
+            out.append(_text(p, src))
+        elif p.type in _RUBY_NAMED_PARAMS:
+            name = p.child_by_field_name("name")
+            if name is not None:
+                out.append(_text(name, src))
+        elif p.type == "destructured_parameter":  # `|item, (x, y)|`
+            out.extend(_ruby_param_names(p, src))
+    return out
+
+
+def _ruby_targets(node: TSNode | None, src: bytes) -> list[str]:
+    """The local names an assignment's left side binds: `x`, `a, b`, `a, *rest`, `(a, b), c`."""
+    if node is None:
+        return []
+    if node.type == "identifier":
+        return [_text(node, src)]
+    if node.type in ("left_assignment_list", "destructured_left_assignment", "rest_assignment"):
+        return [n for c in node.named_children for n in _ruby_targets(c, src)]
+    return []  # `@ivar`, `CONST`, `obj.attr`, `h[k]` — not locals
+
+
+def _same(a: TSNode | None, b: TSNode) -> bool:
+    return a is not None and (a.start_byte, a.end_byte, a.type) == (b.start_byte, b.end_byte, b.type)
+
+
+class _Ruby:
+    """Ruby decides local-or-call *at parse time*: a bare ``foo`` is a local if an assignment to
+    ``foo`` appeared earlier in the scope, and a method call otherwise — even when that assignment
+    never ran. So a local can shadow a call, and Ruby is walked rather than excused.
+
+    Only the bare form is ambiguous. ``foo(1)``, ``foo 1``, ``foo do … end`` and ``self.foo`` are
+    always calls, so the only call shape recorded is an ``identifier`` in a reference position.
+
+    ``def`` is a scope *gate*: a method sees none of its class body's or file's locals. Class and
+    module bodies are therefore not scopes here — their locals land on the file scope, which
+    :meth:`FileScopes.shadowed` excludes, so they never shadow a call inside a method. Blocks and
+    lambdas are scopes: their parameters, and locals first assigned inside them, stay inside.
+    A ``def`` nested in a block that has its own locals is not modelled (the front-end emits no
+    node for a ``def`` inside a block, so no edge can be checked there). ``for`` binds its variable
+    for the loop's own span.
+    """
+
+    scope_nodes = frozenset({"method", "singleton_method", "block", "do_block", "lambda", "for"})
+    call_nodes = frozenset({"identifier"})
+
+    def params(self, node: TSNode, src: bytes) -> Iterable[str]:
+        if node.type == "for":
+            return _ruby_targets(node.child_by_field_name("pattern"), src)
+        return _ruby_param_names(node.child_by_field_name("parameters"), src)
+
+    def declares(self, node: TSNode, src: bytes) -> Iterable[str]:
+        if node.type in ("assignment", "operator_assignment"):
+            return _ruby_targets(node.child_by_field_name("left"), src)
+        if node.type == "exception_variable":  # `rescue => err`
+            return [_text(c, src) for c in node.named_children if c.type == "identifier"]
+        return []
+
+    def callee(self, node: TSNode, src: bytes) -> str:
+        parent = node.parent
+        if parent is None or parent.type in _RUBY_NOT_A_REFERENCE:
+            return ""
+        if parent.type == "call" and _same(parent.child_by_field_name("method"), node):
+            return ""  # `foo(1)` / `x.foo` — always a call, never shadowable
+        if parent.type in ("method", "singleton_method") and _same(parent.child_by_field_name("name"), node):
+            return ""
+        if parent.type in ("assignment", "operator_assignment") and _same(
+            parent.child_by_field_name("left"), node
+        ):
+            return ""
+        if parent.type == "for" and _same(parent.child_by_field_name("pattern"), node):
+            return ""
+        return _text(node, src)
+
+
 # ---- dispatch ---------------------------------------------------------------
 
 #: Languages this module can walk. A language absent here is *not measured*, and the oracle
@@ -644,6 +749,7 @@ WALKERS: dict[str, _Lang] = {
     "c": _C,
     "cpp": _CPP,
     "kotlin": _Kotlin(),
+    "ruby": _Ruby(),
 }
 
 #: Languages excluded on purpose, with the reason, so "no finding" is legible.
@@ -689,6 +795,10 @@ def _parser_for(language: str, suffix: str) -> Any:
         from orchestrator.pkg.kotlin_extractor import _kotlin_parser
 
         return _kotlin_parser()
+    if language == "ruby":
+        from orchestrator.pkg.ruby_extractor import _ruby_parser
+
+        return _ruby_parser()
     raise KeyError(language)
 
 

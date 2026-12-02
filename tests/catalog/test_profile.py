@@ -75,6 +75,33 @@ def test_php_laravel_with_pest(tmp_path: Path) -> None:
     assert prof.test_runner == "pest"
 
 
+def test_ruby_on_rails_with_rspec_from_the_gemfile(tmp_path: Path) -> None:
+    _write(tmp_path, "app/models/user.rb", "class User < ApplicationRecord; end\n")
+    _write(tmp_path, "Gemfile", "source 'https://rubygems.org'\ngem 'rails', '~> 7.1'\n")
+    _write(
+        tmp_path,
+        "Gemfile.lock",
+        "GEM\n  specs:\n    railties (7.1.3)\n    rspec-core (3.13.0)\n    rspec-rails (6.1.0)\n"
+        "    rspec_junit_formatter (0.6.0)\n",
+    )
+    # A Rails app with a React front-end: Rails is what the repository *is*.
+    _write(tmp_path, "package.json", '{"dependencies": {"react": "^18.0.0"}}\n')
+    prof = ProjectProfile.from_repo(tmp_path)
+    assert "ruby" in prof.languages
+    assert prof.framework == "rails"
+    # `rspec_junit_formatter` must not make a Ruby repo read as JUnit.
+    assert prof.test_runner == "rspec"
+
+
+def test_a_plain_ruby_gem_has_no_framework(tmp_path: Path) -> None:
+    _write(tmp_path, "lib/shop.rb", "module Shop; end\n")
+    _write(tmp_path, "Gemfile", "source 'https://rubygems.org'\ngemspec\n")
+    _write(tmp_path, "shop.gemspec", "Gem::Specification.new do |s|\n  s.name = 'shop'\nend\n")
+    prof = ProjectProfile.from_repo(tmp_path)
+    assert "ruby" in prof.languages
+    assert prof.framework is None
+
+
 def test_perl_mojolicious_with_prove(tmp_path: Path) -> None:
     _write(tmp_path, "lib/Shop/Cart.pm", "package Shop::Cart;\n\nsub total { 0 }\n")
     _write(tmp_path, "t/cart.t", "use Test::More;\ndone_testing;\n")
