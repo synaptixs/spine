@@ -620,3 +620,26 @@ def test_a_same_named_method_is_not_a_twin(tmp_path: Path) -> None:
     batch.add_node(Node("py:app.run", NodeKind.FUNCTION, "run", "python", external=True))
     batch.add_edge(Edge("py:client.go", "py:app.run", EdgeKind.CALLS))
     assert _phantom_symbol(batch, tmp_path) == []
+
+
+def test_a_rails_route_reaches_its_controller(tmp_path: Path) -> None:
+    """Rails dispatches to a controller by name: the route's EXPOSES reaches the controller's file."""
+    pytest.importorskip("tree_sitter_ruby")
+    names = [f"c{i}" for i in range(10)]
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "routes.rb").write_text(
+        "Rails.application.routes.draw do\n"
+        + "".join(f"  resources :{n}, only: [:index]\n" for n in names)
+        + "end\n",
+        encoding="utf-8",
+    )
+    ctl = tmp_path / "app" / "controllers"
+    ctl.mkdir(parents=True)
+    for n in names:
+        (ctl / f"{n}_controller.rb").write_text(
+            'require "json"\nrequire "set"\nrequire "csv"\n\n'
+            f"class {n.capitalize()}Controller\n  def index\n  end\nend\n",
+            encoding="utf-8",
+        )
+    report = verify_batch(RepoCodeExtractor().extract(tmp_path), tmp_path)
+    assert "orphan-rate" not in {i.check for i in report.errors}, [i.message for i in report.issues]

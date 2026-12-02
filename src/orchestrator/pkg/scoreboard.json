@@ -808,22 +808,28 @@
         "ruby": {
           "edges": {
             "CALLS": {
-              "emitted": 40,
-              "expected": 43,
+              "emitted": 43,
+              "expected": 46,
               "known_gaps": 3,
-              "matched": 40
+              "matched": 43
             },
             "CONTAINS": {
-              "emitted": 77,
-              "expected": 77,
+              "emitted": 127,
+              "expected": 127,
               "known_gaps": 0,
-              "matched": 77
+              "matched": 127
+            },
+            "EXPOSES": {
+              "emitted": 22,
+              "expected": 22,
+              "known_gaps": 0,
+              "matched": 22
             },
             "IMPLEMENTS": {
-              "emitted": 5,
-              "expected": 5,
+              "emitted": 17,
+              "expected": 17,
               "known_gaps": 0,
-              "matched": 5
+              "matched": 17
             },
             "IMPORTS": {
               "emitted": 2,
@@ -833,23 +839,29 @@
             }
           },
           "nodes": {
-            "Function": {
-              "emitted": 54,
-              "expected": 54,
+            "Endpoint": {
+              "emitted": 26,
+              "expected": 26,
               "known_gaps": 0,
-              "matched": 54
+              "matched": 26
+            },
+            "Function": {
+              "emitted": 80,
+              "expected": 80,
+              "known_gaps": 0,
+              "matched": 80
             },
             "Module": {
-              "emitted": 17,
-              "expected": 17,
+              "emitted": 39,
+              "expected": 39,
               "known_gaps": 0,
-              "matched": 17
+              "matched": 39
             },
             "Type": {
-              "emitted": 21,
-              "expected": 21,
+              "emitted": 43,
+              "expected": 43,
               "known_gaps": 0,
-              "matched": 21
+              "matched": 43
             }
           }
         },

@@ -1,0 +1,235 @@
+{
+  "language": "ruby",
+  "case": "rails_routes_refused",
+  "why": "What P3 emits nothing for (D10, D28), each with a tempting reading: `mount` (an engine's own routes), the routes a `concern` adds, routes inside a lambda constraint (`constraints(->(req) {...})`, and a `with_options` holding one), a computed path, `match via: :all` (no ANY), a gem macro (`devise_for`), a computed `only:`, and an engine's `routes.draw`, mounted at a prefix the source does not fix. A Rack app or a proc handler is an endpoint with no EXPOSES (D27).",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:config/routes.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:engines/billing/config/routes.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/controllers/tickets_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/controllers/notes_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/controllers/beta_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/controllers/feed_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/controllers/reports_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:engines/billing/app/controllers/billing/invoices_controller.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:TicketsController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:NotesController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:BetaController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:FeedController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:ReportsController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Billing",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Billing::InvoicesController",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:TicketsController#show",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:NotesController#index",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:BetaController#home",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:FeedController#show",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:ReportsController#index",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:Billing::InvoicesController#index",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:endpoint:GET /tickets/{id}",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /rack",
+      "kind": "Endpoint"
+    },
+    {
+      "id": "rb:endpoint:GET /proc",
+      "kind": "Endpoint"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:config/routes.rb",
+      "dst": "rb:Rails",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:engines/billing/config/routes.rb",
+      "dst": "rb:Billing::Engine",
+      "kind": "CALLS"
+    },
+    {
+      "src": "rb:app/controllers/tickets_controller.rb",
+      "dst": "rb:TicketsController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:TicketsController",
+      "dst": "rb:TicketsController#show",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/notes_controller.rb",
+      "dst": "rb:NotesController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:NotesController",
+      "dst": "rb:NotesController#index",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/beta_controller.rb",
+      "dst": "rb:BetaController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:BetaController",
+      "dst": "rb:BetaController#home",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/feed_controller.rb",
+      "dst": "rb:FeedController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:FeedController",
+      "dst": "rb:FeedController#show",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/controllers/reports_controller.rb",
+      "dst": "rb:ReportsController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:ReportsController",
+      "dst": "rb:ReportsController#index",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:engines/billing/app/controllers/billing/invoices_controller.rb",
+      "dst": "rb:Billing::InvoicesController",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Billing::InvoicesController",
+      "dst": "rb:Billing::InvoicesController#index",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:engines/billing/app/controllers/billing/invoices_controller.rb",
+      "dst": "rb:Billing",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:endpoint:GET /tickets/{id}",
+      "dst": "rb:TicketsController#show",
+      "kind": "EXPOSES"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /tickets/{ticket_id}/notes",
+        "dst": "rb:NotesController#index",
+        "kind": "EXPOSES"
+      },
+      "why": "a concern's routes are not read (D10)."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /beta",
+        "dst": "rb:BetaController#home",
+        "kind": "EXPOSES"
+      },
+      "why": "inside a lambda constraint (D10)."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /feed",
+        "dst": "rb:FeedController#show",
+        "kind": "EXPOSES"
+      },
+      "why": "inside a `with_options` holding a lambda constraint (D10)."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /reports",
+        "dst": "rb:ReportsController#index",
+        "kind": "EXPOSES"
+      },
+      "why": "`only: ONLY_ACTIONS` is computed: no action is emitted."
+    },
+    {
+      "edge": {
+        "src": "rb:endpoint:GET /invoices",
+        "dst": "rb:Billing::InvoicesController#index",
+        "kind": "EXPOSES"
+      },
+      "why": "an engine's routes have an unknown mount prefix (D28)."
+    }
+  ],
+  "excluded": [
+    "`mount`, `devise_for`, the computed path and `via: :all` produce no endpoint at all; an emitted one would show as an unlabelled node and cost precision.",
+    "`rb:Rails` and `rb:Billing::Engine` are external: the CALLS edges to them count."
+  ],
+  "open_questions": []
+}

@@ -52,6 +52,11 @@ file is parsed (:mod:`orchestrator.pkg.ruby_calls`); the calls are resolved in :
 every class, method and mixin in the repository is known. What resolves becomes a ``CALLS`` edge; what
 does not goes on :attr:`RubyExtractor.unbound_member_calls`, the side list, never the graph. The rules
 are in that module's docstring.
+
+**Routes (P3, D24–D28).** ``config/routes.rb`` and the files its ``draw`` calls reach are kept while
+the repository is walked and read in :meth:`finalize` (:mod:`orchestrator.pkg.rails_routes`): an
+``Endpoint`` per route, ``EXPOSES`` to the controller action found through the same lookup order calls
+use. What it does not read is counted in :attr:`RubyExtractor.route_gaps`.
 """
 
 from __future__ import annotations
@@ -63,6 +68,7 @@ from typing import TYPE_CHECKING, Any
 
 from orchestrator.pkg.extractor import rel_module_name
 from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
+from orchestrator.pkg.rails_routes import RoutesReader, controller_type, emit_routes
 from orchestrator.pkg.ruby_calls import CallResolver, CallSite, Mixin, scan_method, scan_top_level
 from orchestrator.pkg.unbound import UnboundCall, sort_key
 
@@ -155,6 +161,8 @@ class RubyExtractor:
         self.unbound_member_calls: list[UnboundCall] = []
         #: How many calls took each shape in the last ``finalize`` — a measurement, never facts.
         self.call_shapes: dict[str, int] = {}
+        #: Route DSL the last ``finalize`` did not read, by kind (D10) — a side-channel, never facts.
+        self.route_gaps: dict[str, int] = {}
 
     def _reset_calls(self) -> None:
         self._sites: list[CallSite] = []
@@ -168,6 +176,8 @@ class RubyExtractor:
         #: Value constants (``MAX = 10``) by full name: a call on one is never a call on a class.
         self._values: set[str] = set()
         self._seq = 0
+        #: ``config/routes.rb`` and ``config/routes/*.rb`` sources, read in ``finalize`` (D28).
+        self._route_sources: dict[str, bytes] = {}
 
     def prepare(self, root: Path, paths: list[Path]) -> None:
         """Start a run clean: nothing from a previous repository may leak into this one."""
@@ -178,6 +188,7 @@ class RubyExtractor:
         self._reset_calls()
         self.unbound_member_calls = []
         self.call_shapes = {}
+        self.route_gaps = {}
 
     def module_name(self, path: Path, root: Path) -> str:
         return rel_module_name(path, root)
@@ -196,6 +207,9 @@ class RubyExtractor:
         self._walk(tree.root_node.named_children, ctx)
         _emit_requires(tree.root_node, ctx)
         self._sites += scan_top_level(tree.root_node, rel=rel, source=source, module_id=module_id)
+        parts = PurePosixPath(rel).parts
+        if parts[-2:] == ("config", "routes.rb") or parts[-3:-1] == ("config", "routes"):
+            self._route_sources[rel] = source
         return batch
 
     # ---- whole-repository pass -----------------------------------------------------------------
@@ -209,7 +223,7 @@ class RubyExtractor:
         does not exist yet when the superclass is evaluated). Nothing declared: an external
         ``Type`` named as written.
         """
-        if not self._pending and not self._declared_in and not self._sites:
+        if not self._pending and not self._declared_in and not self._sites and not self._route_sources:
             return batch
         declared = {
             n.id for n in batch.nodes if n.kind is NodeKind.TYPE and n.grounded and n.language == "ruby"
@@ -244,20 +258,6 @@ class RubyExtractor:
                 superclasses.setdefault(ref.src, set()).add(target)
             else:
                 mixins.setdefault(ref.src, []).append(Mixin(ref.kind, target, ref.provenance.file, ref.order))
-        self._emit_calls(out, declared, superclasses, mixins)
-        out.walk_health = batch.walk_health
-        self._pending = []
-        self._declared_in = {}
-        self._reset_calls()
-        return out
-
-    def _emit_calls(
-        self,
-        out: FactBatch,
-        declared: set[str],
-        superclasses: dict[str, set[str]],
-        mixins: dict[str, list[Mixin]],
-    ) -> None:
         resolver = CallResolver(
             declared=declared,
             modules=self._module_types,
@@ -267,6 +267,15 @@ class RubyExtractor:
             mixins=mixins,
             values=self._values,
         )
+        self._emit_calls(out, resolver)
+        self._emit_routes(out, declared, resolver)
+        out.walk_health = batch.walk_health
+        self._pending = []
+        self._declared_in = {}
+        self._reset_calls()
+        return out
+
+    def _emit_calls(self, out: FactBatch, resolver: CallResolver) -> None:
         for site in self._sites:
             hit = resolver.resolve(site)
             if hit is None:
@@ -277,6 +286,19 @@ class RubyExtractor:
             out.add_edge(Edge(site.caller, target, EdgeKind.CALLS, Provenance(site.rel, site.line)))
         self.unbound_member_calls = sorted(set(resolver.unbound), key=sort_key)
         self.call_shapes = resolver.shapes
+
+    def _emit_routes(self, out: FactBatch, declared: set[str], resolver: CallResolver) -> None:
+        reader = RoutesReader(self._route_sources, _ruby_parser().parse)
+        reader.read()
+
+        def handler(controller: str, action: str) -> str | None:
+            type_id = controller_type(controller)
+            if type_id not in declared:
+                return None
+            return resolver.lookup(resolver.order(type_id, False), action)[1]
+
+        emit_routes(reader.routes, out, handler, reader.gaps)
+        self.route_gaps = reader.gaps
 
     # ---- declarations ---------------------------------------------------------------------------
 

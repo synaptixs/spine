@@ -244,7 +244,8 @@ def _check_phantom_symbols(batch: FactBatch) -> list[VerifyIssue]:
 # Python, Java and the rest load by import, and counting an inherited class there would let a
 # broken import resolver hide behind inheritance that resolved anyway.
 _REACHED_BY_CONSTANT = frozenset({"ruby"})
-_CONSTANT_REFERENCE_EDGES = (EdgeKind.IMPLEMENTS, EdgeKind.CALLS)
+#: A route reaches its controller the same way (ruby-rails-support P3): Rails dispatches to it by name.
+_CONSTANT_REFERENCE_EDGES = (EdgeKind.IMPLEMENTS, EdgeKind.CALLS, EdgeKind.EXPOSES)
 
 
 def _check_rates(batch: FactBatch, nodes: dict[str, Node]) -> list[VerifyIssue]:

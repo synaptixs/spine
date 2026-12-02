@@ -145,7 +145,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `gradle` | ✓ | · | · | · | · | · | · | · |
-| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · |
 | `sql` | ✓ | · | ✓ | ✓ | · | ✓ | · | · |
 
 **Edges**
@@ -165,7 +165,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | ✓ | · | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | ✓ |
 | `gradle` | ✓ | · | · | · | · | · | · | · | · | · | · | · |
-| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | · | · | · | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | · | · | · | · |
 | `sql` | · | ✓ | ✓ | · | ✓ | ✓ | · | · | ✓ | · | · | · |
 
 Read a `·` as *this front-end has no code that emits that kind* — not as *your repo
@@ -266,7 +266,7 @@ flowchart LR
   | C++ | ✅ classes/namespaces/inheritance | `pip install 'synaptixs-spine[cpp]'` |
   | Go | ✅ + interface satisfaction (`IMPLEMENTS`) | `pip install 'synaptixs-spine[go]'` |
   | PHP | ✅ + call graph (traits as `IMPLEMENTS`; `$this`/`self`/`parent`/`new`/static-call resolution, incl. typed receivers) + Laravel/Slim/Symfony routes + Eloquent/Doctrine entities | `pip install 'synaptixs-spine[php]'` |
-  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) + call graph (calls on `self` through Ruby's own lookup order — prepends, the class, includes, the superclass; constant receivers through `Module.nesting`; `Const.new` and an undeclared class method as `CALLS` to the `Type`; `super`; top-level and RSpec block code called from its file; untyped receivers and `send` on the untraced side list, never edges) | `pip install 'synaptixs-spine[ruby]'` |
+  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) + call graph (calls on `self` through Ruby's own lookup order — prepends, the class, includes, the superclass; constant receivers through `Module.nesting`; `Const.new` and an undeclared class method as `CALLS` to the `Type`; `super`; top-level and RSpec block code called from its file; untyped receivers and `send` on the untraced side list, never edges) + **Rails routes** (`config/routes.rb` and its `draw` files: `resources`/`resource` expanded to their standard actions, nesting and `shallow`, `namespace`/`scope`/`member`/`collection`/`root`, every verb form — `Endpoint`+`EXPOSES` to the action, found through the controller's lookup order, so an inherited action counts; `{id}` path parameters; `mount`, concerns, lambda constraints and engines counted, never guessed) | `pip install 'synaptixs-spine[ruby]'` |
   | Perl | ✅ comprehension + call graph + routes + data layer (every `package`/5.38 `class` is its own `Type`; inheritance across its five spellings as `IMPLEMENTS`; `$self->`/`SUPER::`/qualified/bare `CALLS` incl. a typed-receiver rule; Mojolicious/Mojolicious::Lite/Dancer2 routes as `Endpoint`+`EXPOSES`; DBIx::Class `__PACKAGE__->table(...)` as `Entity`, `add_columns` as `Field`, `belongs_to`/`has_many`/`might_have`/`has_one` as `REFERENCES`) | `pip install 'synaptixs-spine[perl]'` |
 
   Java lifts JAX-RS / Jakarta REST resource methods into `Endpoint` nodes with
@@ -342,6 +342,13 @@ flowchart LR
   come from the spec file's `Module`. An untyped receiver (`order.lines`), `send`/`public_send`/
   `method(:m)` and a value constant (`MAX_ITEMS.times`) are never edges: they are listed as untraced
   calls, which `blast_radius` reports beside the callers it found.
+
+  Rails routes are `Endpoint` nodes (`rb:endpoint:GET /api/v1/statuses/{status_id}/favourite`) with
+  `EXPOSES` to the controller action, so a controller method's blast radius includes the HTTP routes
+  that reach it. Only `config/routes.rb` drawn by `Rails.application` and the files its `draw` calls
+  reach are read, under their enclosing scope; a route whose handler is not a Ruby method (a redirect, a
+  Rack app, a template-only action) is an endpoint with no `EXPOSES`, and the first definition of a
+  verb and path wins, as in Rails's router.
 
   Perl's `Module` is always **path-keyed** (`perl:lib/Shop/Cart.pm`) — unlike a
   namespace-keyed language, a Perl file has no single reliable namespace of its own (it

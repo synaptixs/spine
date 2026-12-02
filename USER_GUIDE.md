@@ -253,7 +253,8 @@ is: `orchestrator understand .` → commit `episteme/`, then re-run whenever the
 > Go, Rust, PHP, Perl, Kotlin, Ruby and SQL. Install the matching [SETUP extras](SETUP.md#optional-extras).
 > Ruby reads `.rb`/`.rake`/`.gemspec`/`.ru` (structure, mixins, `require`s and calls; an untyped
 > receiver such as `order.lines` is listed as untraced, never guessed) and skips `db/migrate` and
-> `db/post_migrate` by name — `pkg extract` prints how many.
+> `db/post_migrate` by name — `pkg extract` prints how many. A Rails app's `config/routes.rb` (and every
+> file its `draw` calls reach) becomes `Endpoint` nodes linked to their controller actions.
 > Rust comprehension reads Cargo target and semantic module identities without running Cargo;
 > Rust code generation and build/test execution are a later phase.
 > Kotlin reads `.kt` only — a `.kts` Gradle script is a build DSL, not source, so it gets a
