@@ -28,7 +28,7 @@ docs · **n/a** out of category
 
 ---
 
-| Capability | **Spine 3.74.1** | CodeGraph | Graphify | GitNexus | Serena | Joern | Sourcegraph | OpenHands | Devin |
+| Capability | **Spine 3.75.0** | CodeGraph | Graphify | GitNexus | Serena | Joern | Sourcegraph | OpenHands | Devin |
 |---|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|:--:|
 | **LAYER A — CODE INTELLIGENCE** |
 | Deterministic, no-LLM extraction | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ➖ | ➖ |
@@ -312,5 +312,5 @@ and interactive visualization was first read as a deliberate design choice rathe
 the choice is real, but it is not the capability.
 
 **Still genuinely behind:** adoption, by orders of magnitude, and language breadth against the
-largest graph-only tools (14 front-ends against ~21–40 — see ¹⁵ for what is and is not
+largest graph-only tools (15 front-ends against ~21–40 — see ¹⁵ for what is and is not
 comparable). Neither is disputed, and neither is what this matrix is for.
