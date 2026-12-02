@@ -57,6 +57,10 @@ are in that module's docstring.
 the repository is walked and read in :meth:`finalize` (:mod:`orchestrator.pkg.rails_routes`): an
 ``Endpoint`` per route, ``EXPOSES`` to the controller action found through the same lookup order calls
 use. What it does not read is counted in :attr:`RubyExtractor.route_gaps`.
+
+**Data layer (P4, D29–D32).** ActiveRecord models become ``Entity`` nodes with ``REFERENCES`` for their
+associations, and ``db/schema.rb`` becomes ``sql:<table>`` entities (:mod:`orchestrator.pkg.rails_orm`),
+which ``link_data_layer`` reconciles. What is not read is counted in :attr:`RubyExtractor.orm_gaps`.
 """
 
 from __future__ import annotations
@@ -66,10 +70,12 @@ from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any
 
+from orchestrator.pkg import rails_orm
 from orchestrator.pkg.extractor import rel_module_name
 from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
 from orchestrator.pkg.rails_routes import RoutesReader, controller_type, emit_routes
 from orchestrator.pkg.ruby_calls import CallResolver, CallSite, Mixin, scan_method, scan_top_level
+from orchestrator.pkg.schema import sql_source_to_facts
 from orchestrator.pkg.unbound import UnboundCall, sort_key
 
 if TYPE_CHECKING:
@@ -163,6 +169,8 @@ class RubyExtractor:
         self.call_shapes: dict[str, int] = {}
         #: Route DSL the last ``finalize`` did not read, by kind (D10) — a side-channel, never facts.
         self.route_gaps: dict[str, int] = {}
+        #: Associations and schema statements the last ``finalize`` did not read (D10) — never facts.
+        self.orm_gaps: dict[str, int] = {}
 
     def _reset_calls(self) -> None:
         self._sites: list[CallSite] = []
@@ -178,6 +186,16 @@ class RubyExtractor:
         self._seq = 0
         #: ``config/routes.rb`` and ``config/routes/*.rb`` sources, read in ``finalize`` (D28).
         self._route_sources: dict[str, bytes] = {}
+        #: P4 state: association calls in class bodies, literal ``self.table_name``, abstract classes, and
+        #: every ``db/schema.rb`` source.
+        self._associations: list[rails_orm.Association] = []
+        self._table_names: dict[str, str] = {}
+        #: Modules with a literal ``def self.table_name_prefix; "x_"; end`` — Rails prefixes the default
+        #: table of every model nested in one.
+        self._table_prefixes: dict[str, str] = {}
+        self._abstract: set[str] = set()
+        self._schemas: dict[str, bytes] = {}
+        self._orm_gaps: dict[str, int] = dict.fromkeys(rails_orm.GAPS, 0)
 
     def prepare(self, root: Path, paths: list[Path]) -> None:
         """Start a run clean: nothing from a previous repository may leak into this one."""
@@ -189,6 +207,7 @@ class RubyExtractor:
         self.unbound_member_calls = []
         self.call_shapes = {}
         self.route_gaps = {}
+        self.orm_gaps = {}
 
     def module_name(self, path: Path, root: Path) -> str:
         return rel_module_name(path, root)
@@ -210,6 +229,8 @@ class RubyExtractor:
         parts = PurePosixPath(rel).parts
         if parts[-2:] == ("config", "routes.rb") or parts[-3:-1] == ("config", "routes"):
             self._route_sources[rel] = source
+        if parts[-2:] == ("db", "schema.rb"):
+            self._schemas[rel] = source
         return batch
 
     # ---- whole-repository pass -----------------------------------------------------------------
@@ -223,7 +244,14 @@ class RubyExtractor:
         does not exist yet when the superclass is evaluated). Nothing declared: an external
         ``Type`` named as written.
         """
-        if not self._pending and not self._declared_in and not self._sites and not self._route_sources:
+        if (
+            not self._pending
+            and not self._declared_in
+            and not self._sites
+            and not self._route_sources
+            and not self._schemas
+            and not self._associations
+        ):
             return batch
         declared = {
             n.id for n in batch.nodes if n.kind is NodeKind.TYPE and n.grounded and n.language == "ruby"
@@ -269,6 +297,7 @@ class RubyExtractor:
         )
         self._emit_calls(out, resolver)
         self._emit_routes(out, declared, resolver)
+        self._emit_data_layer(out, declared, superclasses)
         out.walk_health = batch.walk_health
         self._pending = []
         self._declared_in = {}
@@ -300,6 +329,37 @@ class RubyExtractor:
         emit_routes(reader.routes, out, handler, reader.gaps)
         self.route_gaps = reader.gaps
 
+    def _emit_data_layer(self, out: FactBatch, declared: set[str], superclasses: dict[str, set[str]]) -> None:
+        gaps = self._orm_gaps
+        model_tables = rails_orm.models(
+            declared,
+            self._module_types,
+            superclasses,
+            self._abstract,
+            self._table_names,
+            self._table_prefixes,
+        )
+        nodes = {n.id: n for n in out.nodes}
+        rails_orm.emit_models(
+            out,
+            model_tables,
+            self._associations,
+            declared=declared,
+            abstract=self._abstract,
+            provenance=lambda type_id: nodes[type_id].provenance if type_id in nodes else None,
+            gaps=gaps,
+        )
+        parse = _ruby_parser().parse
+        for rel, source in sorted(self._schemas.items()):
+            facts = sql_source_to_facts(
+                rails_orm.read_schema(source, rel, parse, gaps), module_id=f"rb:{rel}"
+            )
+            for node in facts.nodes:
+                out.add_node(node)
+            for edge in facts.edges:
+                out.add_edge(edge)
+        self.orm_gaps = gaps
+
     # ---- declarations ---------------------------------------------------------------------------
 
     def _walk(self, nodes: list[TSNode], ctx: _Ctx) -> None:
@@ -324,11 +384,17 @@ class RubyExtractor:
                     self._emit_method(node, ctx, singleton=True)
             elif kind == "call":
                 self._visit_call(node, ctx)
+            elif kind == "identifier" and ctx.definee is not None and not ctx.singleton:
+                # A bare `primary_abstract_class` parses as an identifier, not a call.
+                if _text(node, ctx.source) == "primary_abstract_class":
+                    self._abstract.add(ctx.definee)
             elif kind == "assignment":
                 left = node.child_by_field_name("left")
                 if left is not None and left.type == "constant":
                     name = _text(left, ctx.source)
                     self._values.add(f"rb:{ctx.nesting[-1]}::{name}" if ctx.nesting else f"rb:{name}")
+                elif left is not None and left.type == "call" and ctx.definee is not None:
+                    self._class_setting(left, node.child_by_field_name("right"), ctx)
             elif kind in _TRANSPARENT:
                 self._walk(node.named_children, ctx)
 
@@ -384,6 +450,12 @@ class RubyExtractor:
         ctx.batch.add_edge(Edge(owner, fid, EdgeKind.CONTAINS, Provenance(ctx.rel, line)))
         side = singleton and ctx.definee is not None
         self._methods.setdefault((owner, side), {}).setdefault(name, fid)
+        if side and name == "table_name_prefix" and ctx.definee is not None:
+            body = node.child_by_field_name("body")
+            statements = body.named_children if body is not None else []
+            prefix = _literal_name(statements[0], ctx.source) if len(statements) == 1 else ""
+            if prefix:
+                self._table_prefixes[ctx.definee] = prefix
         self._sites += scan_method(
             node,
             caller=fid,
@@ -395,11 +467,36 @@ class RubyExtractor:
             nesting=ctx.nesting,
         )
 
+    def _class_setting(self, left: TSNode, right: TSNode | None, ctx: _Ctx) -> None:
+        """``self.table_name = "people"`` and ``self.abstract_class = true`` in a class body (D31)."""
+        receiver = left.child_by_field_name("receiver")
+        setting = _text(left.child_by_field_name("method"), ctx.source)
+        if ctx.definee is None or receiver is None or receiver.type != "self" or right is None:
+            return
+        if setting == "table_name":
+            table = _literal_name(right, ctx.source)
+            if table:
+                self._table_names[ctx.definee] = table
+        elif setting == "abstract_class" and right.type == "true":
+            self._abstract.add(ctx.definee)
+
     def _visit_call(self, node: TSNode, ctx: _Ctx) -> None:
         method = _text(node.child_by_field_name("method"), ctx.source)
         receiver = node.child_by_field_name("receiver")
         args = node.child_by_field_name("arguments")
         line = node.start_point[0] + 1
+        if receiver is None and ctx.definee is not None and not ctx.singleton:
+            if method == "primary_abstract_class":
+                self._abstract.add(ctx.definee)
+            elif method in rails_orm.ASSOCIATIONS and args is not None:
+                if ctx.definee in self._module_types:
+                    self._orm_gaps["in_module"] += 1
+                else:
+                    assoc = rails_orm.read_association(
+                        node, ctx.source, owner=ctx.definee, macro=method, rel=ctx.rel, gaps=self._orm_gaps
+                    )
+                    if assoc is not None:
+                        self._associations.append(assoc)
         if receiver is None and ctx.definee is not None and args is not None:
             if method in _MIXINS:
                 for arg in args.named_children:

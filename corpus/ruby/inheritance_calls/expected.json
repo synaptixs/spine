@@ -99,6 +99,10 @@
     {
       "id": "rb:Record#mark",
       "kind": "Function"
+    },
+    {
+      "id": "rb:entity:Record",
+      "kind": "Entity"
     }
   ],
   "edges": [
@@ -326,6 +330,8 @@
       "why": "an unresolved instance call is never 'call the type': that policy (D20) is for a constant receiver only."
     }
   ],
-  "excluded": [],
+  "excluded": [
+    "`rb:entity:Record` is labelled since P4: `Record < ActiveRecord::Base` is a model (D31)."
+  ],
   "open_questions": []
 }

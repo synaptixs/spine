@@ -145,7 +145,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `gradle` | ✓ | · | · | · | · | · | · | · |
-| `ruby` | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · |
 | `sql` | ✓ | · | ✓ | ✓ | · | ✓ | · | · |
 
 **Edges**
@@ -165,7 +165,7 @@ a variable yields no edge, because a wrong edge is worse than an absent one.
 | `perl` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | ✓ | · | · | · |
 | `kotlin` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | · | · | ✓ |
 | `gradle` | ✓ | · | · | · | · | · | · | · | · | · | · | · |
-| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | · | · | · | · |
+| `ruby` | ✓ | ✓ | ✓ | ✓ | · | · | ✓ | · | ✓ | · | · | · |
 | `sql` | · | ✓ | ✓ | · | ✓ | ✓ | · | · | ✓ | · | · | · |
 
 Read a `·` as *this front-end has no code that emits that kind* — not as *your repo
@@ -266,7 +266,7 @@ flowchart LR
   | C++ | ✅ classes/namespaces/inheritance | `pip install 'synaptixs-spine[cpp]'` |
   | Go | ✅ + interface satisfaction (`IMPLEMENTS`) | `pip install 'synaptixs-spine[go]'` |
   | PHP | ✅ + call graph (traits as `IMPLEMENTS`; `$this`/`self`/`parent`/`new`/static-call resolution, incl. typed receivers) + Laravel/Slim/Symfony routes + Eloquent/Doctrine entities | `pip install 'synaptixs-spine[php]'` |
-  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) + call graph (calls on `self` through Ruby's own lookup order — prepends, the class, includes, the superclass; constant receivers through `Module.nesting`; `Const.new` and an undeclared class method as `CALLS` to the `Type`; `super`; top-level and RSpec block code called from its file; untyped receivers and `send` on the untraced side list, never edges) + **Rails routes** (`config/routes.rb` and its `draw` files: `resources`/`resource` expanded to their standard actions, nesting and `shallow`, `namespace`/`scope`/`member`/`collection`/`root`, every verb form — `Endpoint`+`EXPOSES` to the action, found through the controller's lookup order, so an inherited action counts; `{id}` path parameters; `mount`, concerns, lambda constraints and engines counted, never guessed) | `pip install 'synaptixs-spine[ruby]'` |
+  | Ruby | ✅ comprehension (a class/module is one `Type` per constant, reopened classes included; `#`/`.` method ids; literal `attr_*` fields; superclass and `include`/`extend`/`prepend` as `IMPLEMENTS`; literal `require`/`require_relative` as `IMPORTS`; migrations skipped by name) + call graph (calls on `self` through Ruby's own lookup order — prepends, the class, includes, the superclass; constant receivers through `Module.nesting`; `Const.new` and an undeclared class method as `CALLS` to the `Type`; `super`; top-level and RSpec block code called from its file; untyped receivers and `send` on the untraced side list, never edges) + **Rails routes** (`config/routes.rb` and its `draw` files: `resources`/`resource` expanded to their standard actions, nesting and `shallow`, `namespace`/`scope`/`member`/`collection`/`root`, every verb form — `Endpoint`+`EXPOSES` to the action, found through the controller's lookup order, so an inherited action counts; `{id}` path parameters; `mount`, concerns, lambda constraints and engines counted, never guessed) + **data layer** (an ActiveRecord model — a class whose in-repo superclass chain reaches `ActiveRecord::Base`, abstract ones excluded, STI included — is an `Entity` named by its table; `belongs_to`/`has_many`/`has_one`/`has_and_belongs_to_many` as `REFERENCES`; `db/schema.rb` tables, columns and `add_foreign_key` as `sql:` entities that `link_data_layer` reconciles the models onto; `through:`, `polymorphic: true`, concerns and serializers' look-alike DSL counted, never guessed) | `pip install 'synaptixs-spine[ruby]'` |
   | Perl | ✅ comprehension + call graph + routes + data layer (every `package`/5.38 `class` is its own `Type`; inheritance across its five spellings as `IMPLEMENTS`; `$self->`/`SUPER::`/qualified/bare `CALLS` incl. a typed-receiver rule; Mojolicious/Mojolicious::Lite/Dancer2 routes as `Endpoint`+`EXPOSES`; DBIx::Class `__PACKAGE__->table(...)` as `Entity`, `add_columns` as `Field`, `belongs_to`/`has_many`/`might_have`/`has_one` as `REFERENCES`) | `pip install 'synaptixs-spine[perl]'` |
 
   Java lifts JAX-RS / Jakarta REST resource methods into `Endpoint` nodes with

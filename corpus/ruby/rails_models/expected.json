@@ -1,0 +1,439 @@
+{
+  "language": "ruby",
+  "case": "rails_models",
+  "why": "P4 (§3.4, D29–D32): a model is a class whose in-repo superclass chain reaches `ActiveRecord::Base` — `ApplicationRecord` itself is abstract (`primary_abstract_class`) and is not one; the STI subclass `BotAccount` is. Each model is an `Entity` parallel to its `Type`. `belongs_to`/`has_many`/`has_one`/`has_and_belongs_to_many` are `REFERENCES` from the declaring model, the target inferred from the association name or taken from `class_name:`, resolved through the model's nesting (`Report` inside `Admin::ActionLog` is `Admin::Report`). `has_many … as:` names its target (D32). A literal `class_name:` the repo does not declare is an external entity (D29). `belongs_to … polymorphic: true` is nothing. `db/schema.rb` becomes `sql:<table>` entities with their columns (`t.timestamps` is two) and `add_foreign_key` as `REFERENCES` (D30).",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:ApplicationRecord",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Account",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:BotAccount",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Status",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:User",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Notification",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Tag",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::ActionLog",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin::Report",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Admin",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:app/models/account.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/admin/action_log.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/admin/report.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/application_record.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/bot_account.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/notification.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/status.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/tag.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/user.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:db/schema.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:entity:Account",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:BotAccount",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Status",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:User",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Notification",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Tag",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Admin::ActionLog",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Admin::Report",
+      "kind": "Entity"
+    },
+    {
+      "id": "sql:accounts",
+      "kind": "Entity"
+    },
+    {
+      "id": "sql:accounts.username",
+      "kind": "Field"
+    },
+    {
+      "id": "sql:accounts.moved_to_account_id",
+      "kind": "Field"
+    },
+    {
+      "id": "sql:accounts.created_at",
+      "kind": "Field"
+    },
+    {
+      "id": "sql:accounts.updated_at",
+      "kind": "Field"
+    },
+    {
+      "id": "sql:statuses",
+      "kind": "Entity"
+    },
+    {
+      "id": "sql:statuses.text",
+      "kind": "Field"
+    },
+    {
+      "id": "sql:statuses.account_id",
+      "kind": "Field"
+    },
+    {
+      "id": "sql:statuses.reblog_of_id",
+      "kind": "Field"
+    },
+    {
+      "id": "sql:people",
+      "kind": "Entity"
+    },
+    {
+      "id": "sql:people.account_id",
+      "kind": "Field"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:app/models/application_record.rb",
+      "dst": "rb:ApplicationRecord",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:ApplicationRecord",
+      "dst": "rb:ActiveRecord::Base",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/account.rb",
+      "dst": "rb:Account",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Account",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/bot_account.rb",
+      "dst": "rb:BotAccount",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:BotAccount",
+      "dst": "rb:Account",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/status.rb",
+      "dst": "rb:Status",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Status",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/user.rb",
+      "dst": "rb:User",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:User",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/notification.rb",
+      "dst": "rb:Notification",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Notification",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/tag.rb",
+      "dst": "rb:Tag",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Tag",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/admin/action_log.rb",
+      "dst": "rb:Admin::ActionLog",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::ActionLog",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/admin/report.rb",
+      "dst": "rb:Admin::Report",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Admin::Report",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/admin/action_log.rb",
+      "dst": "rb:Admin",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:app/models/admin/report.rb",
+      "dst": "rb:Admin",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:db/schema.rb",
+      "dst": "sql:accounts",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:accounts",
+      "dst": "sql:accounts.username",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:accounts",
+      "dst": "sql:accounts.moved_to_account_id",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:accounts",
+      "dst": "sql:accounts.created_at",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:accounts",
+      "dst": "sql:accounts.updated_at",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:db/schema.rb",
+      "dst": "sql:statuses",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:statuses",
+      "dst": "sql:statuses.text",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:statuses",
+      "dst": "sql:statuses.account_id",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:statuses",
+      "dst": "sql:statuses.reblog_of_id",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:db/schema.rb",
+      "dst": "sql:people",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:people",
+      "dst": "sql:people.account_id",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:statuses",
+      "dst": "sql:accounts",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "sql:statuses",
+      "dst": "sql:statuses",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "sql:people",
+      "dst": "sql:accounts",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Account",
+      "dst": "rb:entity:Status",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Account",
+      "dst": "rb:entity:User",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Account",
+      "dst": "rb:entity:Notification",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Account",
+      "dst": "rb:entity:Account",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Account",
+      "dst": "rb:entity:Tag",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Status",
+      "dst": "rb:entity:Account",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Status",
+      "dst": "rb:entity:Status",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Status",
+      "dst": "rb:entity:Doorkeeper::Application",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:User",
+      "dst": "rb:entity:Account",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Admin::ActionLog",
+      "dst": "rb:entity:Account",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Admin::ActionLog",
+      "dst": "rb:entity:Admin::Report",
+      "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:entity:Tag",
+      "dst": "rb:entity:Account",
+      "kind": "REFERENCES"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:entity:Admin::ActionLog",
+        "dst": "rb:entity:Report",
+        "kind": "REFERENCES"
+      },
+      "why": "`Report` resolves through the model's nesting to `Admin::Report`."
+    },
+    {
+      "edge": {
+        "src": "rb:entity:Notification",
+        "dst": "rb:entity:Activity",
+        "kind": "REFERENCES"
+      },
+      "why": "`polymorphic: true`: the target class is not in the source."
+    },
+    {
+      "edge": {
+        "src": "rb:entity:User",
+        "dst": "rb:entity:Accounts",
+        "kind": "REFERENCES"
+      },
+      "why": "`belongs_to` names a singular association; the class is `Account`."
+    },
+    {
+      "edge": {
+        "src": "rb:db/schema.rb",
+        "dst": "sql:index_statuses_on_account_id",
+        "kind": "CONTAINS"
+      },
+      "why": "an index is not a table."
+    }
+  ],
+  "excluded": [
+    "`rb:entity:ApplicationRecord` is not a node: an abstract class has no table.",
+    "`BotAccount` inherits `Account`'s associations at run time; only declared associations are edges.",
+    "`rb:entity:Doorkeeper::Application` and `rb:ActiveRecord::Base` are external; edges to them count.",
+    "Entity names are Rails table names (`rb:entity:User` is named `people`); the corpus matches ids only."
+  ],
+  "open_questions": []
+}

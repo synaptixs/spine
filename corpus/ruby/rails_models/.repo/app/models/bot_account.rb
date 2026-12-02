@@ -1,0 +1,2 @@
+class BotAccount < Account
+end

@@ -613,8 +613,8 @@ orchestrator pkg accuracy [PATH] [OPTIONS]
 | `--tests` | Test target(s) for `--oracle runtime`; defaults to the repo's own. |
 | `--dialect` | SQL dialect (postgres\|mysql\|tsql\|oracle\|…); default: auto-detect. |
 
-**Current corpus results** (143 fixture cases — 136 single-language, 7 multi-repo — across
-every front-end, including sixteen Rust cases and eight Ruby cases). Precision is
+**Current corpus results** (145 fixture cases — 138 single-language, 7 multi-repo — across
+every front-end, including sixteen Rust cases and ten Ruby cases). Precision is
 **1.00 on every node kind and every edge kind in every language**; recall is 1.00 on every
 kind except `CALLS`, JavaScript `IMPORTS` (189 of 190: an immediately-called `require`) and
 multi-repo `CONSUMES` (5 of 6) — each a declared known gap:

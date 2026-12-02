@@ -1,0 +1,245 @@
+{
+  "language": "ruby",
+  "case": "rails_models_refused",
+  "why": "What P4 does not read (D10, D29): `has_many … through:`, `belongs_to … polymorphic: true`, an association inferred to a class the repo never declares (`belongs_to :category`), a computed `class_name:`, associations inside a concern's `included do` block, a `belongs_to` call in a class that is not a model, and a `create_view`. `self.abstract_class = true` marks the abstract base. Only `has_many :taggings` is an edge.",
+  "root": ".repo",
+  "nodes": [
+    {
+      "id": "rb:ApplicationRecord",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Post",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Tagging",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Tag",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Comment",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:Commentable",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:ReportBuilder",
+      "kind": "Type"
+    },
+    {
+      "id": "rb:app/models/application_record.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/comment.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/concerns/commentable.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/post.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/tag.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/models/tagging.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:app/services/report_builder.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:db/schema.rb",
+      "kind": "Module"
+    },
+    {
+      "id": "rb:ReportBuilder.belongs_to",
+      "kind": "Function"
+    },
+    {
+      "id": "rb:entity:Post",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Tagging",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Tag",
+      "kind": "Entity"
+    },
+    {
+      "id": "rb:entity:Comment",
+      "kind": "Entity"
+    },
+    {
+      "id": "sql:posts",
+      "kind": "Entity"
+    },
+    {
+      "id": "sql:posts.title",
+      "kind": "Field"
+    }
+  ],
+  "edges": [
+    {
+      "src": "rb:app/models/application_record.rb",
+      "dst": "rb:ApplicationRecord",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:ApplicationRecord",
+      "dst": "rb:ActiveRecord::Base",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/post.rb",
+      "dst": "rb:Post",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Post",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:Post",
+      "dst": "rb:Commentable",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/tagging.rb",
+      "dst": "rb:Tagging",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Tagging",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/tag.rb",
+      "dst": "rb:Tag",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Tag",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/comment.rb",
+      "dst": "rb:Comment",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Comment",
+      "dst": "rb:ApplicationRecord",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/models/concerns/commentable.rb",
+      "dst": "rb:Commentable",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:Commentable",
+      "dst": "rb:ActiveSupport::Concern",
+      "kind": "IMPLEMENTS"
+    },
+    {
+      "src": "rb:app/services/report_builder.rb",
+      "dst": "rb:ReportBuilder",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:ReportBuilder",
+      "dst": "rb:ReportBuilder.belongs_to",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:db/schema.rb",
+      "dst": "sql:posts",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "sql:posts",
+      "dst": "sql:posts.title",
+      "kind": "CONTAINS"
+    },
+    {
+      "src": "rb:entity:Post",
+      "dst": "rb:entity:Tagging",
+      "kind": "REFERENCES"
+    }
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "refusals": [
+    {
+      "edge": {
+        "src": "rb:entity:Post",
+        "dst": "rb:entity:Tag",
+        "kind": "REFERENCES"
+      },
+      "why": "`through:` (D10)."
+    },
+    {
+      "edge": {
+        "src": "rb:entity:Post",
+        "dst": "rb:entity:Author",
+        "kind": "REFERENCES"
+      },
+      "why": "`polymorphic: true` (D10)."
+    },
+    {
+      "edge": {
+        "src": "rb:entity:Post",
+        "dst": "rb:entity:Category",
+        "kind": "REFERENCES"
+      },
+      "why": "inferred and undeclared: a guess (D29)."
+    },
+    {
+      "edge": {
+        "src": "rb:entity:Post",
+        "dst": "rb:entity:Comment",
+        "kind": "REFERENCES"
+      },
+      "why": "inside a concern's `included do` block (D10)."
+    },
+    {
+      "edge": {
+        "src": "rb:entity:ReportBuilder",
+        "dst": "rb:entity:Post",
+        "kind": "REFERENCES"
+      },
+      "why": "`ReportBuilder` is not a model."
+    },
+    {
+      "edge": {
+        "src": "rb:db/schema.rb",
+        "dst": "sql:post_stats",
+        "kind": "CONTAINS"
+      },
+      "why": "`create_view` is counted, not read."
+    }
+  ],
+  "excluded": [
+    "`rb:entity:ApplicationRecord` is not a node: abstract.",
+    "`rb:ActiveRecord::Base` and `rb:ActiveSupport::Concern` are external; edges to them count."
+  ],
+  "open_questions": []
+}

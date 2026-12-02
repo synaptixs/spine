@@ -814,10 +814,10 @@
               "matched": 43
             },
             "CONTAINS": {
-              "emitted": 127,
-              "expected": 127,
+              "emitted": 159,
+              "expected": 159,
               "known_gaps": 0,
-              "matched": 127
+              "matched": 159
             },
             "EXPOSES": {
               "emitted": 22,
@@ -826,16 +826,22 @@
               "matched": 22
             },
             "IMPLEMENTS": {
-              "emitted": 17,
-              "expected": 17,
+              "emitted": 33,
+              "expected": 33,
               "known_gaps": 0,
-              "matched": 17
+              "matched": 33
             },
             "IMPORTS": {
               "emitted": 2,
               "expected": 2,
               "known_gaps": 0,
               "matched": 2
+            },
+            "REFERENCES": {
+              "emitted": 16,
+              "expected": 16,
+              "known_gaps": 0,
+              "matched": 16
             }
           },
           "nodes": {
@@ -845,23 +851,35 @@
               "known_gaps": 0,
               "matched": 26
             },
-            "Function": {
-              "emitted": 80,
-              "expected": 80,
+            "Entity": {
+              "emitted": 17,
+              "expected": 17,
               "known_gaps": 0,
-              "matched": 80
+              "matched": 17
+            },
+            "Field": {
+              "emitted": 9,
+              "expected": 9,
+              "known_gaps": 0,
+              "matched": 9
+            },
+            "Function": {
+              "emitted": 81,
+              "expected": 81,
+              "known_gaps": 0,
+              "matched": 81
             },
             "Module": {
-              "emitted": 39,
-              "expected": 39,
+              "emitted": 57,
+              "expected": 57,
               "known_gaps": 0,
-              "matched": 39
+              "matched": 57
             },
             "Type": {
-              "emitted": 43,
-              "expected": 43,
+              "emitted": 60,
+              "expected": 60,
               "known_gaps": 0,
-              "matched": 43
+              "matched": 60
             }
           }
         },

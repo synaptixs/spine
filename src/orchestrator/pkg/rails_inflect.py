@@ -123,6 +123,13 @@ def singularize(word: str) -> str:
     return _apply(word, _SINGULARS)
 
 
+def underscore(word: str) -> str:
+    """``MediaAttachment`` → ``media_attachment``, ``OAuthToken`` → ``o_auth_token`` (Rails's default)."""
+    word = re.sub(r"([A-Z\d]+)([A-Z][a-z])", r"\1_\2", word.replace("::", "/"))
+    word = re.sub(r"([a-z\d])([A-Z])", r"\1_\2", word)
+    return word.replace("-", "_").lower()
+
+
 def camelize(path: str) -> str:
     """``admin/user_profiles`` → ``Admin::UserProfiles`` (Rails's default, no acronyms)."""
     return "::".join(
@@ -132,4 +139,4 @@ def camelize(path: str) -> str:
     )
 
 
-__all__ = ["camelize", "pluralize", "singularize"]
+__all__ = ["camelize", "pluralize", "singularize", "underscore"]
