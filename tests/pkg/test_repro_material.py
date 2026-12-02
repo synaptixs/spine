@@ -324,8 +324,20 @@ def test_a_definition_in_the_ticket_does_not_cover_another_name() -> None:
     assert row.status == "unbound" and row.claims == ("other_ghost",)
 
 
-def test_a_name_only_used_in_the_ticket_is_still_a_claim() -> None:
+def test_a_name_used_in_the_tickets_example_code_is_the_reporters() -> None:
+    """B204 (D1) reverses B94 here on purpose: a name the ticket's example *uses* is the reporter's too.
+
+    The cost is stated in the CHANGELOG: an example calling a repository function that does not exist,
+    with a criterion claiming it, no longer parks. Named only in prose, it still does (next test).
+    """
     row = _one_in("the report calls ghost_helper before it renders", "result = ghost_helper(x)")
+    assert row.status == "no-claim" and "reporter" in row.reason
+
+
+def test_a_name_only_mentioned_in_the_tickets_prose_is_still_a_claim() -> None:
+    row = _one_in(
+        "the report calls ghost_helper before it renders", "The ghost_helper step runs first, then it fails."
+    )
     assert row.status == "unbound"
 
 

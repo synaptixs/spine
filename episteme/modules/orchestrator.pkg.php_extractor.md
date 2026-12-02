@@ -14,13 +14,13 @@
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
 - [`_strip_sigil`](../../src/orchestrator/pkg/php_extractor.py#L938) — reaches **11** symbols
-- [`PhpExtractor`](../../src/orchestrator/pkg/php_extractor.py#L105) — reaches **9** symbols
 - [`_type_name`](../../src/orchestrator/pkg/php_extractor.py#L879) — reaches **8** symbols
 - [`_field_text`](../../src/orchestrator/pkg/php_extractor.py#L951) — reaches **5** symbols
 - [`_property_names`](../../src/orchestrator/pkg/php_extractor.py#L854) — reaches **5** symbols
 - [`_base_type_names`](../../src/orchestrator/pkg/php_extractor.py#L825) — reaches **4** symbols
 - [`_const_names`](../../src/orchestrator/pkg/php_extractor.py#L843) — reaches **4** symbols
 - [`_interface_names`](../../src/orchestrator/pkg/php_extractor.py#L832) — reaches **4** symbols
+- [`_promoted_param_names`](../../src/orchestrator/pkg/php_extractor.py#L865) — reaches **4** symbols
 
 ## Documented in
 
@@ -32,7 +32,7 @@
 
 [`src/orchestrator/pkg/php_extractor.py:105`](../../src/orchestrator/pkg/php_extractor.py#L105)
 
-- **Called by** (1 production · 6 test): [`default_extractors`](../../src/orchestrator/pkg/extractor.py#L634), [`_calls_facts`](../../tests/pkg/test_php_extractor.py#L221), [`_facts`](../../tests/pkg/test_php_extractor.py#L67), [`_facts`](../../tests/pkg/test_php_orm.py#L46), [`_graph`](../../tests/pkg/test_php_routes.py#L19), [`test_end_to_end_via_repo_extractor_resolves_require_by_path_suffix`](../../tests/pkg/test_php_extractor.py#L161), [`test_legacy_require_literal_and_computed`](../../tests/pkg/test_php_extractor.py#L139)
+- **Called by** (0 production · 6 test): [`_calls_facts`](../../tests/pkg/test_php_extractor.py#L221), [`_facts`](../../tests/pkg/test_php_extractor.py#L67), [`_facts`](../../tests/pkg/test_php_orm.py#L46), [`_graph`](../../tests/pkg/test_php_routes.py#L19), [`test_end_to_end_via_repo_extractor_resolves_require_by_path_suffix`](../../tests/pkg/test_php_extractor.py#L161), [`test_legacy_require_literal_and_computed`](../../tests/pkg/test_php_extractor.py#L139)
 - **Fields**: `language`, `suffixes`
 - **Documented in**: `CHANGELOG.md`, `docs/specs/language-expansion-roadmap.md#where-we-are-today`, `docs/specs/php-support-roadmap.md#4-phases`
 
@@ -198,4 +198,4 @@
 
 ## Imported by
 
-[`orchestrator.pkg.extractor`](../../src/orchestrator/pkg/extractor.py#L1), [`tests.pkg.test_php_extractor`](../../tests/pkg/test_php_extractor.py#L1), [`tests.pkg.test_php_orm`](../../tests/pkg/test_php_orm.py#L1), [`tests.pkg.test_php_routes`](../../tests/pkg/test_php_routes.py#L1)
+[`tests.pkg.test_php_extractor`](../../tests/pkg/test_php_extractor.py#L1), [`tests.pkg.test_php_orm`](../../tests/pkg/test_php_orm.py#L1), [`tests.pkg.test_php_routes`](../../tests/pkg/test_php_routes.py#L1)

@@ -14,13 +14,13 @@
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
 - [`_text`](../../src/orchestrator/pkg/java_extractor.py#L1053) — reaches **26** symbols
-- [`JavaExtractor`](../../src/orchestrator/pkg/java_extractor.py#L80) — reaches **9** symbols
 - [`_field_text`](../../src/orchestrator/pkg/java_extractor.py#L1048) — reaches **9** symbols
 - [`_strip_generics`](../../src/orchestrator/pkg/java_extractor.py#L406) — reaches **9** symbols
 - [`_java_type_ref`](../../src/orchestrator/pkg/java_extractor.py#L415) — reaches **8** symbols
 - [`_string_literal`](../../src/orchestrator/pkg/java_extractor.py#L921) — reaches **8** symbols
 - [`_java_type_node_ref`](../../src/orchestrator/pkg/java_extractor.py#L461) — reaches **6** symbols
 - [`_simple_annotation_name`](../../src/orchestrator/pkg/java_extractor.py#L893) — reaches **6** symbols
+- [`_annotations`](../../src/orchestrator/pkg/java_extractor.py#L878) — reaches **5** symbols
 
 ## Documented in
 
@@ -32,7 +32,7 @@
 
 [`src/orchestrator/pkg/java_extractor.py:80`](../../src/orchestrator/pkg/java_extractor.py#L80)
 
-- **Called by** (1 production · 3 test): [`default_extractors`](../../src/orchestrator/pkg/extractor.py#L634), [`_facts`](../../tests/pkg/test_java_extractor.py#L40), [`_java_facts`](../../tests/pkg/test_java_extractor.py#L349), [`test_repo_extractor_dispatches_java_by_suffix`](../../tests/pkg/test_java_extractor.py#L90)
+- **Called by** (0 production · 3 test): [`_facts`](../../tests/pkg/test_java_extractor.py#L40), [`_java_facts`](../../tests/pkg/test_java_extractor.py#L349), [`test_repo_extractor_dispatches_java_by_suffix`](../../tests/pkg/test_java_extractor.py#L90)
 - **Fields**: `_receivers`, `language`, `suffixes`
 - **Documented in**: `docs/specs/README.md#3-gap-taxonomy-g1g17`, `docs/specs/kotlin-support-roadmap.md#8-blast-radius-measured-from-the-pkg-per-registration-site`, `docs/specs/multi-language-java.md#slice-1-java-comprehension-this-build`, `docs/specs/multi-language-java.md#where-java-stands-today`, `docs/specs/typescript-codegen.md#slice-1-typescript-comprehension-ships-first-cheap`, `docs/specs/typescript-codegen.md#where-typescript-stands-today`
 
@@ -255,4 +255,4 @@
 
 ## Imported by
 
-[`orchestrator.pkg`](../../src/orchestrator/pkg/__init__.py#L1), [`orchestrator.pkg.extractor`](../../src/orchestrator/pkg/extractor.py#L1), [`tests.pkg.test_java_extractor`](../../tests/pkg/test_java_extractor.py#L1), [`tests.pkg.test_kg_fix_forward`](../../tests/pkg/test_kg_fix_forward.py#L1)
+[`orchestrator.pkg`](../../src/orchestrator/pkg/__init__.py#L1), [`tests.pkg.test_java_extractor`](../../tests/pkg/test_java_extractor.py#L1), [`tests.pkg.test_kg_fix_forward`](../../tests/pkg/test_kg_fix_forward.py#L1)

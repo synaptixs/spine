@@ -3,7 +3,7 @@
 
 [← Episteme](../README.md) · [Architecture](../architecture.md)
 
-**`orchestrator.pkg`** is one of 68 areas in this repo, in the `orchestrator` zone. It holds 89 modules — 210 types and 911 functions. It sits in the middle of the graph: 1 area below it, 22 above. Changes here can reach both ways.
+**`orchestrator.pkg`** is one of 69 areas in this repo, in the `orchestrator` zone. It holds 89 modules — 210 types and 917 functions. It sits in the middle of the graph: 2 areas below it, 22 above. Changes here can reach both ways.
 
 ```mermaid
 flowchart LR
@@ -16,6 +16,7 @@ flowchart LR
   n6["orchestrator.evals"]
   n7["orchestrator.intake"]
   n8["orchestrator.knowledge"]
+  n9["orchestrator.language_spec"]
   n1 --> n0
   n2 --> n0
   n3 --> n0
@@ -25,11 +26,12 @@ flowchart LR
   n7 --> n0
   n8 --> n0
   n0 --> n6
+  n0 --> n9
 ```
 
-**In the diagram:** **`orchestrator.pkg`** (this area) · [`orchestrator.agentic`](orchestrator.agentic.md) · [`orchestrator.catalog`](orchestrator.catalog.md) · [`orchestrator.cli`](orchestrator.cli.md) · [`orchestrator.codereview`](orchestrator.codereview.md) · `orchestrator.doctor` · [`orchestrator.evals`](orchestrator.evals.md) · [`orchestrator.intake`](orchestrator.intake.md) · [`orchestrator.knowledge`](orchestrator.knowledge.md)
+**In the diagram:** **`orchestrator.pkg`** (this area) · [`orchestrator.agentic`](orchestrator.agentic.md) · [`orchestrator.catalog`](orchestrator.catalog.md) · [`orchestrator.cli`](orchestrator.cli.md) · [`orchestrator.codereview`](orchestrator.codereview.md) · `orchestrator.doctor` · [`orchestrator.evals`](orchestrator.evals.md) · [`orchestrator.intake`](orchestrator.intake.md) · [`orchestrator.knowledge`](orchestrator.knowledge.md) · `orchestrator.language_spec`
 
-_Showing 9 of 23 neighbouring areas._
+_Showing 10 of 24 neighbouring areas._
 
 ## Modules
 
@@ -125,7 +127,7 @@ _Showing 9 of 23 neighbouring areas._
 
 ## Depends on
 
-[`orchestrator.evals`](orchestrator.evals.md)
+[`orchestrator.evals`](orchestrator.evals.md), `orchestrator.language_spec`
 
 ## Depended on by
 

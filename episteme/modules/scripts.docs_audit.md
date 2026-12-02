@@ -5,7 +5,7 @@
 
 **Source:** [`scripts/docs_audit.py`](../../scripts/docs_audit.py)
 
-0 types · 24 functions · python
+0 types · 25 functions · python
 
 ## Changing this safely
 
@@ -13,16 +13,16 @@
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`_read`](../../scripts/docs_audit.py#L146) — reaches **10** symbols · **no test path visible**
-- [`user_docs`](../../scripts/docs_audit.py#L153) — reaches **5** symbols · **no test path visible**
-- [`github_slug`](../../scripts/docs_audit.py#L304) — reaches **3** symbols · **no test path visible**
-- [`history_lines`](../../scripts/docs_audit.py#L122) — reaches **3** symbols · **no test path visible**
-- [`_links_in`](../../scripts/docs_audit.py#L339) — reaches **2** symbols · **no test path visible**
-- [`_optional_extras`](../../scripts/docs_audit.py#L211) — reaches **2** symbols · **no test path visible**
-- [`heading_anchors`](../../scripts/docs_audit.py#L317) — reaches **2** symbols · **no test path visible**
-- [`_at_ref`](../../scripts/docs_audit.py#L402) — reaches **1** symbol · **no test path visible**
+- [`_read`](../../scripts/docs_audit.py#L148) — reaches **11** symbols · **no test path visible**
+- [`user_docs`](../../scripts/docs_audit.py#L155) — reaches **5** symbols · **no test path visible**
+- [`_registry_rows`](../../scripts/docs_audit.py#L168) — reaches **3** symbols · **no test path visible**
+- [`github_slug`](../../scripts/docs_audit.py#L326) — reaches **3** symbols · **no test path visible**
+- [`history_lines`](../../scripts/docs_audit.py#L124) — reaches **3** symbols · **no test path visible**
+- [`_links_in`](../../scripts/docs_audit.py#L361) — reaches **2** symbols · **no test path visible**
+- [`_optional_extras`](../../scripts/docs_audit.py#L227) — reaches **2** symbols · **no test path visible**
+- [`heading_anchors`](../../scripts/docs_audit.py#L339) — reaches **2** symbols · **no test path visible**
 
-_23 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
+_24 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
 ## Documented in
 
@@ -32,167 +32,174 @@ _23 of the symbols other code depends on here have no test path the graph can se
 
 ### `_at_ref`
 
-[`scripts/docs_audit.py:402`](../../scripts/docs_audit.py#L402)
+[`scripts/docs_audit.py:424`](../../scripts/docs_audit.py#L424)
 
-- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L427)
+- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L449)
 - **Calls** (1): `run`
 
 ### `_cli_files_at`
 
-[`scripts/docs_audit.py:411`](../../scripts/docs_audit.py#L411)
+[`scripts/docs_audit.py:433`](../../scripts/docs_audit.py#L433)
 
-- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L427)
+- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L449)
 - **Calls** (1): `run`
 
 ### `_links_in`
 
-[`scripts/docs_audit.py:339`](../../scripts/docs_audit.py#L339)
+[`scripts/docs_audit.py:361`](../../scripts/docs_audit.py#L361)
 
-- **Called by** (1): [`check_links`](../../scripts/docs_audit.py#L355)
+- **Called by** (1): [`check_links`](../../scripts/docs_audit.py#L377)
 - **Calls** (1): `sub`
 
 ### `_optional_extras`
 
-[`scripts/docs_audit.py:211`](../../scripts/docs_audit.py#L211)
+[`scripts/docs_audit.py:227`](../../scripts/docs_audit.py#L227)
 
-- **Called by** (1): [`check_extras`](../../scripts/docs_audit.py#L219)
-- **Calls** (2): [`_read`](../../scripts/docs_audit.py#L146), `finditer`
+- **Called by** (1): [`check_extras`](../../scripts/docs_audit.py#L235)
+- **Calls** (2): [`_read`](../../scripts/docs_audit.py#L148), `finditer`
 
 ### `_read`
 
-[`scripts/docs_audit.py:146`](../../scripts/docs_audit.py#L146)
+[`scripts/docs_audit.py:148`](../../scripts/docs_audit.py#L148)
 
-- **Called by** (9): [`_optional_extras`](../../scripts/docs_audit.py#L211), [`check_cli`](../../scripts/docs_audit.py#L267), [`check_counts`](../../scripts/docs_audit.py#L168), [`check_enumerations`](../../scripts/docs_audit.py#L192), [`check_extras`](../../scripts/docs_audit.py#L219), [`check_links`](../../scripts/docs_audit.py#L355), [`check_mcp`](../../scripts/docs_audit.py#L279), [`check_removed`](../../scripts/docs_audit.py#L441), [`front_ends`](../../scripts/docs_audit.py#L160)
+- **Called by** (10): [`_optional_extras`](../../scripts/docs_audit.py#L227), [`_registry_rows`](../../scripts/docs_audit.py#L168), [`check_cli`](../../scripts/docs_audit.py#L289), [`check_counts`](../../scripts/docs_audit.py#L184), [`check_enumerations`](../../scripts/docs_audit.py#L208), [`check_extras`](../../scripts/docs_audit.py#L235), [`check_links`](../../scripts/docs_audit.py#L377), [`check_mcp`](../../scripts/docs_audit.py#L301), [`check_removed`](../../scripts/docs_audit.py#L463), [`front_ends`](../../scripts/docs_audit.py#L173)
 
-### `check_cli`
-
-[`scripts/docs_audit.py:267`](../../scripts/docs_audit.py#L267)
-
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (4): [`_read`](../../scripts/docs_audit.py#L146), `escape`, `finditer`, `search`
-
-### `check_counts`
+### `_registry_rows`
 
 [`scripts/docs_audit.py:168`](../../scripts/docs_audit.py#L168)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (3): [`_read`](../../scripts/docs_audit.py#L146), [`history_lines`](../../scripts/docs_audit.py#L122), [`user_docs`](../../scripts/docs_audit.py#L153)
+- **Called by** (2): [`check_extras`](../../scripts/docs_audit.py#L235), [`front_ends`](../../scripts/docs_audit.py#L173)
+- **Calls** (1): [`_read`](../../scripts/docs_audit.py#L148)
+
+### `check_cli`
+
+[`scripts/docs_audit.py:289`](../../scripts/docs_audit.py#L289)
+
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (4): [`_read`](../../scripts/docs_audit.py#L148), `escape`, `finditer`, `search`
+
+### `check_counts`
+
+[`scripts/docs_audit.py:184`](../../scripts/docs_audit.py#L184)
+
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (3): [`_read`](../../scripts/docs_audit.py#L148), [`history_lines`](../../scripts/docs_audit.py#L124), [`user_docs`](../../scripts/docs_audit.py#L155)
 
 ### `check_enumerations`
 
-[`scripts/docs_audit.py:192`](../../scripts/docs_audit.py#L192)
+[`scripts/docs_audit.py:208`](../../scripts/docs_audit.py#L208)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (4): [`_read`](../../scripts/docs_audit.py#L146), `escape`, `search`, [`user_docs`](../../scripts/docs_audit.py#L153)
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (4): [`_read`](../../scripts/docs_audit.py#L148), `escape`, `search`, [`user_docs`](../../scripts/docs_audit.py#L155)
 
 ### `check_extras`
 
-[`scripts/docs_audit.py:219`](../../scripts/docs_audit.py#L219)
+[`scripts/docs_audit.py:235`](../../scripts/docs_audit.py#L235)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (4): [`_optional_extras`](../../scripts/docs_audit.py#L211), [`_read`](../../scripts/docs_audit.py#L146), `findall`, `search`
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (5): [`_optional_extras`](../../scripts/docs_audit.py#L227), [`_read`](../../scripts/docs_audit.py#L148), [`_registry_rows`](../../scripts/docs_audit.py#L168), `findall`, `search`
 
 ### `check_links`
 
-[`scripts/docs_audit.py:355`](../../scripts/docs_audit.py#L355)
+[`scripts/docs_audit.py:377`](../../scripts/docs_audit.py#L377)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (5): [`_links_in`](../../scripts/docs_audit.py#L339), [`_read`](../../scripts/docs_audit.py#L146), [`heading_anchors`](../../scripts/docs_audit.py#L317), `match`, [`user_docs`](../../scripts/docs_audit.py#L153)
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (5): [`_links_in`](../../scripts/docs_audit.py#L361), [`_read`](../../scripts/docs_audit.py#L148), [`heading_anchors`](../../scripts/docs_audit.py#L339), `match`, [`user_docs`](../../scripts/docs_audit.py#L155)
 
 ### `check_mcp`
 
-[`scripts/docs_audit.py:279`](../../scripts/docs_audit.py#L279)
+[`scripts/docs_audit.py:301`](../../scripts/docs_audit.py#L301)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (2): [`_read`](../../scripts/docs_audit.py#L146), `findall`
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (2): [`_read`](../../scripts/docs_audit.py#L148), `findall`
 
 ### `check_removed`
 
-[`scripts/docs_audit.py:441`](../../scripts/docs_audit.py#L441)
+[`scripts/docs_audit.py:463`](../../scripts/docs_audit.py#L463)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (5): [`_read`](../../scripts/docs_audit.py#L146), `escape`, [`history_lines`](../../scripts/docs_audit.py#L122), `search`, [`user_docs`](../../scripts/docs_audit.py#L153)
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (5): [`_read`](../../scripts/docs_audit.py#L148), `escape`, [`history_lines`](../../scripts/docs_audit.py#L124), `search`, [`user_docs`](../../scripts/docs_audit.py#L155)
 
 ### `cli_commands_in`
 
-[`scripts/docs_audit.py:385`](../../scripts/docs_audit.py#L385)
+[`scripts/docs_audit.py:407`](../../scripts/docs_audit.py#L407)
 
-- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L427)
+- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L449)
 - **Calls** (1): `findall`
 
 ### `extras_in`
 
-[`scripts/docs_audit.py:395`](../../scripts/docs_audit.py#L395)
+[`scripts/docs_audit.py:417`](../../scripts/docs_audit.py#L417)
 
-- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L427)
+- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L449)
 - **Calls** (1): `findall`
 
 ### `front_ends`
 
-[`scripts/docs_audit.py:160`](../../scripts/docs_audit.py#L160)
+[`scripts/docs_audit.py:173`](../../scripts/docs_audit.py#L173)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
-- **Calls** (2): [`_read`](../../scripts/docs_audit.py#L146), `findall`
-- **Documented in**: `docs/evals/clang-semantic-review.md#manual-implementationchecklist-review`, `docs/reviewing/docs-matrix.md#counts-that-rot`, `docs/reviewing/language-frontend-checklist.md#registration-src`, `docs/reviewing/language-frontend-checklist.md#semantic-post-passes`, `docs/specs/STATE-OF-SPINE.md#where-it-is-honestly-weak`, `docs/specs/capability-matrix.md#footnotes`
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
+- **Calls** (3): [`_read`](../../scripts/docs_audit.py#L148), [`_registry_rows`](../../scripts/docs_audit.py#L168), `findall`
+- **Documented in**: `CHANGELOG.md`, `docs/evals/clang-semantic-review.md#manual-implementationchecklist-review`, `docs/reviewing/docs-matrix.md#counts-that-rot`, `docs/reviewing/language-frontend-checklist.md#registration-src`, `docs/specs/STATE-OF-SPINE.md#where-it-is-honestly-weak`, `docs/specs/capability-matrix.md#footnotes`
 
 ### `github_slug`
 
-[`scripts/docs_audit.py:304`](../../scripts/docs_audit.py#L304)
+[`scripts/docs_audit.py:326`](../../scripts/docs_audit.py#L326)
 
-- **Called by** (1): [`heading_anchors`](../../scripts/docs_audit.py#L317)
+- **Called by** (1): [`heading_anchors`](../../scripts/docs_audit.py#L339)
 - **Calls** (1): `sub`
 
 ### `heading_anchors`
 
-[`scripts/docs_audit.py:317`](../../scripts/docs_audit.py#L317)
+[`scripts/docs_audit.py:339`](../../scripts/docs_audit.py#L339)
 
-- **Called by** (1): [`check_links`](../../scripts/docs_audit.py#L355)
-- **Calls** (1): [`github_slug`](../../scripts/docs_audit.py#L304)
+- **Called by** (1): [`check_links`](../../scripts/docs_audit.py#L377)
+- **Calls** (1): [`github_slug`](../../scripts/docs_audit.py#L326)
 
 ### `history_lines`
 
-[`scripts/docs_audit.py:122`](../../scripts/docs_audit.py#L122)
+[`scripts/docs_audit.py:124`](../../scripts/docs_audit.py#L124)
 
-- **Called by** (2): [`check_counts`](../../scripts/docs_audit.py#L168), [`check_removed`](../../scripts/docs_audit.py#L441)
+- **Called by** (2): [`check_counts`](../../scripts/docs_audit.py#L184), [`check_removed`](../../scripts/docs_audit.py#L463)
 
 ### `main`
 
-[`scripts/docs_audit.py:473`](../../scripts/docs_audit.py#L473)
+[`scripts/docs_audit.py:495`](../../scripts/docs_audit.py#L495)
 
-- **Calls** (12): `ArgumentParser`, [`check_cli`](../../scripts/docs_audit.py#L267), [`check_counts`](../../scripts/docs_audit.py#L168), [`check_enumerations`](../../scripts/docs_audit.py#L192), [`check_extras`](../../scripts/docs_audit.py#L219), [`check_links`](../../scripts/docs_audit.py#L355), [`check_mcp`](../../scripts/docs_audit.py#L279), [`check_removed`](../../scripts/docs_audit.py#L441), [`front_ends`](../../scripts/docs_audit.py#L160), [`removed_surfaces`](../../scripts/docs_audit.py#L424), [`set_root`](../../scripts/docs_audit.py#L57), [`touched_docs`](../../scripts/docs_audit.py#L459)
+- **Calls** (12): `ArgumentParser`, [`check_cli`](../../scripts/docs_audit.py#L289), [`check_counts`](../../scripts/docs_audit.py#L184), [`check_enumerations`](../../scripts/docs_audit.py#L208), [`check_extras`](../../scripts/docs_audit.py#L235), [`check_links`](../../scripts/docs_audit.py#L377), [`check_mcp`](../../scripts/docs_audit.py#L301), [`check_removed`](../../scripts/docs_audit.py#L463), [`front_ends`](../../scripts/docs_audit.py#L173), [`removed_surfaces`](../../scripts/docs_audit.py#L446), [`set_root`](../../scripts/docs_audit.py#L59), [`touched_docs`](../../scripts/docs_audit.py#L481)
 
 ### `mcp_tools_in`
 
-[`scripts/docs_audit.py:389`](../../scripts/docs_audit.py#L389)
+[`scripts/docs_audit.py:411`](../../scripts/docs_audit.py#L411)
 
-- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L427)
+- **Called by** (1): [`registries`](../../scripts/docs_audit.py#L449)
 - **Calls** (1): `findall`
 
 ### `removed_surfaces`
 
-[`scripts/docs_audit.py:424`](../../scripts/docs_audit.py#L424)
+[`scripts/docs_audit.py:446`](../../scripts/docs_audit.py#L446)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
 
 ### `set_root`
 
-[`scripts/docs_audit.py:57`](../../scripts/docs_audit.py#L57)
+[`scripts/docs_audit.py:59`](../../scripts/docs_audit.py#L59)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
 - **Calls** (1): `pathlib.Path`
 
 ### `touched_docs`
 
-[`scripts/docs_audit.py:459`](../../scripts/docs_audit.py#L459)
+[`scripts/docs_audit.py:481`](../../scripts/docs_audit.py#L481)
 
-- **Called by** (1): [`main`](../../scripts/docs_audit.py#L473)
+- **Called by** (1): [`main`](../../scripts/docs_audit.py#L495)
 - **Calls** (1): `run`
 
 ### `user_docs`
 
-[`scripts/docs_audit.py:153`](../../scripts/docs_audit.py#L153)
+[`scripts/docs_audit.py:155`](../../scripts/docs_audit.py#L155)
 
-- **Called by** (4): [`check_counts`](../../scripts/docs_audit.py#L168), [`check_enumerations`](../../scripts/docs_audit.py#L192), [`check_links`](../../scripts/docs_audit.py#L355), [`check_removed`](../../scripts/docs_audit.py#L441)
+- **Called by** (4): [`check_counts`](../../scripts/docs_audit.py#L184), [`check_enumerations`](../../scripts/docs_audit.py#L208), [`check_links`](../../scripts/docs_audit.py#L377), [`check_removed`](../../scripts/docs_audit.py#L463)
 - **Documented in**: `docs/specs/perl-support-roadmap.md#4-phases-the-living-table`
 
 ## Imports

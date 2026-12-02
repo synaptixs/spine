@@ -75,10 +75,10 @@ class Facts:
             len(re.findall(r"\.command\(", p.read_text()))
             for p in (REPO / "src/orchestrator/cli").glob("*.py")
         )
-        dispatch = (REPO / "src/orchestrator/pkg/extractor.py").read_text()
-        # The dispatch table names one module per front-end; `default` is the Python fall-through,
-        # so it counts as a language rather than being excluded.
-        languages = len({m for m in re.findall(r"(\w+)_extractor", dispatch)})
+        registry = (REPO / "src/orchestrator/language_spec.py").read_text().split("LANGUAGES:", 1)[1]
+        # One `LanguageSpec("<language>", ...)` row per front-end, Python included (the registry
+        # every front-end list is derived from — `default_extractors()` builds one per row).
+        languages = len(re.findall(r'LanguageSpec\(\s*"([a-z]+)"', registry))
         verifiers = len(
             [p for p in (REPO / "src/orchestrator/runtime/verifiers").glob("*.py") if p.stem != "__init__"]
         )

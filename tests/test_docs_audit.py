@@ -145,6 +145,81 @@ def test_registry_parsers_read_what_the_diff_check_compares(audit: ModuleType) -
     assert audit.extras_in(py) == {"tui"}
 
 
+_REGISTRY_FIXTURE = """LANGUAGES: tuple[LanguageSpec, ...] = (
+    LanguageSpec("python", "extractor.py", "PythonExtractor", extra=None, grammar=None, suffixes=(".py",)),
+    LanguageSpec(
+        "go",
+        "go_extractor.py",
+        "GoExtractor",
+        extra="go",
+        grammar="tree_sitter_go",
+        suffixes=(".go",),
+    ),
+)
+"""
+
+_EXTRAS_FIXTURE = """[project.optional-dependencies]
+go = [
+  "tree-sitter>=0.21",
+  "tree-sitter-go>=0.21",
+]
+languages = [
+  "synaptixs-spine[go]",
+]
+[[tool.mypy.overrides]]
+module = ["tree_sitter_go"]
+"""
+
+
+def _extras_tree(root: Path, registry: str) -> None:
+    (root / "src" / "orchestrator" / "pkg").mkdir(parents=True)
+    (root / ".github" / "workflows").mkdir(parents=True)
+    (root / "src" / "orchestrator" / "language_spec.py").write_text(registry, encoding="utf-8")
+    (root / "src" / "orchestrator" / "doctor.py").write_text(
+        "EXTRA_PROBES = _extra_probes()\n", encoding="utf-8"
+    )
+    (root / "src" / "orchestrator" / "pkg" / "persistence.py").write_text(
+        '_GRAMMAR_MODULES = ("tree_sitter", *grammar_modules(), "clang")\n', encoding="utf-8"
+    )
+    (root / "pyproject.toml").write_text(_EXTRAS_FIXTURE, encoding="utf-8")
+    (root / ".github" / "workflows" / "ci.yml").write_text("uv sync --extra go\n", encoding="utf-8")
+    (root / "SETUP.md").write_text("Install `[go]`.\n", encoding="utf-8")
+
+
+def test_front_ends_are_read_from_the_language_registry(audit: ModuleType, tmp_path: Path) -> None:
+    _extras_tree(tmp_path, _REGISTRY_FIXTURE)
+    assert audit.front_ends() == ["python", "go"]
+
+
+def test_front_ends_fall_back_to_the_literal_list_on_a_tree_without_the_registry(
+    audit: ModuleType, tmp_path: Path
+) -> None:
+    pkg = tmp_path / "src" / "orchestrator" / "pkg"
+    pkg.mkdir(parents=True)
+    (pkg / "capabilities.py").write_text(
+        'FRONT_ENDS = (\n    FrontEnd("python", "a", "B"),\n    FrontEnd("java", "c", "D"),\n)\n\n',
+        encoding="utf-8",
+    )
+    assert audit.front_ends() == ["python", "java"]
+
+
+def test_an_extra_registered_by_a_registry_row_reaches_doctor_and_the_cache_key(
+    audit: ModuleType, tmp_path: Path
+) -> None:
+    # Both lists are derived from the row, so neither file names `go` literally — the audit must
+    # accept the row as their registration, and still flag a row that lost its extra or grammar.
+    _extras_tree(tmp_path, _REGISTRY_FIXTURE)
+    assert audit.check_extras() == []
+
+    lost_extra = _REGISTRY_FIXTURE.replace('extra="go"', 'extra="golang"')
+    (tmp_path / "src" / "orchestrator" / "language_spec.py").write_text(lost_extra, encoding="utf-8")
+    assert any("absent from doctor.EXTRA_PROBES" in line for line in audit.check_extras())
+
+    no_grammar = _REGISTRY_FIXTURE.replace('grammar="tree_sitter_go"', 'grammar="tree_sitter_xx"')
+    (tmp_path / "src" / "orchestrator" / "language_spec.py").write_text(no_grammar, encoding="utf-8")
+    assert any("absent from persistence._GRAMMAR_MODULES" in line for line in audit.check_extras())
+
+
 def test_the_matrix_names_the_removed_surface_trigger() -> None:
     matrix = (_SCRIPT.parents[1] / "docs" / "reviewing" / "docs-matrix.md").read_text(encoding="utf-8")
     assert "Removed feature" in matrix and "--removed" in matrix

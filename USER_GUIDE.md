@@ -853,8 +853,16 @@ answered.
   (`def helper(x):`), an assignment (`result = make()`), an error line (`AttributeError: 'my_obj'
   object has no attribute 'prop'`), a URL, a SQL schema — is not a claim about your code, and the names it
   defines, quotes or takes from a URL are marked "from the reporter's example" in `criteria.md` instead
-  of parking the run. A name that is only *used* (`ghost_helper` in `result = ghost_helper(x)`) is
-  still a claim, and a symbol your repository does hold still binds.
+  of parking the run. So are the names the ticket's example *code* uses, anywhere in the ticket: a
+  keyword argument (`filter(product_id="")`), an attribute (`self.random_attr`), a table in an
+  upper-case SQL statement, a traceback frame's file and function. A name quoted after "e.g.",
+  "for example" or "such as" in a criterion (`e.g. “my_table”`) is a placeholder. A used name
+  covers only itself: a ticket calling `OrderTotals()` does not excuse a criterion about
+  `OrderTotals.ghost_recompute`. Prose, headings, bullet lists, links, labels such as
+  `Component: X` and program output (a session's output, an error line, a log) never count, and a
+  symbol your repository does hold still binds. One case no longer parks: if the example calls a
+  function your repository does not have, a criterion claiming that same function is taken as the
+  reporter's.
 
   **On an enhancement it is reported, not refused.** A feature's criterion names what the run is
   about to build, so refusing it would mean the better-written criterion is the one that parks
