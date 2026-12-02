@@ -243,6 +243,8 @@ class RubyExtractor:
         #: Modules Zeitwerk defines from a directory (``app/controllers/admin/users/`` → ``Admin::Users``),
         #: declared in no file; set in ``finalize`` (see :func:`_zeitwerk_namespaces`).
         self._namespaces: set[str] = set()
+        #: The subset under ``app/<dir>/``: the only namespaces that may *name* a class.
+        self._app_namespaces: set[str] = set()
 
     def prepare(self, root: Path, paths: list[Path]) -> None:
         """Start a run clean: nothing from a previous repository may leak into this one."""
@@ -306,7 +308,7 @@ class RubyExtractor:
             and not self._associations
         ):
             return batch
-        self._namespaces = _zeitwerk_namespaces(self._declared_in)
+        self._namespaces, self._app_namespaces = _zeitwerk_namespaces(self._declared_in)
         batch = self._settle_compact_names(batch)
         declared = _declared_types(batch)
         homes: dict[str, Provenance] = {}
@@ -409,8 +411,11 @@ class RubyExtractor:
                 candidate = f"rb:{scope}::{head}"
                 # A declared module, a Zeitwerk namespace, or a value (`Point = Struct.new`, whose
                 # class Ruby names `Geo::Point`) — any of them binds the head here.
-                if candidate in declared or candidate in self._namespaces or candidate in self._values:
+                if candidate in declared or candidate in self._app_namespaces or candidate in self._values:
                     hit = candidate
+                    break
+                if candidate in self._namespaces:
+                    hit = None  # a `lib/` namespace may bind the head, or not: refused
                     break
             if hit == TOP_LEVEL:
                 if rough is None:  # the walk's own names: the pending references still carry them
@@ -418,7 +423,7 @@ class RubyExtractor:
                     rough = self._resolver(provisional_types, self._link(provisional_types, None))
                 hit = None if rough.ancestor_declares(f"rb:{nesting[-1]}", head) else f"rb:{head}"
                 if hit is not None and not (
-                    hit in declared or hit in self._namespaces or hit in self._values
+                    hit in declared or hit in self._app_namespaces or hit in self._values
                 ):
                     hit = None
             new = None if hit is None else f"{hit[len('rb:') :]}::{rest}"
@@ -601,7 +606,8 @@ class RubyExtractor:
                     self._abstract.add(ctx.definee)
             elif kind in ("assignment", "operator_assignment"):
                 left = node.child_by_field_name("left")
-                if left is not None and left.type == "constant":
+                if left is not None and left.type == "constant" and not ctx.singleton:
+                    # Inside `class << self` the constant is the singleton class's: never the scope's.
                     name = _text(left, ctx.source)
                     self._values.add(f"rb:{ctx.nesting[-1]}::{name}" if ctx.nesting else f"rb:{name}")
                 elif (
@@ -706,6 +712,7 @@ class RubyExtractor:
             self._table_names[ctx.definee] = table
         elif setting in _TABLE_SETTINGS:
             self._table_unknown.add(ctx.definee)  # computed, or a naming rule P4 does not apply
+            self._table_names.pop(ctx.definee, None)  # a literal before it no longer settles the name
         elif setting == "abstract_class" and right.type == "true":
             self._abstract.add(ctx.definee)
 
@@ -810,23 +817,29 @@ def _resolve_constant(
     return None if fallback == ref.src else fallback
 
 
-def _zeitwerk_namespaces(declared_in: dict[str, list[Provenance]]) -> set[str]:
-    """The modules Zeitwerk defines for the directories of files that conform to it.
+def _zeitwerk_namespaces(declared_in: dict[str, list[Provenance]]) -> tuple[set[str], set[str]]:
+    """The modules Zeitwerk may define for the directories of files that conform to it: every such
+    namespace, and the ones under ``app/<dir>/``.
 
     Zeitwerk makes ``Admin::Users`` from ``app/controllers/admin/users/`` with no file declaring it,
     so ``module Admin; class Users::RolesController`` is ``Admin::Users::RolesController``. Only a file
-    whose path and declared class agree (D9) is evidence, and only under ``app/<dir>/``, which Rails
-    always autoloads: a directory of files that do not conform is not autoloaded, or the app would fail
-    to boot, and ``lib/`` is autoloaded only when the app says so (``autoload_lib``), which the source
-    tree alone does not show.
+    whose path and declared class agree (D9) is evidence. Under ``app/<dir>/``, which Rails always
+    autoloads, the namespace exists. Under ``lib/`` it exists only when the app says so (``autoload_lib``),
+    which the source tree alone does not show: such a namespace may bind a constant's head — enough to
+    refuse a reference that would otherwise fall to the top level — but never names a class (P4R-3).
     """
-    out: set[str] = set()
+    every: set[str] = set()
+    app: set[str] = set()
     for type_id, provs in declared_in.items():
         constant = type_id[len("rb:") :]
-        if any(_under_app(p.file) and zeitwerk_constant(p.file) == constant for p in provs):
+        conforming = [p for p in provs if zeitwerk_constant(p.file) == constant]
+        if conforming:
             parts = constant.split("::")
-            out.update("rb:" + "::".join(parts[:i]) for i in range(1, len(parts)))
-    return out
+            names = {"rb:" + "::".join(parts[:i]) for i in range(1, len(parts))}
+            every |= names
+            if any(_under_app(p.file) for p in conforming):
+                app |= names
+    return every, app
 
 
 #: What :func:`_resolve_constant` returns for a reference Ruby may bind to a constant this front-end does

@@ -247,7 +247,7 @@ class RoutesReader:
             not self._options_known(
                 family, merged if family in ("resources", "resource", "verb", "root") else opts, f
             )
-            or not self._arguments_placeable(family, positional, opts, block, f)
+            or not self._arguments_placeable(family, positional, opts, merged, block, f)
         ):
             self.gaps["path_unknown"] += 1
             return
@@ -552,6 +552,7 @@ class RoutesReader:
         family: str,
         positional: list[TSNode],
         opts: dict[str, TSNode],
+        merged: dict[str, TSNode],
         block: TSNode | None,
         f: _File,
     ) -> bool:
@@ -572,7 +573,7 @@ class RoutesReader:
             ctl = opts.get("controller") if family == "scope" else (positional[0] if positional else None)
             if ctl is not None and (self._literal(ctl, f) or "").startswith("/"):
                 return False
-        return not (family == "resources" and "as" in opts and block is not None)
+        return not (family == "resources" and "as" in merged and block is not None)
 
     def _options_known(self, family: str, opts: dict[str, TSNode], f: _File) -> bool:
         """Every option is one this reader computes, with a value it reads (``format: false``, a literal

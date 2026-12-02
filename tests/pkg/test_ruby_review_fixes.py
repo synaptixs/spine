@@ -704,8 +704,9 @@ def test_def_on_a_constant_that_is_not_the_enclosing_class_is_counted(tmp_path: 
     assert ruby.refused_declarations["def_on_other_constant"] == 1
 
 
-def test_zeitwerk_namespaces_come_only_from_app_directories(tmp_path: Path) -> None:
-    batch, _ = _run(
+def test_a_compact_name_a_lib_directory_may_bind_is_refused(tmp_path: Path) -> None:
+    """`lib/` is autoloaded only when the app says so: `A::B` may exist there, or not — refused (P4R-3)."""
+    batch, ruby = _run(
         tmp_path,
         {
             "lib/b.rb": "class B\nend\n",
@@ -716,8 +717,98 @@ def test_zeitwerk_namespaces_come_only_from_app_directories(tmp_path: Path) -> N
     )
     types = _ids(batch, NodeKind.TYPE)
     assert "rb:K::L::M" in types  # positive control: `app/models/k/l/` is Zeitwerk's `K::L`
-    assert "rb:B::C" in types
-    assert "rb:A::B::C" not in types
+    assert not {t for t in types if t.endswith("B::C")}
+    assert ruby.refused_declarations["compact_unresolved"] == 1
+
+
+_LIB_NAMESPACE = {
+    "lib/a.rb": "module A\nend\n",
+    "lib/a/x/y.rb": "class A::X::Y\nend\n",
+    "lib/x/z.rb": (
+        "module X\n  class Z\n    def self.make; end\n  end\n  module M\n    def m; end\n  end\nend\n"
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    "foo",
+    [
+        "module A\n  class Foo\n    def go\n      X::Z.make\n    end\n  end\nend\n",
+        "module A\n  class Foo\n    include X::M\n    def go\n      m\n    end\n  end\nend\n",
+    ],
+)
+def test_a_lib_namespace_still_binds_a_head_so_nothing_falls_to_the_top_level(
+    tmp_path: Path, foo: str
+) -> None:
+    """`class A::X::Y` proves `A::X`, so `X::Z` inside `A` is never the top-level `X::Z` (P4R-3, X1)."""
+    batch, _ = _run(tmp_path, {**_LIB_NAMESPACE, "lib/a/foo.rb": foo})
+    assert not {
+        e
+        for e in _edges(batch, EdgeKind.CALLS) | _edges(batch, EdgeKind.IMPLEMENTS)
+        if e[0].startswith("rb:A::Foo")
+    }
+
+
+def test_a_gem_namespace_proved_in_lib_refuses_a_call_and_a_mixin(tmp_path: Path) -> None:
+    batch, _ = _run(
+        tmp_path,
+        {
+            "lib/rails/generators/foo.rb": "class Rails::Generators::Foo\nend\n",
+            "lib/rails/thing.rb": (
+                "module Rails\n  class Thing\n    include Generators::Helpers\n    def go\n"
+                "      Generators::Base.start\n    end\n  end\nend\n"
+            ),
+        },
+    )
+    edges = _edges(batch, EdgeKind.CALLS) | _edges(batch, EdgeKind.IMPLEMENTS)
+    assert not {e for e in edges if e[0].startswith("rb:Rails::Thing")}
+    assert "rb:Generators::Helpers" not in _ids(batch, NodeKind.TYPE)
+
+
+def test_a_value_set_in_the_singleton_class_does_not_bind_a_compact_head(tmp_path: Path) -> None:
+    batch, _ = _run(
+        tmp_path,
+        {
+            "lib/p.rb": "class Point\nend\n",
+            "lib/g.rb": (
+                "module Geo\n  class << self\n    Point = Struct.new(:x)\n  end\n"
+                "  class Point::Polar\n    def go; end\n  end\nend\n"
+            ),
+        },
+    )
+    types = _ids(batch, NodeKind.TYPE)
+    assert "rb:Point::Polar" in types
+    assert "rb:Geo::Point::Polar" not in types
+
+
+def test_as_given_through_with_options_also_refuses_nested_routes(tmp_path: Path) -> None:
+    batch, ruby = _routes(
+        tmp_path,
+        '  with_options as: "articles" do\n    resources :posts, only: [] do\n'
+        "      resources :comments, only: :index\n    end\n  end\n"
+        '  get "ok", to: "posts#index"\n',
+    )
+    assert _endpoints(batch) == {"GET /ok"}
+    assert ruby.route_gaps["path_unknown"] == 1
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {
+            "app/models/t.rb": (
+                'class T < ApplicationRecord\n  self.table_name = "a"\n  self.table_name = NAME\nend\n'
+            )
+        },
+        {
+            "app/models/t.rb": 'class T < ApplicationRecord\n  self.table_name = "a"\nend\n',
+            "app/models/t_more.rb": "class T\n  self.table_name = NAME\nend\n",
+        },
+    ],
+)
+def test_a_literal_table_name_then_a_computed_one_is_unknown(tmp_path: Path, files: dict[str, str]) -> None:
+    batch, _ = _run(tmp_path, {**_AR, **files})
+    assert _entities(batch)["rb:entity:T"] == "::T"
 
 
 @pytest.mark.parametrize(

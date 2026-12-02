@@ -332,7 +332,7 @@ flowchart LR
   looked up lexically first, so `Bar::Baz` where only `A::Bar` exists is never the top-level
   `Bar::Baz`; `class B::C` inside `module A` is `A::B::C` or `B::C` by the same rule — a module Zeitwerk
   makes from a conforming `app/` directory (`app/controllers/admin/users/` → `Admin::Users`) or a value
-  constant (`Point = Struct.new`) counts — and is
+  constant (`Point = Struct.new`) counts, while a `lib/` directory only blocks a guess — and is
   refused when neither `B` exists; and a constant an ancestor of the scope declares as its own
   (`Base::Helper` beside `::Helper`) is refused rather than bound to the top level. In a Rails app the
   Zeitwerk autoload path chooses a class's provenance only where it agrees with the declared name;
