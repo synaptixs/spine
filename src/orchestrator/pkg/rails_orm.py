@@ -190,17 +190,34 @@ def models(
         base = next(t for t in reversed(chain) if t not in abstract)
         table: str | None
         explicit = table_names.get(type_id) or table_names.get(base)
+        parent = base.rsplit("::", 1)[0] if "::" in base else ""
+        # P4R-2 (B4): any ancestor's naming setting — a `table_name_prefix` on `ApplicationRecord`, a
+        # `table_name` on an abstract base — or a parent class whose superclass leaves the repository
+        # may change the table; the source alone does not settle it.
+        inherited = any(t in unknown or (t in abstract and t in table_names) for t in chain if t != base)
+        foreign_parent = (
+            parent in declared
+            and parent not in module_types
+            and parent not in record
+            and any(s not in declared for s in superclasses.get(parent, set()))
+        )
         if explicit:
             table = explicit
-        elif type_id in unknown or base in unknown or base in prefixes or base in seen:
+        elif (
+            type_id in unknown
+            or base in unknown
+            or base in prefixes
+            or base in seen
+            or inherited
+            or foreign_parent
+        ):
             table = None
         else:
-            parent = base.rsplit("::", 1)[0] if "::" in base else ""
             contained: str | None = ""
             if parent in record and parent not in abstract:
                 parent_table = table_of(parent, (*seen, base))
                 contained = None if parent_table is None else singularize(parent_table) + "_"
-            prefix = _prefix(base, prefixes, record)
+            prefix = _prefix(base, prefixes, record, unknown)
             table = (
                 None if contained is None or prefix is None else prefix + contained + default_table(base[3:])
             )
@@ -218,12 +235,17 @@ def models(
     return out
 
 
-def _prefix(type_id: str, prefixes: dict[str, str], record: set[str]) -> str | None:
+def _prefix(
+    type_id: str, prefixes: dict[str, str], record: set[str], unknown: AbstractSet[str] = frozenset()
+) -> str | None:
     """The innermost enclosing ``table_name_prefix``. An enclosing ActiveRecord class answers with its own
-    (Rails's default, ``""``); one that defines it makes the name unknown (``None``)."""
+    (Rails's default, ``""``); one that defines it, or a module whose prefix is computed, makes the name
+    unknown (``None``)."""
     segments = type_id[len("rb:") :].split("::")[:-1]
     for i in range(len(segments), 0, -1):
         scope = "rb:" + "::".join(segments[:i])
+        if scope in unknown:
+            return None
         if scope in record:
             return None if scope in prefixes else ""
         prefix = prefixes.get(scope)

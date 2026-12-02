@@ -815,8 +815,8 @@
             },
             "CONTAINS": {
               "emitted": 159,
-              "expected": 162,
-              "known_gaps": 3,
+              "expected": 163,
+              "known_gaps": 4,
               "matched": 159
             },
             "EXPOSES": {
@@ -853,7 +853,7 @@
             },
             "Entity": {
               "emitted": 17,
-              "expected": 17,
+              "expected": 18,
               "known_gaps": 0,
               "matched": 17
             },

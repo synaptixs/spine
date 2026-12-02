@@ -619,8 +619,9 @@ every front-end, including sixteen Rust cases and ten Ruby cases). Precision is
 kind except `CALLS`, JavaScript `IMPORTS` (189 of 190: an immediately-called `require`),
 multi-repo `CONSUMES` (5 of 6) and Ruby's labelled metaprogramming and Rails gaps — a concern's
 route and two lambda-constrained routes (`Endpoint` 26 of 29, `EXPOSES` 22 of 25), `through:` and a
-concern's association (`REFERENCES` 16 of 18), and `define_method`/`Class.new` (`Function` 81 of 83,
-`Type` 60 of 61, `CONTAINS` 159 of 162) — each true fact the reader counts rather than reads:
+concern's association (`REFERENCES` 16 of 18), a `create_view` (`Entity` 17 of 18), and
+`define_method`/`Class.new` (`Function` 81 of 83, `Type` 60 of 61, `CONTAINS` 159 of 163) — each true
+fact the reader counts rather than reads:
 
 | language | `CALLS` recall |
 |---|---|

@@ -331,7 +331,8 @@ flowchart LR
   `class Admin::UsersController` does not put `Admin` in the nesting, as in Ruby. A path's head is
   looked up lexically first, so `Bar::Baz` where only `A::Bar` exists is never the top-level
   `Bar::Baz`; `class B::C` inside `module A` is `A::B::C` or `B::C` by the same rule — a module Zeitwerk
-  makes from a conforming directory (`app/controllers/admin/users/` → `Admin::Users`) counts — and is
+  makes from a conforming `app/` directory (`app/controllers/admin/users/` → `Admin::Users`) or a value
+  constant (`Point = Struct.new`) counts — and is
   refused when neither `B` exists; and a constant an ancestor of the scope declares as its own
   (`Base::Helper` beside `::Helper`) is refused rather than bound to the top level. In a Rails app the
   Zeitwerk autoload path chooses a class's provenance only where it agrees with the declared name;
@@ -361,8 +362,9 @@ flowchart LR
   parent's singular table for a model nested in a model (`post_comments`), then the pluralized
   name — with `REFERENCES` for `belongs_to`/`has_many`/`has_one`/`has_and_belongs_to_many`.
   `db/schema.rb` becomes `sql:<table>` entities, which `link_data_layer` merges the models onto. A
-  model whose table the source does not fix, and an external target from a literal `class_name:`,
-  are named `::Const`, a name no table folds to, so nothing is merged by guess.
+  model whose table the source does not fix — its own computed or repeated setting, an ancestor's or
+  an enclosing module's naming setting, a parent class from a gem — and an external target from a
+  literal `class_name:` are named `::Const`, a name no table folds to, so nothing is merged by guess.
 
   Perl's `Module` is always **path-keyed** (`perl:lib/Shop/Cart.pm`) — unlike a
   namespace-keyed language, a Perl file has no single reliable namespace of its own (it

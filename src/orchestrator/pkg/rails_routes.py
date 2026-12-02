@@ -126,6 +126,9 @@ _ALLOWED_OPTIONS: dict[str, frozenset[str]] = {
 }
 _ALLOWED_OPTIONS["resource"] = _ALLOWED_OPTIONS["resources"]
 _ON = frozenset({"member", "collection", "new"})
+_LITERAL_SHAPES = frozenset(
+    {"simple_symbol", "string", "array", "symbol_array", "string_array", "pair", "hash"}
+)
 
 
 @dataclass(frozen=True)
@@ -240,8 +243,11 @@ class RoutesReader:
             self.gaps["lambda_constraint"] += 1
             return
         family = "verb" if method in _VERBS or method == "match" else method
-        if family in _ALLOWED_OPTIONS and not self._options_known(
-            family, merged if family in ("resources", "resource", "verb", "root") else opts, f
+        if family in _ALLOWED_OPTIONS and (
+            not self._options_known(
+                family, merged if family in ("resources", "resource", "verb", "root") else opts, f
+            )
+            or not self._arguments_placeable(family, positional, opts, block, f)
         ):
             self.gaps["path_unknown"] += 1
             return
@@ -540,6 +546,33 @@ class RoutesReader:
             else:
                 positional.append(arg)
         return positional, rockets, opts
+
+    def _arguments_placeable(
+        self,
+        family: str,
+        positional: list[TSNode],
+        opts: dict[str, TSNode],
+        block: TSNode | None,
+        f: _File,
+    ) -> bool:
+        """The call's arguments are all ones this reader places (P4R-2, B3): no splat or options hash in a
+        variable, which could hold any option; one path for a verb or a scope, never a second one or a
+        positional path beside ``path:``; no leading-``/`` controller on a scope (``controller "/posts"``);
+        no ``as:`` on a plural resource with nested routes, since it renames the nested parameter."""
+        # A variable, a call or a splat among the positionals (`_args` puts every argument that is not a
+        # pair there) may be an options hash; an interpolated string is a computed path, which the
+        # families count as `computed` themselves.
+        if any(p.type not in _LITERAL_SHAPES for p in positional):
+            return False
+        if family in ("verb", "scope", "namespace", "controller") and len(positional) > 1:
+            return False
+        if family == "scope" and positional and "path" in opts:
+            return False
+        if family in ("scope", "controller"):
+            ctl = opts.get("controller") if family == "scope" else (positional[0] if positional else None)
+            if ctl is not None and (self._literal(ctl, f) or "").startswith("/"):
+                return False
+        return not (family == "resources" and "as" in opts and block is not None)
 
     def _options_known(self, family: str, opts: dict[str, TSNode], f: _File) -> bool:
         """Every option is one this reader computes, with a value it reads (``format: false``, a literal

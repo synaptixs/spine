@@ -93,6 +93,7 @@ SHAPES = (
     "refused_value_constant",
     "refused_block_self",
     "refused_depth",
+    "refused_shadowed",
 )
 
 
@@ -573,9 +574,9 @@ class CallResolver:
         return self._refuse(site, site.name, "self", "refused_self")
 
     def _resolve_const(self, site: CallSite) -> tuple[str, bool] | None:
-        target = self._constant(site)
+        target, refusal = self._constant(site)
         if target is None:
-            return self._refuse(site, site.name, site.written, "refused_value_constant")
+            return self._refuse(site, site.name, site.written, refusal)
         if site.name == "new":
             return self._hit("constructor", target, external=target not in self.declared)
         if target not in self.declared:
@@ -617,28 +618,34 @@ class CallResolver:
             for lv in self.order(owner, False)
         )
 
-    def _constant(self, site: CallSite) -> str | None:
-        """The Type a constant receiver names, or ``None`` for a value constant or an unsafe one."""
+    def _constant(self, site: CallSite) -> tuple[str | None, str]:
+        """The Type a constant receiver names, or ``None`` and the refusal shape: a value constant
+        (``refused_value_constant``), or a name a scope or an ancestor may bind otherwise
+        (``refused_shadowed``: a head bound by a namespace, D33)."""
+        value = "refused_value_constant"
         target = lexical_constant(site.written, site.nesting, self.declared, self.values, self.namespaces)
         if target is None:
-            return None
-        if target == _TOP_LEVEL:
-            bare = site.written.lstrip(":")
-            head = bare.split("::", 1)[0]
-            if f"rb:{bare}" in self.values or bare in _GLOBAL_VALUES:
-                return None
-            if (
-                not site.written.startswith("::")
-                and site.nesting
-                and self.ancestor_declares(f"rb:{site.nesting[-1]}", head)
-            ):
-                return None
-            if f"rb:{bare}" in self.declared:
-                return f"rb:{bare}"
-            if _VALUE_CONSTANT.fullmatch(bare.rsplit("::", 1)[-1]):
-                return None
-            return f"rb:{bare}"
-        return target
+            head = site.written.split("::", 1)[0]
+            bound_to_value = any(
+                f"rb:{scope}::{site.written}" in self.values or f"rb:{scope}::{head}" in self.values
+                for scope in site.nesting
+            )
+            return None, value if bound_to_value else "refused_shadowed"
+        if target != TOP_LEVEL:
+            return target, ""
+        bare = site.written.lstrip(":")
+        head = bare.split("::", 1)[0]
+        if f"rb:{bare}" in self.values or bare in _GLOBAL_VALUES:
+            return None, value
+        if (
+            not site.written.startswith("::")
+            and site.nesting
+            and self.ancestor_declares(f"rb:{site.nesting[-1]}", head)
+        ):
+            return None, "refused_shadowed"
+        if f"rb:{bare}" not in self.declared and _VALUE_CONSTANT.fullmatch(bare.rsplit("::", 1)[-1]):
+            return None, value
+        return f"rb:{bare}", ""
 
     def _hit(self, shape: str, target: str, *, external: bool = False) -> tuple[str, bool]:
         self.shapes[shape] += 1
@@ -651,7 +658,7 @@ class CallResolver:
         return None
 
 
-_TOP_LEVEL = "<top-level>"
+TOP_LEVEL = "<top-level>"
 
 
 def lexical_constant(
@@ -663,7 +670,7 @@ def lexical_constant(
 ) -> str | None:
     """Ruby's lexical step for a constant path: through ``Module.nesting``, innermost first.
 
-    Returns the declared type the path names in a lexical scope; :data:`_TOP_LEVEL` when no
+    Returns the declared type the path names in a lexical scope; :data:`TOP_LEVEL` when no
     enclosing scope has it (the caller decides about ancestors and the top level); ``None`` when a
     scope binds the path's *head* but not the rest (``Bar::Baz`` where only ``A::Bar`` exists — Ruby
     stops at ``A::Bar``, so the top-level ``Bar::Baz`` is never the answer), or binds it to a value.
@@ -671,7 +678,7 @@ def lexical_constant(
     that no file declares: they bind a head too, though they are not types.
     """
     if written.startswith("::"):
-        return _TOP_LEVEL
+        return TOP_LEVEL
     head = written.split("::", 1)[0]
     for scope in reversed(nesting):
         full = f"rb:{scope}::{written}"
@@ -682,7 +689,7 @@ def lexical_constant(
         bound = f"rb:{scope}::{head}"
         if bound in declared or bound in values or bound in namespaces:
             return None
-    return _TOP_LEVEL
+    return TOP_LEVEL
 
 
 def _first_symbol(args: TSNode | None, source: bytes) -> str:
@@ -699,4 +706,13 @@ def _short(text: str) -> str:
     return text if len(text) <= MAX_RECEIVER_CHARS else text[: MAX_RECEIVER_CHARS - 1] + "…"
 
 
-__all__ = ["SHAPES", "CallResolver", "CallSite", "Mixin", "lexical_constant", "scan_method", "scan_top_level"]
+__all__ = [
+    "SHAPES",
+    "CallResolver",
+    "CallSite",
+    "Mixin",
+    "TOP_LEVEL",
+    "lexical_constant",
+    "scan_method",
+    "scan_top_level",
+]

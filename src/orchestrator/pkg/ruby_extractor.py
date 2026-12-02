@@ -86,8 +86,8 @@ from orchestrator.pkg.extractor import rel_module_name
 from orchestrator.pkg.facts import Edge, EdgeKind, FactBatch, Node, NodeKind, Provenance
 from orchestrator.pkg.rails_routes import RoutesReader, controller_type, emit_routes
 from orchestrator.pkg.ruby_calls import (
-    _TOP_LEVEL,
     CONSTANT_PATH,
+    TOP_LEVEL,
     CallResolver,
     CallSite,
     Mixin,
@@ -106,7 +106,17 @@ if TYPE_CHECKING:
 _CONSTANT_PATH = CONSTANT_PATH
 
 #: Declarations refused because the source does not give their name (P4R, §4.5) — counted, never facts.
-REFUSED_DECLARATIONS = ("compact_unresolved", "class_in_singleton", "parse_error_file", "singleton_mixin")
+REFUSED_DECLARATIONS = (
+    "compact_unresolved",
+    "class_in_singleton",
+    "parse_error_file",
+    "singleton_mixin",
+    "constant_refused",
+    "def_on_other_constant",
+)
+#: Stands for an ancestor refused by D33 or a head-bound path: it stops a method lookup the way a gem's
+#: module does, so the lookup never falls through it to a wrong method (P4R-2, B2). Never a node.
+_OPAQUE = "rb:?refused"
 #: Class-level settings that change a model's table in a way P4 does not compute (§4.5 S2).
 _TABLE_SETTINGS = frozenset({"table_name", "table_name_prefix", "table_name_suffix", "pluralize_table_names"})
 
@@ -323,6 +333,9 @@ class RubyExtractor:
         rough = self._resolver(declared, self._link(declared, None))
         linked = self._link(declared, rough.ancestor_declares)
         for ref, target in linked:
+            if target.startswith(_OPAQUE):
+                self.refused_declarations["constant_refused"] += 1
+                continue
             if target not in declared:
                 _add_external_type(out, target)
             out.add_edge(Edge(ref.src, target, EdgeKind.IMPLEMENTS, ref.provenance))
@@ -342,7 +355,10 @@ class RubyExtractor:
         out: list[tuple[_ConstRef, str]] = []
         for ref in self._pending:
             target = _resolve_constant(ref, declared, ancestor_declares, self._namespaces)
-            if target is not None:
+            if target == _REFUSED:
+                # Not an edge, but not nothing either: an opaque ancestor in the lookup order.
+                out.append((ref, f"{_OPAQUE}:{ref.written}"))
+            elif target is not None:
                 out.append((ref, target))
         return out
 
@@ -388,13 +404,22 @@ class RubyExtractor:
             head, _, rest = written.partition("::")
             # A Zeitwerk namespace is a lexical candidate too: `Admin::Users` exists because the
             # directory does, though no file declares it.
-            hit = lexical_constant(head, outer, declared | self._namespaces)
-            if hit == _TOP_LEVEL:
+            hit: str | None = TOP_LEVEL
+            for scope in reversed(outer):
+                candidate = f"rb:{scope}::{head}"
+                # A declared module, a Zeitwerk namespace, or a value (`Point = Struct.new`, whose
+                # class Ruby names `Geo::Point`) — any of them binds the head here.
+                if candidate in declared or candidate in self._namespaces or candidate in self._values:
+                    hit = candidate
+                    break
+            if hit == TOP_LEVEL:
                 if rough is None:  # the walk's own names: the pending references still carry them
                     provisional_types = _declared_types(batch)
                     rough = self._resolver(provisional_types, self._link(provisional_types, None))
                 hit = None if rough.ancestor_declares(f"rb:{nesting[-1]}", head) else f"rb:{head}"
-                if hit is not None and hit not in declared and hit not in self._namespaces:
+                if hit is not None and not (
+                    hit in declared or hit in self._namespaces or hit in self._values
+                ):
                     hit = None
             new = None if hit is None else f"{hit[len('rb:') :]}::{rest}"
             if new is None:
@@ -563,8 +588,11 @@ class RubyExtractor:
             elif kind == "method":
                 self._emit_method(node, ctx, singleton=ctx.singleton)
             elif kind == "singleton_method":
-                if _names_self(node.child_by_field_name("object"), ctx):
+                obj = node.child_by_field_name("object")
+                if _names_self(obj, ctx):
                     self._emit_method(node, ctx, singleton=True)
+                elif obj is not None and obj.type == "constant" and ctx.definee is not None:
+                    self.refused_declarations["def_on_other_constant"] += 1
             elif kind == "call":
                 self._visit_call(node, ctx)
             elif kind == "identifier" and ctx.definee is not None and not ctx.singleton:
@@ -650,6 +678,8 @@ class RubyExtractor:
             prefix = _literal_name(statements[0], ctx.source) if len(statements) == 1 else ""
             if prefix:
                 self._table_prefixes[ctx.definee] = prefix
+            else:
+                self._table_unknown.add(ctx.definee)  # a computed prefix: the models in it are unknown
         self._sites += scan_method(
             node,
             caller=fid,
@@ -668,7 +698,11 @@ class RubyExtractor:
         if ctx.definee is None or receiver is None or receiver.type != "self" or right is None:
             return
         table = _literal_name(right, ctx.source) if setting == "table_name" else ""
-        if table:
+        if table and self._table_names.get(ctx.definee, table) != table:
+            # Two literal names (or a reopened class naming it again): load order decides.
+            self._table_names.pop(ctx.definee)
+            self._table_unknown.add(ctx.definee)
+        elif table and ctx.definee not in self._table_unknown:
             self._table_names[ctx.definee] = table
         elif setting in _TABLE_SETTINGS:
             self._table_unknown.add(ctx.definee)  # computed, or a naming rule P4 does not apply
@@ -760,7 +794,9 @@ def _resolve_constant(
     a reference to the class itself with no other candidate (never a self-loop).
     """
     hit = lexical_constant(ref.written, ref.nesting, declared - {ref.src}, namespaces=namespaces)
-    if hit != _TOP_LEVEL:
+    if hit is None:
+        return _REFUSED  # a scope binds the head, not the rest
+    if hit != TOP_LEVEL:
         return hit
     bare = ref.written.lstrip(":")
     if (
@@ -769,7 +805,7 @@ def _resolve_constant(
         and ref.nesting
         and ancestor_declares(f"rb:{ref.nesting[-1]}", bare.split("::", 1)[0])
     ):
-        return None
+        return _REFUSED
     fallback = f"rb:{bare}"
     return None if fallback == ref.src else fallback
 
@@ -779,16 +815,29 @@ def _zeitwerk_namespaces(declared_in: dict[str, list[Provenance]]) -> set[str]:
 
     Zeitwerk makes ``Admin::Users`` from ``app/controllers/admin/users/`` with no file declaring it,
     so ``module Admin; class Users::RolesController`` is ``Admin::Users::RolesController``. Only a file
-    whose path and declared class agree (D9) is evidence: a directory of files that do not conform is
-    not autoloaded, or the app would fail to boot, and nothing says what its constants are.
+    whose path and declared class agree (D9) is evidence, and only under ``app/<dir>/``, which Rails
+    always autoloads: a directory of files that do not conform is not autoloaded, or the app would fail
+    to boot, and ``lib/`` is autoloaded only when the app says so (``autoload_lib``), which the source
+    tree alone does not show.
     """
     out: set[str] = set()
     for type_id, provs in declared_in.items():
         constant = type_id[len("rb:") :]
-        if any(zeitwerk_constant(p.file) == constant for p in provs):
+        if any(_under_app(p.file) and zeitwerk_constant(p.file) == constant for p in provs):
             parts = constant.split("::")
             out.update("rb:" + "::".join(parts[:i]) for i in range(1, len(parts)))
     return out
+
+
+#: What :func:`_resolve_constant` returns for a reference Ruby may bind to a constant this front-end does
+#: not see (D33, a head-bound path): refused, and an opaque level in the lookup order.
+_REFUSED = "<refused>"
+
+
+def _under_app(rel: str) -> bool:
+    parts = PurePosixPath(rel).parts
+    roots = [p for p in parts[:-1] if p in ("app", "lib")]
+    return bool(roots) and roots[0] == "app"
 
 
 def _declared_types(batch: FactBatch, renames: list[tuple[str, str | None]] | None = None) -> set[str]:

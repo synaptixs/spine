@@ -1,7 +1,7 @@
 {
   "language": "ruby",
   "case": "metaprogramming",
-  "why": "The precision rule: nothing for metaprogramming. A computed superclass (`Struct.new(:name)`) is no IMPLEMENTS; `define_method`, a `def` inside a block (`Class.new do`, `class_eval do`) and Ruby inside a heredoc are no nodes. `send`/`public_send`/`__send__`/`method(:render)` truly call `render`, and are refused anyway (D8) — known gaps, predicted. Top-level code (the computed superclass is evaluated at load time, and `Class.new`) calls from the file's Module (D21).",
+  "why": "The precision rule: nothing for metaprogramming. A computed superclass (`Struct.new(:name)`) is no IMPLEMENTS; `define_method`, a `def` inside a block (`Class.new do`, `class_eval do`) and Ruby inside a heredoc are no nodes — the first two are true facts labelled as misses, the heredoc a refusal. `send`/`public_send`/`__send__`/`method(:render)` truly call `render`, and are refused anyway (D8) — known gaps, predicted. Top-level code (the computed superclass is evaluated at load time, and `Class.new`) calls from the file's Module (D21).",
   "root": ".repo",
   "nodes": [
     {
@@ -131,7 +131,7 @@
         "dst": "rb:Widget#shout",
         "kind": "CONTAINS"
       },
-      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: `define_method` is metaprogramming."
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D8 leaves unread, so a recall miss, not a refusal. Was refused as: `define_method` is metaprogramming."
     },
     {
       "edge": {
@@ -139,7 +139,7 @@
         "dst": "rb:Gadget",
         "kind": "CONTAINS"
       },
-      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. `Gadget = Class.new do … end` is a real class named `Gadget`; its body is a block, which P1 does not read."
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D8 leaves unread, so a recall miss, not a refusal. `Gadget = Class.new do … end` is a real class named `Gadget`; its body is a block, which P1 does not read."
     },
     {
       "edge": {
@@ -147,7 +147,7 @@
         "dst": "rb:Gadget#spin",
         "kind": "CONTAINS"
       },
-      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. `Gadget = Class.new do … end` is a real class named `Gadget`; its body is a block, which P1 does not read."
+      "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D8 leaves unread, so a recall miss, not a refusal. `Gadget = Class.new do … end` is a real class named `Gadget`; its body is a block, which P1 does not read."
     }
   ],
   "false_positives": [],

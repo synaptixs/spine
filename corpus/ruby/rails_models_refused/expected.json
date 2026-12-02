@@ -1,7 +1,7 @@
 {
   "language": "ruby",
   "case": "rails_models_refused",
-  "why": "What P4 does not read (D10, D29): `has_many … through:`, `belongs_to … polymorphic: true`, an association inferred to a class the repo never declares (`belongs_to :category`), a computed `class_name:`, associations inside a concern's `included do` block, a `belongs_to` call in a class that is not a model, and a `create_view`. `self.abstract_class = true` marks the abstract base. Only `has_many :taggings` is an edge.",
+  "why": "What P4 does not read (D10, D29): `has_many … through:`, `belongs_to … polymorphic: true`, an association inferred to a class the repo never declares (`belongs_to :category`), a computed `class_name:`, associations inside a concern's `included do` block, a `belongs_to` call in a class that is not a model, and a `create_view` (a true fact, labelled and missed). `through:` and the concern's association are true facts too: labelled, and counted as misses. `self.abstract_class = true` marks the abstract base. Only `has_many :taggings` is an edge.",
   "root": ".repo",
   "nodes": [
     {
@@ -91,6 +91,10 @@
     {
       "id": "sql:posts.title",
       "kind": "Field"
+    },
+    {
+      "id": "sql:post_stats",
+      "kind": "Entity"
     }
   ],
   "edges": [
@@ -193,6 +197,11 @@
       "src": "rb:entity:Post",
       "dst": "rb:entity:Comment",
       "kind": "REFERENCES"
+    },
+    {
+      "src": "rb:db/schema.rb",
+      "dst": "sql:post_stats",
+      "kind": "CONTAINS"
     }
   ],
   "known_gaps": [
@@ -211,6 +220,14 @@
         "kind": "REFERENCES"
       },
       "why": "Relabelled at the G14 review (P4R, 2026-12-02): a true fact that D10 counts rather than reads, so a recall miss, not a refusal. Was refused as: inside a concern's `included do` block (D10)."
+    },
+    {
+      "edge": {
+        "src": "rb:db/schema.rb",
+        "dst": "sql:post_stats",
+        "kind": "CONTAINS"
+      },
+      "why": "Relabelled at the P4R-2 re-review (2026-12-02): a view is a data `Entity` in the SQL vocabulary (`DBTable.is_view`), so a true fact; `create_view` is counted, not read (D30)."
     }
   ],
   "false_positives": [],
@@ -238,14 +255,6 @@
         "kind": "REFERENCES"
       },
       "why": "`ReportBuilder` is not a model."
-    },
-    {
-      "edge": {
-        "src": "rb:db/schema.rb",
-        "dst": "sql:post_stats",
-        "kind": "CONTAINS"
-      },
-      "why": "`create_view` is counted, not read."
     }
   ],
   "excluded": [

@@ -640,3 +640,178 @@ def test_associations_inside_a_block_are_counted(tmp_path: Path) -> None:
         },
     )
     assert ruby.orm_gaps["in_block"] == 3
+
+
+# ---- P4R-2: the delta re-review (B1–B4) ---------------------------------------------------------------
+
+
+def test_a_compact_head_bound_to_a_value_constant_keeps_the_namespace(tmp_path: Path) -> None:
+    """`Point = Struct.new` inside `Geo` makes `Point::Polar` Ruby's `Geo::Point::Polar` (B1)."""
+    batch, ruby = _run(
+        tmp_path,
+        {
+            "lib/p.rb": "class Point\nend\n",
+            "lib/g.rb": (
+                "module Geo\n  Point = Struct.new(:x, :y)\n  class Point::Polar\n    def r; end\n  end\nend\n"
+            ),
+            "lib/h.rb": "module Hex\n  Cell = Class.new\n  class Cell::Edge\n  end\nend\n",
+        },
+    )
+    types = _ids(batch, NodeKind.TYPE)
+    assert "rb:Geo::Point::Polar#r" in _ids(batch, NodeKind.FUNCTION)
+    assert "rb:Hex::Cell::Edge" in types
+    assert "rb:Point::Polar" not in types
+    assert ruby.refused_declarations["compact_unresolved"] == 0
+
+
+@pytest.mark.parametrize("mixin", ["include", "extend"])
+def test_a_refused_mixin_stops_the_lookup_instead_of_leaving_a_hole(tmp_path: Path, mixin: str) -> None:
+    """D33 refuses `Helper` (Base::Helper may shadow ::Helper); lookup must not fall through to Base (B2)."""
+    side = "self." if mixin == "extend" else ""
+    batch, ruby = _run(
+        tmp_path,
+        {
+            "lib/base.rb": f"class Base\n  module Helper\n    def x; end\n  end\n  def {side}x; end\nend\n",
+            "lib/helper.rb": "module Helper\n  def x; end\nend\n",
+            "lib/foo.rb": f"class Foo < Base\n  {mixin} Helper\n  def {side}go\n    x\n  end\nend\n",
+            "lib/plain.rb": f"class Plain < Base\n  def {side}go\n    x\n  end\nend\n",
+        },
+    )
+    calls = _edges(batch, EdgeKind.CALLS)
+    sep = "." if mixin == "extend" else "#"
+    assert (f"rb:Plain{sep}go", f"rb:Base{sep}x") in calls  # positive control
+    assert not {c for c in calls if c[0] == f"rb:Foo{sep}go"}
+    assert ruby.refused_declarations["constant_refused"] == 1
+
+
+def test_shadowed_and_head_bound_constants_are_counted_apart_from_values(tmp_path: Path) -> None:
+    _, ruby = _run(
+        tmp_path,
+        {
+            "lib/helper.rb": "class Helper\n  def self.run; end\nend\n",
+            "lib/base.rb": "class Base\n  class Helper\n  end\nend\n",
+            "lib/foo.rb": "class Foo < Base\n  def go\n    Helper.run\n    MAX_ITEMS.times\n  end\nend\n",
+        },
+    )
+    assert ruby.call_shapes["refused_shadowed"] == 1
+    assert ruby.call_shapes["refused_value_constant"] == 1
+
+
+def test_def_on_a_constant_that_is_not_the_enclosing_class_is_counted(tmp_path: Path) -> None:
+    _, ruby = _run(
+        tmp_path, {"lib/a.rb": "module Admin; end\nclass Admin::User\n  def User.make; end\nend\n"}
+    )
+    assert ruby.refused_declarations["def_on_other_constant"] == 1
+
+
+def test_zeitwerk_namespaces_come_only_from_app_directories(tmp_path: Path) -> None:
+    batch, _ = _run(
+        tmp_path,
+        {
+            "lib/b.rb": "class B\nend\n",
+            "lib/a/b/c.rb": "module A\n  class B::C\n  end\nend\n",
+            "app/models/k/j.rb": "class J\nend\n",
+            "app/models/k/l/m.rb": "module K\n  class L::M\n  end\nend\n",
+        },
+    )
+    types = _ids(batch, NodeKind.TYPE)
+    assert "rb:K::L::M" in types  # positive control: `app/models/k/l/` is Zeitwerk's `K::L`
+    assert "rb:B::C" in types
+    assert "rb:A::B::C" not in types
+
+
+@pytest.mark.parametrize(
+    "route",
+    [
+        "  opts = { only: [:index] }\n  resources :posts, opts\n",
+        "  resources :posts, **OPTS\n",
+        '  get "x", **OPTS\n',
+        '  get "a", "b", to: "posts#index"\n',
+        "  resources :posts, as: 'articles', only: [] do\n    resources :comments, only: :index\n  end\n",
+        "  namespace :admin do\n    scope controller: '/posts' do\n      get :preview\n    end\n  end\n",
+        "  namespace :admin do\n    controller '/posts' do\n      get :preview\n    end\n  end\n",
+        "  scope '/x', path: 'y' do\n    get 'p', to: 'posts#preview'\n  end\n",
+        "  scope 'a', 'b' do\n    get 'p', to: 'posts#preview'\n  end\n",
+    ],
+)
+def test_route_shapes_the_reader_cannot_place_are_refused(tmp_path: Path, route: str) -> None:
+    batch, ruby = _routes(tmp_path, route + '  get "ok", to: "posts#index"\n')
+    assert _endpoints(batch) == {"GET /ok"}
+    assert ruby.route_gaps["path_unknown"] == 1
+
+
+def test_a_controller_option_with_a_leading_slash_is_absolute_in_resources_and_verbs(tmp_path: Path) -> None:
+    batch, _ = _routes(
+        tmp_path,
+        "  namespace :admin do\n    resources :drafts, only: :index, controller: '/posts'\n"
+        '    get "p", controller: "/posts", action: "preview"\n  end\n',
+    )
+    exposes = _edges(batch, EdgeKind.EXPOSES)
+    assert ("rb:endpoint:GET /admin/drafts", "rb:PostsController#index") in exposes
+    assert ("rb:endpoint:GET /admin/p", "rb:PostsController#preview") in exposes
+
+
+_AR_SRC = _AR["app/models/application_record.rb"]
+
+
+@pytest.mark.parametrize(
+    ("extra", "model", "entity"),
+    [
+        (
+            {
+                "app/models/application_record.rb": _AR_SRC.replace(
+                    "end\n", '  self.table_name_prefix = "app_"\nend\n'
+                )
+            },
+            "class Widget < ApplicationRecord\nend\n",
+            "rb:entity:Widget",
+        ),
+        (
+            {
+                "app/models/legacy_base.rb": (
+                    "class LegacyBase < ApplicationRecord\n  self.abstract_class = true\n"
+                    '  self.table_name = "legacy"\nend\n'
+                )
+            },
+            "class Widget < LegacyBase\nend\n",
+            "rb:entity:Widget",
+        ),
+        (
+            {
+                "app/models/billing.rb": (
+                    'module Billing\n  def self.table_name_prefix\n    "#{name}_"\n  end\nend\n'
+                )
+            },
+            "class Billing::Invoice < ApplicationRecord\nend\n",
+            "rb:entity:Billing::Invoice",
+        ),
+        (
+            {"app/models/vendor_post.rb": "class VendorPost < Vendor::Record\nend\n"},
+            "class VendorPost::Note < ApplicationRecord\nend\n",
+            "rb:entity:VendorPost::Note",
+        ),
+        (
+            {},
+            'class Twice < ApplicationRecord\n  self.table_name = "a"\n  self.table_name = "b"\nend\n',
+            "rb:entity:Twice",
+        ),
+    ],
+)
+def test_an_inherited_or_enclosing_naming_setting_leaves_the_table_unknown(
+    tmp_path: Path, extra: dict[str, str], model: str, entity: str
+) -> None:
+    batch, ruby = _run(
+        tmp_path,
+        {
+            **_AR,
+            **extra,
+            "app/models/target.rb": model,
+            "app/models/other/plain.rb": (
+                'class Other::Plain < ApplicationRecord\n  self.table_name = "plains"\nend\n'
+            ),
+        },
+    )
+    names = _entities(batch)
+    assert names["rb:entity:Other::Plain"] == "plains"  # positive control: a literal name is read
+    assert names[entity].startswith("::"), names
+    assert ruby.orm_gaps["table_name_unknown"] >= 1
