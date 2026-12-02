@@ -201,7 +201,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:822`](../../src/orchestrator/plugin/server.py#L822)
 
 - **Called by** (5): [`blast_radius`](../../src/orchestrator/plugin/server.py#L994), [`explain_symbol`](../../src/orchestrator/plugin/server.py#L1089), [`investigate`](../../src/orchestrator/plugin/server.py#L1179), [`localize`](../../src/orchestrator/plugin/server.py#L1360), [`regression_gaps`](../../src/orchestrator/plugin/server.py#L1416)
-- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L660)
+- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L662)
 - **Documented in**: `CHANGELOG.md`
 
 ### `_in_repos_store`
@@ -209,7 +209,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:822`](../../src/orchestrator/plugin/server.py#L822)
 
 - **Called by** (5): [`blast_radius`](../../src/orchestrator/plugin/server.py#L994), [`explain_symbol`](../../src/orchestrator/plugin/server.py#L1089), [`investigate`](../../src/orchestrator/plugin/server.py#L1179), [`localize`](../../src/orchestrator/plugin/server.py#L1360), [`regression_gaps`](../../src/orchestrator/plugin/server.py#L1416)
-- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L660)
+- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L662)
 - **Documented in**: `CHANGELOG.md`
 
 ### `_in_repos_store`
@@ -217,7 +217,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:822`](../../src/orchestrator/plugin/server.py#L822)
 
 - **Called by** (5): [`blast_radius`](../../src/orchestrator/plugin/server.py#L994), [`explain_symbol`](../../src/orchestrator/plugin/server.py#L1089), [`investigate`](../../src/orchestrator/plugin/server.py#L1179), [`localize`](../../src/orchestrator/plugin/server.py#L1360), [`regression_gaps`](../../src/orchestrator/plugin/server.py#L1416)
-- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L660)
+- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L662)
 - **Documented in**: `CHANGELOG.md`
 
 ### `_in_repos_store`
@@ -225,7 +225,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:822`](../../src/orchestrator/plugin/server.py#L822)
 
 - **Called by** (5): [`blast_radius`](../../src/orchestrator/plugin/server.py#L994), [`explain_symbol`](../../src/orchestrator/plugin/server.py#L1089), [`investigate`](../../src/orchestrator/plugin/server.py#L1179), [`localize`](../../src/orchestrator/plugin/server.py#L1360), [`regression_gaps`](../../src/orchestrator/plugin/server.py#L1416)
-- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L660)
+- **Calls** (5): [`UntracedLookup`](../../src/orchestrator/pkg/untraced.py#L23), [`_merged_store`](../../src/orchestrator/plugin/server.py#L793), [`_standing`](../../src/orchestrator/plugin/server.py#L807), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`load_unbound_repos`](../../src/orchestrator/pkg/persistence.py#L662)
 - **Documented in**: `CHANGELOG.md`
 
 ### `_joins_proposal`
@@ -280,7 +280,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:793`](../../src/orchestrator/plugin/server.py#L793)
 
 - **Called by** (2): [`_in_repos_store`](../../src/orchestrator/plugin/server.py#L822), [`pkg_joins`](../../src/orchestrator/plugin/server.py#L1291)
-- **Calls** (4): [`FactStore`](../../src/orchestrator/pkg/store.py#L37), [`_note_walk_health`](../../src/orchestrator/plugin/server.py#L291), [`load_or_extract_repos`](../../src/orchestrator/pkg/persistence.py#L674), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432)
+- **Calls** (4): [`FactStore`](../../src/orchestrator/pkg/store.py#L37), [`_note_walk_health`](../../src/orchestrator/plugin/server.py#L291), [`load_or_extract_repos`](../../src/orchestrator/pkg/persistence.py#L676), [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432)
 
 ### `_note_walk_health`
 
@@ -314,7 +314,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:2390`](../../src/orchestrator/plugin/server.py#L2390)
 
 - **Called by** (1): [`docs_for`](../../src/orchestrator/plugin/server.py#L2205)
-- **Calls** (2): [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`repo_state`](../../src/orchestrator/pkg/persistence.py#L191)
+- **Calls** (2): [`load_repo_config`](../../src/orchestrator/pkg/repos.py#L432), [`repo_state`](../../src/orchestrator/pkg/persistence.py#L192)
 
 ### `_pick_matches`
 
@@ -554,7 +554,7 @@ _29 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/plugin/server.py:133`](../../src/orchestrator/plugin/server.py#L133)
 
 - **Called by** (0 production · 4 test): [`test_doctor_names_a_bad_level_instead_of_failing`](../../tests/plugin/test_levels.py#L235), [`test_doctor_reports_the_level_and_how_to_raise_it`](../../tests/plugin/test_levels.py#L223), [`test_doctor_returns_readiness_structure`](../../tests/plugin/test_server.py#L44), [`test_doctor_says_which_install_is_answering`](../../tests/plugin/test_server.py#L51)
-- **Calls** (3): [`_level_report`](../../src/orchestrator/plugin/server.py#L3378), [`run_env_checks`](../../src/orchestrator/doctor.py#L131), [`server_identity`](../../src/orchestrator/doctor.py#L289)
+- **Calls** (3): [`_level_report`](../../src/orchestrator/plugin/server.py#L3378), [`run_env_checks`](../../src/orchestrator/doctor.py#L133), [`server_identity`](../../src/orchestrator/doctor.py#L294)
 
 ### `explain_symbol`
 

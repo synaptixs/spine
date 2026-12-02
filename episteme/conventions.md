@@ -15,14 +15,14 @@
 
 
 **Naming**
-- **Functions** are `snake_case` (100% of 5399).
-- **Types** are `PascalCase` (100% of 1021).
-- **2398 of 5399 functions** are underscore-private — the public surface is the rest.
+- **Functions** are `snake_case` (100% of 5404).
+- **Types** are `PascalCase` (100% of 1022).
+- **2400 of 5404 functions** are underscore-private — the public surface is the rest.
 
 **Tests**
 
-- **585 test files**, named `test_*.py` (95%).
-- They live in `tests/sdlc/` (135), `tests/pkg/` (120), `tests/intake/` (46), `tests/registry/` (34).
+- **586 test files**, named `test_*.py` (95%).
+- They live in `tests/sdlc/` (135), `tests/pkg/` (121), `tests/intake/` (46), `tests/registry/` (34).
 
 **Errors**
 

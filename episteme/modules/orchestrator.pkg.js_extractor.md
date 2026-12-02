@@ -13,7 +13,6 @@
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`JavaScriptExtractor`](../../src/orchestrator/pkg/js_extractor.py#L131) — reaches **9** symbols
 - [`_value_target`](../../src/orchestrator/pkg/js_extractor.py#L1354) — reaches **9** symbols · **no test path visible**
 - [`_block_declares`](../../src/orchestrator/pkg/js_extractor.py#L708) — reaches **8** symbols · **no test path visible**
 - [`_declares`](../../src/orchestrator/pkg/js_extractor.py#L666) — reaches **8** symbols · **no test path visible**
@@ -21,6 +20,7 @@
 - [`_loop_declares`](../../src/orchestrator/pkg/js_extractor.py#L692) — reaches **8** symbols · **no test path visible**
 - [`_param_names`](../../src/orchestrator/pkg/js_extractor.py#L654) — reaches **8** symbols · **no test path visible**
 - [`_chain_nodes`](../../src/orchestrator/pkg/js_extractor.py#L516) — reaches **7** symbols · **no test path visible**
+- [`_shadowed`](../../src/orchestrator/pkg/js_extractor.py#L721) — reaches **7** symbols · **no test path visible**
 
 _37 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
@@ -35,7 +35,7 @@ _37 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/pkg/js_extractor.py:131`](../../src/orchestrator/pkg/js_extractor.py#L131)
 
 - **Extends** (1): [`TypeScriptExtractor`](../../src/orchestrator/pkg/typescript_extractor.py#L72)
-- **Called by** (1 production · 9 test): [`default_extractors`](../../src/orchestrator/pkg/extractor.py#L634), [`_repo`](../../tests/pkg/test_js_extractor.py#L17), [`_repo`](../../tests/pkg/test_js_orm.py#L17), [`_repo`](../../tests/pkg/test_top_level_calls.py#L28), [`_repo`](../../tests/pkg/test_ts_function_body_calls.py#L28), [`_repo`](../../tests/pkg/test_ts_reexport.py#L26), [`test_a_typescript_caller_reaches_a_renamed_commonjs_export_in_any_order`](../../tests/pkg/test_js_extractor.py#L938), [`test_each_surface_is_read_into_the_tier_its_forms_allow`](../../tests/pkg/test_js_extractor.py#L1208), [`test_the_reference_scan_is_not_quadratic_in_references_per_function`](../../tests/pkg/test_js_extractor.py#L1232), [`test_typescript_and_javascript_let_go_of_the_run_when_they_finalize`](../../tests/pkg/test_js_extractor.py#L962)
+- **Called by** (0 production · 9 test): [`_repo`](../../tests/pkg/test_js_extractor.py#L17), [`_repo`](../../tests/pkg/test_js_orm.py#L17), [`_repo`](../../tests/pkg/test_top_level_calls.py#L28), [`_repo`](../../tests/pkg/test_ts_function_body_calls.py#L28), [`_repo`](../../tests/pkg/test_ts_reexport.py#L26), [`test_a_typescript_caller_reaches_a_renamed_commonjs_export_in_any_order`](../../tests/pkg/test_js_extractor.py#L938), [`test_each_surface_is_read_into_the_tier_its_forms_allow`](../../tests/pkg/test_js_extractor.py#L1208), [`test_the_reference_scan_is_not_quadratic_in_references_per_function`](../../tests/pkg/test_js_extractor.py#L1232), [`test_typescript_and_javascript_let_go_of_the_run_when_they_finalize`](../../tests/pkg/test_js_extractor.py#L962)
 - **Fields**: `_file_exports`, `_file_members`, `_import_names`, `_models`, `_surface`, `_uncallable`, `language`, `suffixes`
 - **Documented in**: `CHANGELOG.md`
 
@@ -299,4 +299,4 @@ _37 of the symbols other code depends on here have no test path the graph can se
 
 ## Imported by
 
-[`orchestrator.pkg.extractor`](../../src/orchestrator/pkg/extractor.py#L1), [`orchestrator.pkg.js_orm`](orchestrator.pkg.js_orm.md), [`tests.pkg.test_js_extractor`](../../tests/pkg/test_js_extractor.py#L1), [`tests.pkg.test_js_orm`](../../tests/pkg/test_js_orm.py#L1), [`tests.pkg.test_top_level_calls`](../../tests/pkg/test_top_level_calls.py#L1), [`tests.pkg.test_ts_function_body_calls`](../../tests/pkg/test_ts_function_body_calls.py#L1), [`tests.pkg.test_ts_reexport`](../../tests/pkg/test_ts_reexport.py#L1)
+[`orchestrator.pkg.js_orm`](orchestrator.pkg.js_orm.md), [`tests.pkg.test_js_extractor`](../../tests/pkg/test_js_extractor.py#L1), [`tests.pkg.test_js_orm`](../../tests/pkg/test_js_orm.py#L1), [`tests.pkg.test_top_level_calls`](../../tests/pkg/test_top_level_calls.py#L1), [`tests.pkg.test_ts_function_body_calls`](../../tests/pkg/test_ts_function_body_calls.py#L1), [`tests.pkg.test_ts_reexport`](../../tests/pkg/test_ts_reexport.py#L1)

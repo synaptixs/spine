@@ -15,12 +15,12 @@
 
 - [`_text`](../../src/orchestrator/pkg/kotlin_extractor.py#L1904) — reaches **22** symbols
 - [`_bare_type`](../../src/orchestrator/pkg/kotlin_extractor.py#L1805) — reaches **12** symbols
-- [`KotlinExtractor`](../../src/orchestrator/pkg/kotlin_extractor.py#L315) — reaches **9** symbols
 - [`_declared_name_or_first`](../../src/orchestrator/pkg/kotlin_extractor.py#L1801) — reaches **7** symbols
 - [`_DeferredCall`](../../src/orchestrator/pkg/kotlin_extractor.py#L177) — reaches **6** symbols
 - [`_declared_name`](../../src/orchestrator/pkg/kotlin_extractor.py#L1862) — reaches **6** symbols
 - [`_Extension`](../../src/orchestrator/pkg/kotlin_extractor.py#L149) — reaches **5** symbols
 - [`_add_member`](../../src/orchestrator/pkg/kotlin_extractor.py#L1813) — reaches **5** symbols
+- [`_declared_property_type`](../../src/orchestrator/pkg/kotlin_extractor.py#L1793) — reaches **5** symbols
 
 ## Documented in
 
@@ -32,7 +32,7 @@
 
 [`src/orchestrator/pkg/kotlin_extractor.py:315`](../../src/orchestrator/pkg/kotlin_extractor.py#L315)
 
-- **Called by** (1 production · 8 test): [`default_extractors`](../../src/orchestrator/pkg/extractor.py#L634), [`_facts`](../../tests/pkg/test_kotlin_extractor.py#L95), [`_facts`](../../tests/pkg/test_kotlin_room.py#L79), [`_repo_facts`](../../tests/pkg/test_kotlin_extractor.py#L104), [`_run`](../../tests/pkg/test_kotlin_http.py#L44), [`test_a_get_annotation_from_another_library_is_not_a_retrofit_call`](../../tests/pkg/test_kotlin_http.py#L205), [`test_a_retrofit_wildcard_import_is_enough`](../../tests/pkg/test_kotlin_http.py#L233), [`test_a_root_file_and_a_same_named_package_keep_distinct_types`](../../tests/pkg/test_kotlin_extractor.py#L155), [`test_kts_build_scripts_are_not_kotlin_source`](../../tests/pkg/test_kotlin_extractor.py#L452)
+- **Called by** (0 production · 8 test): [`_facts`](../../tests/pkg/test_kotlin_extractor.py#L95), [`_facts`](../../tests/pkg/test_kotlin_room.py#L79), [`_repo_facts`](../../tests/pkg/test_kotlin_extractor.py#L104), [`_run`](../../tests/pkg/test_kotlin_http.py#L44), [`test_a_get_annotation_from_another_library_is_not_a_retrofit_call`](../../tests/pkg/test_kotlin_http.py#L205), [`test_a_retrofit_wildcard_import_is_enough`](../../tests/pkg/test_kotlin_http.py#L233), [`test_a_root_file_and_a_same_named_package_keep_distinct_types`](../../tests/pkg/test_kotlin_extractor.py#L155), [`test_kts_build_scripts_are_not_kotlin_source`](../../tests/pkg/test_kotlin_extractor.py#L452)
 - **Fields**: `_client`, `_deferred`, `_extensions`, `_ktor`, `_nav`, `_opaque_supertypes`, `language`, `suffixes`, `unresolved_calls`
 
 ### `_DeferredCall`
@@ -292,4 +292,4 @@
 
 ## Imported by
 
-[`orchestrator.pkg.extractor`](../../src/orchestrator/pkg/extractor.py#L1), [`orchestrator.pkg.gradle_extractor`](../../src/orchestrator/pkg/gradle_extractor.py#L1), [`orchestrator.pkg.scope`](orchestrator.pkg.scope.md), [`tests.pkg.test_kotlin_extractor`](../../tests/pkg/test_kotlin_extractor.py#L1), [`tests.pkg.test_kotlin_fabrication`](../../tests/pkg/test_kotlin_fabrication.py#L1), [`tests.pkg.test_kotlin_http`](../../tests/pkg/test_kotlin_http.py#L1), [`tests.pkg.test_kotlin_literals`](../../tests/pkg/test_kotlin_literals.py#L1), [`tests.pkg.test_kotlin_room`](../../tests/pkg/test_kotlin_room.py#L1)
+[`orchestrator.pkg.gradle_extractor`](../../src/orchestrator/pkg/gradle_extractor.py#L1), [`orchestrator.pkg.scope`](orchestrator.pkg.scope.md), [`tests.pkg.test_kotlin_extractor`](../../tests/pkg/test_kotlin_extractor.py#L1), [`tests.pkg.test_kotlin_fabrication`](../../tests/pkg/test_kotlin_fabrication.py#L1), [`tests.pkg.test_kotlin_http`](../../tests/pkg/test_kotlin_http.py#L1), [`tests.pkg.test_kotlin_literals`](../../tests/pkg/test_kotlin_literals.py#L1), [`tests.pkg.test_kotlin_room`](../../tests/pkg/test_kotlin_room.py#L1)

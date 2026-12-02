@@ -99,7 +99,7 @@
 [`src/orchestrator/sdlc/autorun.py:1127`](../../src/orchestrator/sdlc/autorun.py#L1127)
 
 - **Called by** (1): [`autorun`](../../src/orchestrator/sdlc/autorun.py#L329)
-- **Calls** (3): [`FactStore`](../../src/orchestrator/pkg/store.py#L37), [`build_overview`](../../src/orchestrator/pkg/overview.py#L23), [`load_or_extract`](../../src/orchestrator/pkg/persistence.py#L391)
+- **Calls** (3): [`FactStore`](../../src/orchestrator/pkg/store.py#L37), [`build_overview`](../../src/orchestrator/pkg/overview.py#L23), [`load_or_extract`](../../src/orchestrator/pkg/persistence.py#L393)
 
 ### `_log_run_cost`
 

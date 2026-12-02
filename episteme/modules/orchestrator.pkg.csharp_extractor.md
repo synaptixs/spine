@@ -17,10 +17,10 @@
 - [`_field_text`](../../src/orchestrator/pkg/csharp_extractor.py#L1382) — reaches **11** symbols
 - [`_join_ns`](../../src/orchestrator/pkg/csharp_extractor.py#L1157) — reaches **10** symbols
 - [`_strip_type`](../../src/orchestrator/pkg/csharp_extractor.py#L718) — reaches **10** symbols
-- [`CSharpExtractor`](../../src/orchestrator/pkg/csharp_extractor.py#L120) — reaches **9** symbols
 - [`_type_ref_in`](../../src/orchestrator/pkg/csharp_extractor.py#L732) — reaches **9** symbols
 - [`_base_types`](../../src/orchestrator/pkg/csharp_extractor.py#L1194) — reaches **8** symbols
 - [`_last_segment`](../../src/orchestrator/pkg/csharp_extractor.py#L1169) — reaches **8** symbols
+- [`_type_params`](../../src/orchestrator/pkg/csharp_extractor.py#L704) — reaches **8** symbols
 
 ## Documented in
 
@@ -32,7 +32,7 @@
 
 [`src/orchestrator/pkg/csharp_extractor.py:120`](../../src/orchestrator/pkg/csharp_extractor.py#L120)
 
-- **Called by** (1 production · 5 test): [`default_extractors`](../../src/orchestrator/pkg/extractor.py#L634), [`_facts`](../../tests/pkg/test_csharp_extractor.py#L41), [`test_a_receiver_call_waits_for_finalize`](../../tests/pkg/test_csharp_extractor.py#L91), [`test_first_party_base_type_keeps_its_namespace`](../../tests/pkg/test_csharp_extractor.py#L374), [`test_framework_base_type_is_not_placed_in_the_local_namespace`](../../tests/pkg/test_csharp_extractor.py#L350), [`test_repo_extractor_dispatches_csharp_by_suffix`](../../tests/pkg/test_csharp_extractor.py#L108)
+- **Called by** (0 production · 5 test): [`_facts`](../../tests/pkg/test_csharp_extractor.py#L41), [`test_a_receiver_call_waits_for_finalize`](../../tests/pkg/test_csharp_extractor.py#L91), [`test_first_party_base_type_keeps_its_namespace`](../../tests/pkg/test_csharp_extractor.py#L374), [`test_framework_base_type_is_not_placed_in_the_local_namespace`](../../tests/pkg/test_csharp_extractor.py#L350), [`test_repo_extractor_dispatches_csharp_by_suffix`](../../tests/pkg/test_csharp_extractor.py#L108)
 - **Fields**: `_bindings`, `_projects`, `_receivers`, `language`, `suffixes`
 - **Documented in**: `docs/specs/language-support-roadmap.md#track-1-c-cs-do-first-lowest-risk`
 
@@ -360,4 +360,4 @@
 
 ## Imported by
 
-[`orchestrator.pkg.extractor`](../../src/orchestrator/pkg/extractor.py#L1), [`orchestrator.pkg.scope`](orchestrator.pkg.scope.md), [`tests.pkg.test_csharp_extractor`](../../tests/pkg/test_csharp_extractor.py#L1)
+[`orchestrator.pkg.scope`](orchestrator.pkg.scope.md), [`tests.pkg.test_csharp_extractor`](../../tests/pkg/test_csharp_extractor.py#L1)
