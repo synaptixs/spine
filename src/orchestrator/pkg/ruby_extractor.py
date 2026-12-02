@@ -220,6 +220,8 @@ class RubyExtractor:
         self._module_types: set[str] = set()
         #: Value constants (``MAX = 10``) by full name: a call on one is never a call on a class.
         self._values: set[str] = set()
+        #: Values assigned inside `class << self`: refused on, never a scope's compact head (P4R-4).
+        self._singleton_values: set[str] = set()
         self._seq = 0
         #: ``config/routes.rb`` and ``config/routes/*.rb`` sources, read in ``finalize`` (D28).
         self._route_sources: dict[str, bytes] = {}
@@ -411,7 +413,7 @@ class RubyExtractor:
                 candidate = f"rb:{scope}::{head}"
                 # A declared module, a Zeitwerk namespace, or a value (`Point = Struct.new`, whose
                 # class Ruby names `Geo::Point`) — any of them binds the head here.
-                if candidate in declared or candidate in self._app_namespaces or candidate in self._values:
+                if candidate in declared or candidate in self._app_namespaces or self._scope_value(candidate):
                     hit = candidate
                     break
                 if candidate in self._namespaces:
@@ -423,7 +425,7 @@ class RubyExtractor:
                     rough = self._resolver(provisional_types, self._link(provisional_types, None))
                 hit = None if rough.ancestor_declares(f"rb:{nesting[-1]}", head) else f"rb:{head}"
                 if hit is not None and not (
-                    hit in declared or hit in self._app_namespaces or hit in self._values
+                    hit in declared or hit in self._app_namespaces or self._scope_value(hit)
                 ):
                     hit = None
             new = None if hit is None else f"{hit[len('rb:') :]}::{rest}"
@@ -434,6 +436,9 @@ class RubyExtractor:
         if not renames:
             return batch
         return self._apply_renames(batch, renames)
+
+    def _scope_value(self, name: str) -> bool:
+        return name in self._values and name not in self._singleton_values
 
     def _apply_renames(self, batch: FactBatch, renames: list[tuple[str, str | None]]) -> FactBatch:
         def rid(value: str) -> str | None:
@@ -462,6 +467,7 @@ class RubyExtractor:
         self._declared_in = declared_in
         self._module_types = {t for t in map(rid, self._module_types) if t is not None}
         self._values = {v for v in map(rid, self._values) if v is not None}
+        self._singleton_values = {v for v in map(rid, self._singleton_values) if v is not None}
         self._abstract = {t for t in map(rid, self._abstract) if t is not None}
         self._table_unknown = {t for t in map(rid, self._table_unknown) if t is not None}
         methods: dict[tuple[str, bool], dict[str, str]] = {}
@@ -606,10 +612,14 @@ class RubyExtractor:
                     self._abstract.add(ctx.definee)
             elif kind in ("assignment", "operator_assignment"):
                 left = node.child_by_field_name("left")
-                if left is not None and left.type == "constant" and not ctx.singleton:
-                    # Inside `class << self` the constant is the singleton class's: never the scope's.
+                if left is not None and left.type == "constant":
                     name = _text(left, ctx.source)
-                    self._values.add(f"rb:{ctx.nesting[-1]}::{name}" if ctx.nesting else f"rb:{name}")
+                    const_id = f"rb:{ctx.nesting[-1]}::{name}" if ctx.nesting else f"rb:{name}"
+                    # Still a value to refuse a call on (P4R-4), but inside `class << self` it is the
+                    # singleton class's constant, so it never names a compact class in the scope.
+                    self._values.add(const_id)
+                    if ctx.singleton:
+                        self._singleton_values.add(const_id)
                 elif (
                     kind == "assignment"
                     and left is not None

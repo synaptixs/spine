@@ -906,3 +906,21 @@ def test_an_inherited_or_enclosing_naming_setting_leaves_the_table_unknown(
     assert names["rb:entity:Other::Plain"] == "plains"  # positive control: a literal name is read
     assert names[entity].startswith("::"), names
     assert ruby.orm_gaps["table_name_unknown"] >= 1
+
+
+def test_a_singleton_class_constant_still_refuses_a_call_on_its_name(tmp_path: Path) -> None:
+    """Inside `class << self`, `Point` is the Struct assigned there: never the top-level class (P4R-4)."""
+    batch, ruby = _run(
+        tmp_path,
+        {
+            "lib/p.rb": "class Point\n  def self.make; end\nend\n",
+            "lib/geo.rb": (
+                "module Geo\n  class << self\n    Point = Struct.new(:x)\n"
+                "    def build\n      Point.make\n    end\n  end\nend\n"
+            ),
+            "lib/plain.rb": "module Plain\n  def self.build\n    Point.make\n  end\nend\n",
+        },
+    )
+    calls = _edges(batch, EdgeKind.CALLS)
+    assert ("rb:Plain.build", "rb:Point.make") in calls  # positive control
+    assert ("rb:Geo.build", "rb:Point.make") not in calls
