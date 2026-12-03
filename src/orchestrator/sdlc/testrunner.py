@@ -699,12 +699,7 @@ class RubyTestRunner:
             # runs, so the tests, refine and the commit all see the list the built gem will ship.
             captured.extend(f"# {note}" for note in ruby.sync_file_lists(root))
             if ruby.is_rails_app(root):
-                return TestRunResult(
-                    False,
-                    2,
-                    "Rails application: Ruby codegen supports plain Ruby only, and this suite needs a "
-                    "database Spine does not provision.",
-                )
+                return TestRunResult(False, 2, ruby.RAILS_REFUSAL)
             preflight = await make_preflight_runner("ruby", executable=self._ruby, capture=_exec_capture).run(
                 path=path
             )

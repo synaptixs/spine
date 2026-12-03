@@ -46,6 +46,7 @@ _MINITEST_SUMMARY = re.compile(
 )
 _TEST_UNIT = re.compile(r"Test::Unit::TestCase|\brequire\s*\(?\s*[\"']test/unit[\"']")
 _VENDOR_EXCLUDE = "/vendor/bundle/"
+_LOCK_EXCLUDE = "/Gemfile.lock"
 
 
 def ruby_files(root: Path, suffixes: tuple[str, ...] = (".rb",)) -> Iterator[Path]:
@@ -211,19 +212,29 @@ def loading_style(root: Path) -> str:
 #: resolution, which must refuse before it detects or scaffolds anything (B213), the
 #: per-repository check, and the runner.
 RAILS_REFUSAL = (
-    "Ruby codegen supports plain Ruby only: this is a Rails application, and its test suite "
-    "loads `rails_helper`, which needs a database Spine does not provision. Rails support "
+    "Ruby codegen supports plain Ruby only: this is a Rails application or engine, and its test "
+    "suite boots Rails, which needs a database Spine does not provision. Rails support "
     "is planned separately; generate into a plain Ruby library or gem instead."
+)
+
+#: Where a Rails application declares itself: the app's own root, or an engine's dummy app, which
+#: the engine's suite boots (B218). A gem that only defines an engine or a Railtie for its Rails
+#: users, and tests without Rails, has no dummy app and stays plain Ruby.
+_RAILS_APPLICATIONS = (
+    "config/application.rb",
+    "test/dummy/config/application.rb",
+    "spec/dummy/config/application.rb",
 )
 
 
 def is_rails_app(root: Path) -> bool:
-    """A Rails application -- refused (D2): its suite loads ``rails_helper`` and needs a database."""
-    application = root / "config/application.rb"
-    if application.is_file() and "Rails::Application" in application.read_text(
-        encoding="utf-8", errors="replace"
-    ):
-        return True
+    """A Rails application or engine -- refused (D2): its suite boots Rails and needs a database."""
+    for rel in _RAILS_APPLICATIONS:
+        application = root / rel
+        if application.is_file() and "Rails::Application" in application.read_text(
+            encoding="utf-8", errors="replace"
+        ):
+            return True
     return (root / "spec/rails_helper.rb").is_file() and (root / "config/environment.rb").is_file()
 
 
@@ -367,22 +378,46 @@ def _git_out(root: Path, *args: str) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
-def exclude_vendor_bundle(root: Path) -> None:
-    """Keep the worktree's bundle out of ``git add -A`` without touching a tracked file.
+def _exclude(root: Path, pattern: str) -> bool:
+    """Add ``pattern`` to git's ``info/exclude``; ``True`` when it was not there yet.
 
     git's ``info/exclude`` is never part of a diff; a ``.gitignore`` edit would be.
     """
     rc, out = _git_out(root, "rev-parse", "--git-path", "info/exclude")
     if rc:
-        return
+        return False
     exclude = Path(out.strip())
     exclude = exclude if exclude.is_absolute() else root / exclude
     existing = exclude.read_text(encoding="utf-8") if exclude.is_file() else ""
-    if _VENDOR_EXCLUDE in existing.splitlines():
-        return
+    if pattern in existing.splitlines():
+        return False
     exclude.parent.mkdir(parents=True, exist_ok=True)
     sep = "" if not existing or existing.endswith("\n") else "\n"
-    exclude.write_text(existing + sep + _VENDOR_EXCLUDE + "\n", encoding="utf-8")
+    exclude.write_text(existing + sep + pattern + "\n", encoding="utf-8")
+    return True
+
+
+def exclude_vendor_bundle(root: Path) -> None:
+    """Keep the worktree's bundle out of ``git add -A`` without touching a tracked file."""
+    _exclude(root, _VENDOR_EXCLUDE)
+
+
+def exclude_untracked_lockfile(root: Path) -> bool:
+    """Keep a ``Gemfile.lock`` the repository does not track out of ``git add -A`` (B217).
+
+    ``ensure`` resolves a lock when there is none (``bundle lock --local``, or ``bundle install``),
+    and the runs after it need that lock. A repository that tracks its ``Gemfile`` but neither
+    tracks nor ignores ``Gemfile.lock`` chose not to ship one -- the ``bundle gem`` template's
+    ``.gitignore`` does not list it -- so the lock must not reach the PR. ``True`` when the
+    exclusion was added. Greenfield is untouched: its scaffolded ``Gemfile`` is not committed
+    before ``ensure``, so it is not tracked, and its offline lock ships with the change. A
+    tracked lock is :func:`restore_lockfile`'s case.
+    """
+    if not _tracked(root, "Gemfile") or _tracked(root, "Gemfile.lock"):
+        return False
+    if _git_out(root, "check-ignore", "-q", "--", "Gemfile.lock")[0] == 0:
+        return False
+    return _exclude(root, _LOCK_EXCLUDE)
 
 
 def restore_lockfile(root: Path) -> bool:
@@ -610,16 +645,44 @@ def forget_files(root: Path, files: list[str]) -> list[str]:
     return notes
 
 
+#: A locked ``rubocop`` spec: four spaces under ``specs:``. Six spaces is another gem's dependency
+#: line, and ``rubocop-ast (`` is a different gem.
+_LOCKED_RUBOCOP = re.compile(r"^ {4}rubocop \(", re.M)
+#: An uncommented ``gem "rubocop"`` (or a ``rubocop-*`` plugin, which depends on it) in a Gemfile.
+_GEMFILE_RUBOCOP = re.compile(r"""^[ \t]*gem[ \t(]+["']rubocop(?:-[\w-]+)?["']""", re.M)
+_GEMFILE_GEMSPEC = re.compile(r"^[ \t]*gemspec\b", re.M)
+#: A gemspec dependency on ``rubocop`` (or a plugin), runtime or development.
+_GEMSPEC_RUBOCOP = re.compile(
+    r"""^[ \t]*[^#\n]*\.add_(?:development_|runtime_)?dependency[ \t(]+["']rubocop(?:-[\w-]+)?["']""", re.M
+)
+
+
+def _text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
 def rubocop_configured(root: Path) -> bool:
-    """RuboCop runs only where the repository chose it (D7): a ``.rubocop.yml`` **and** the gem."""
-    if not (root / ".rubocop.yml").is_file():
+    """RuboCop runs only where the repository chose it (D7): a ``.rubocop.yml`` **and** the gem.
+
+    "The gem" means RuboCop in the bundle, read from the bundle, not from any text that names it
+    (B219): a commented-out ``gem "rubocop"``, or a gemspec that excludes ``.rubocop.yml`` from
+    its files, used to count, and ``bundle exec rubocop`` then failed every run's preflight.
+    ``bundle exec`` needs a ``Gemfile``; once Bundler has written ``Gemfile.lock`` (``ensure``
+    always has, by preflight) the lock is the answer. Before that, the declarations.
+    """
+    gemfile = root / "Gemfile"
+    if not (root / ".rubocop.yml").is_file() or not gemfile.is_file():
         return False
-    for name in ("Gemfile", "Gemfile.lock", *(p.name for p in root.glob("Gemfile.*"))):
-        path = root / name
-        if path.is_file() and re.search(r"\brubocop\b", path.read_text(encoding="utf-8", errors="replace")):
-            return True
+    lock = root / "Gemfile.lock"
+    if lock.is_file():
+        return bool(_LOCKED_RUBOCOP.search(_text(lock)))
+    declared = _text(gemfile)
+    if _GEMFILE_RUBOCOP.search(declared):
+        return True
     spec = gemspec(root)
-    return spec is not None and "rubocop" in spec.read_text(encoding="utf-8", errors="replace")
+    return bool(
+        _GEMFILE_GEMSPEC.search(declared) and spec is not None and _GEMSPEC_RUBOCOP.search(_text(spec))
+    )
 
 
 __all__ = [
@@ -630,6 +693,7 @@ __all__ = [
     "constant_name",
     "declared_constants",
     "entry_file",
+    "exclude_untracked_lockfile",
     "exclude_vendor_bundle",
     "forget_files",
     "gemspec",

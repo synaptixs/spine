@@ -583,6 +583,9 @@ class RubyToolEnvironment:
         if not (root / "Gemfile").is_file():
             self.setup_note = "no Gemfile; plain ruby with the installed gems"
             return
+        # B217: before any lock is written -- `bundle lock --local` or `bundle install` -- so the
+        # lock a repository chose not to track never reaches `git add -A`.
+        lock_excluded = ruby.exclude_untracked_lockfile(root)
         bundle = shutil.which("bundle") or "bundle"
         satisfied = False
         if not (root / "Gemfile.lock").is_file():
@@ -621,6 +624,8 @@ class RubyToolEnvironment:
             note = "gems installed into vendor/bundle (BUNDLE_PATH, excluded from the diff)"
         if ruby.restore_lockfile(root):
             note += "; Bundler's Gemfile.lock rewrite was restored"
+        if lock_excluded:
+            note += "; the untracked Gemfile.lock is kept out of the diff (info/exclude)"
         self.setup_note = note
 
     async def install(self, packages: list[str]) -> bool:

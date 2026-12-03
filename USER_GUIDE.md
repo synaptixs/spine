@@ -1005,9 +1005,11 @@ Put a `ruby` of version 3.1 or later first on PATH, plus `bundle` when the repos
 stops the run with the version it found and a PATH hint. Version managers (rbenv, asdf, mise)
 are your shell's job: Spine runs whichever `ruby` PATH names.
 
-**Plain Ruby only.** A Rails application (`config/application.rb` declaring
-`Rails::Application`, or a `spec/rails_helper.rb` suite) is refused before anything is
-detected, scaffolded or run: its tests need a database Spine does not provision. Native
+**Plain Ruby only.** A Rails application or engine (`config/application.rb` declaring
+`Rails::Application`, a `spec/rails_helper.rb` suite, or an engine's `test/dummy` or
+`spec/dummy` app declaring one) is refused before anything is detected, scaffolded or run:
+its tests boot Rails and need a database Spine does not provision. A gem that only defines
+an engine or a Railtie for its Rails users, with no dummy app, is plain Ruby. Native
 extensions are not supported, and neither are test-unit suites (Minitest and RSpec only).
 
 Greenfield scaffolds `lib/<name>.rb`, `test/test_helper.rb` and a first test, a `Rakefile`, a
@@ -1038,10 +1040,13 @@ Gems come from the machine when `bundle check` is satisfied; otherwise `bundle i
 into the run's own worktree (`vendor/bundle`, set through the environment — no `.bundle/config`
 is written, and the bundle is kept out of the diff). A failed install stops the run with
 Bundler's output. A tracked `Gemfile.lock` that Bundler rewrote is restored unless the change
-edits the `Gemfile`.
+edits the `Gemfile`; one the repository neither tracks nor ignores is kept out of the diff
+through git's `info/exclude`, as the bundle is. (A greenfield run's lock is still committed.)
 
 Before testing, every changed `.rb` file passes `ruby -wc`; RuboCop runs on the changed files
-only when the repository has a `.rubocop.yml` **and** RuboCop in its bundle. The runner then
+only when the repository has a `.rubocop.yml` **and** RuboCop in its bundle — read from
+`Gemfile.lock`, so a commented-out `gem "rubocop"` or a gemspec that merely names
+`.rubocop.yml` does not count. The runner then
 runs the tests that own the change and the whole suite — `bundle exec rspec`, or Minitest per
 file with `ruby -Ilib -Itest` and the whole suite through `rake test` when the `Rakefile`
 defines it. A run that reports no examples that ran fails: skipped and pending ones do not
