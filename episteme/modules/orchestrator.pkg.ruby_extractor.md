@@ -9,7 +9,7 @@
 
 ## Changing this safely
 
-**Tested by** (5): `tests.pkg.test_rails_orm`, `tests.pkg.test_rails_routes`, `tests.pkg.test_ruby_calls`, `tests.pkg.test_ruby_extractor`, `tests.pkg.test_ruby_review_fixes`
+**Tested by** (6): `tests.pkg.test_rails_orm`, `tests.pkg.test_rails_routes`, `tests.pkg.test_ruby_calls`, `tests.pkg.test_ruby_extractor`, `tests.pkg.test_ruby_review_fixes`, `tests.sdlc.test_ruby_codegen`
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
@@ -169,7 +169,7 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 [`src/orchestrator/pkg/ruby_extractor.py:916`](../../src/orchestrator/pkg/ruby_extractor.py#L916)
 
-- **Called by** (2 production · 1 test): [`_zeitwerk_namespaces`](../../src/orchestrator/pkg/ruby_extractor.py#L830), [`finalize`](../../src/orchestrator/pkg/ruby_extractor.py#L295), [`test_zeitwerk_constant_follows_the_autoload_convention`](../../tests/pkg/test_ruby_extractor.py#L393)
+- **Called by** (2 production · 2 test): [`_zeitwerk_namespaces`](../../src/orchestrator/pkg/ruby_extractor.py#L830), [`finalize`](../../src/orchestrator/pkg/ruby_extractor.py#L295), [`test_constant_to_path_inverts_zeitwerk`](../../tests/sdlc/test_ruby_codegen.py#L90), [`test_zeitwerk_constant_follows_the_autoload_convention`](../../tests/pkg/test_ruby_extractor.py#L393)
 - **Calls** (2): `fullmatch`, `pathlib.PurePosixPath`
 
 ## Imports
@@ -178,4 +178,4 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ## Imported by
 
-[`orchestrator.pkg.scope`](orchestrator.pkg.scope.md), [`tests.pkg.test_rails_orm`](../../tests/pkg/test_rails_orm.py#L1), [`tests.pkg.test_rails_routes`](../../tests/pkg/test_rails_routes.py#L1), [`tests.pkg.test_ruby_calls`](../../tests/pkg/test_ruby_calls.py#L1), [`tests.pkg.test_ruby_extractor`](../../tests/pkg/test_ruby_extractor.py#L1), [`tests.pkg.test_ruby_review_fixes`](../../tests/pkg/test_ruby_review_fixes.py#L1)
+[`orchestrator.pkg.scope`](orchestrator.pkg.scope.md), [`tests.pkg.test_rails_orm`](../../tests/pkg/test_rails_orm.py#L1), [`tests.pkg.test_rails_routes`](../../tests/pkg/test_rails_routes.py#L1), [`tests.pkg.test_ruby_calls`](../../tests/pkg/test_ruby_calls.py#L1), [`tests.pkg.test_ruby_extractor`](../../tests/pkg/test_ruby_extractor.py#L1), [`tests.pkg.test_ruby_review_fixes`](../../tests/pkg/test_ruby_review_fixes.py#L1), [`tests.sdlc.test_ruby_codegen`](../../tests/sdlc/test_ruby_codegen.py#L1)

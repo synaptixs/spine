@@ -42,7 +42,7 @@ _Showing 9 of 27 neighbouring areas._
 - [`orchestrator.core.llm.budget`](../../src/orchestrator/core/llm/budget.py#L1)
 - [`orchestrator.core.llm.catalog`](../../src/orchestrator/core/llm/catalog.py#L1)
 - [`orchestrator.core.llm.client`](../../src/orchestrator/core/llm/client.py#L1)
-- [`orchestrator.core.llm.litellm_client`](../modules/orchestrator.core.llm.litellm_client.md)
+- [`orchestrator.core.llm.litellm_client`](../../src/orchestrator/core/llm/litellm_client.py#L1)
 - [`orchestrator.core.llm.mock`](../../src/orchestrator/core/llm/mock.py#L1)
 - [`orchestrator.core.llm.pricing`](../../src/orchestrator/core/llm/pricing.py#L1)
 - [`orchestrator.core.llm.recording`](../../src/orchestrator/core/llm/recording.py#L1)

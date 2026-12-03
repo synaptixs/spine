@@ -43,15 +43,15 @@ _How this system starts._
 ## Most-used external imports
 _Everything imported from outside this codebase, by how often — standard library and test dependencies included, so this is wider than the install list._
 
-- `__future__.annotations` — imported 1062 times
-- `pathlib.Path` — imported 591 times
-- `pytest` — imported 411 times
+- `__future__.annotations` — imported 1065 times
+- `pathlib.Path` — imported 594 times
+- `pytest` — imported 413 times
 - `typing.Any` — imported 402 times
-- `collections.abc` — imported 280 times
+- `collections.abc` — imported 281 times
 - `json` — imported 277 times
 - `dataclasses.dataclass` — imported 226 times
-- `os` — imported 176 times
-- `re` — imported 157 times
-- `asyncio` — imported 120 times
+- `os` — imported 177 times
+- `re` — imported 158 times
+- `subprocess` — imported 123 times
 
 _Top 10 of 270._
