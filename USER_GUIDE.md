@@ -1041,7 +1041,9 @@ Bundler's output. A tracked `Gemfile.lock` that Bundler rewrote is restored unle
 edits the `Gemfile`.
 
 Before testing, every changed `.rb` file passes `ruby -wc`; RuboCop runs on the changed files
-only when the repository has a `.rubocop.yml` **and** RuboCop in its bundle. The runner then
+only when the repository has a `.rubocop.yml` **and** RuboCop in its bundle — read from
+`Gemfile.lock`, so a commented-out `gem "rubocop"` or a gemspec that merely names
+`.rubocop.yml` does not count. The runner then
 runs the tests that own the change and the whole suite — `bundle exec rspec`, or Minitest per
 file with `ruby -Ilib -Itest` and the whole suite through `rake test` when the `Rakefile`
 defines it. A run that reports no examples that ran fails: skipped and pending ones do not

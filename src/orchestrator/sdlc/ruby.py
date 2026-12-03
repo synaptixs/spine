@@ -610,16 +610,44 @@ def forget_files(root: Path, files: list[str]) -> list[str]:
     return notes
 
 
+#: A locked ``rubocop`` spec: four spaces under ``specs:``. Six spaces is another gem's dependency
+#: line, and ``rubocop-ast (`` is a different gem.
+_LOCKED_RUBOCOP = re.compile(r"^ {4}rubocop \(", re.M)
+#: An uncommented ``gem "rubocop"`` (or a ``rubocop-*`` plugin, which depends on it) in a Gemfile.
+_GEMFILE_RUBOCOP = re.compile(r"""^[ \t]*gem[ \t(]+["']rubocop(?:-[\w-]+)?["']""", re.M)
+_GEMFILE_GEMSPEC = re.compile(r"^[ \t]*gemspec\b", re.M)
+#: A gemspec dependency on ``rubocop`` (or a plugin), runtime or development.
+_GEMSPEC_RUBOCOP = re.compile(
+    r"""^[ \t]*[^#\n]*\.add_(?:development_|runtime_)?dependency[ \t(]+["']rubocop(?:-[\w-]+)?["']""", re.M
+)
+
+
+def _text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
+
+
 def rubocop_configured(root: Path) -> bool:
-    """RuboCop runs only where the repository chose it (D7): a ``.rubocop.yml`` **and** the gem."""
-    if not (root / ".rubocop.yml").is_file():
+    """RuboCop runs only where the repository chose it (D7): a ``.rubocop.yml`` **and** the gem.
+
+    "The gem" means RuboCop in the bundle, read from the bundle, not from any text that names it
+    (B219): a commented-out ``gem "rubocop"``, or a gemspec that excludes ``.rubocop.yml`` from
+    its files, used to count, and ``bundle exec rubocop`` then failed every run's preflight.
+    ``bundle exec`` needs a ``Gemfile``; once Bundler has written ``Gemfile.lock`` (``ensure``
+    always has, by preflight) the lock is the answer. Before that, the declarations.
+    """
+    gemfile = root / "Gemfile"
+    if not (root / ".rubocop.yml").is_file() or not gemfile.is_file():
         return False
-    for name in ("Gemfile", "Gemfile.lock", *(p.name for p in root.glob("Gemfile.*"))):
-        path = root / name
-        if path.is_file() and re.search(r"\brubocop\b", path.read_text(encoding="utf-8", errors="replace")):
-            return True
+    lock = root / "Gemfile.lock"
+    if lock.is_file():
+        return bool(_LOCKED_RUBOCOP.search(_text(lock)))
+    declared = _text(gemfile)
+    if _GEMFILE_RUBOCOP.search(declared):
+        return True
     spec = gemspec(root)
-    return spec is not None and "rubocop" in spec.read_text(encoding="utf-8", errors="replace")
+    return bool(
+        _GEMFILE_GEMSPEC.search(declared) and spec is not None and _GEMSPEC_RUBOCOP.search(_text(spec))
+    )
 
 
 __all__ = [

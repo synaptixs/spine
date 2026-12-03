@@ -795,6 +795,104 @@ def test_rubocop_runs_only_where_the_repository_chose_it(tmp_path: Path) -> None
     assert ruby.rubocop_configured(tmp_path)
 
 
+def test_rubocop_in_the_bundle_without_a_config_does_not_run(tmp_path: Path) -> None:
+    """D7's other half: the gem alone is not the repository choosing RuboCop."""
+    _write(tmp_path, {"Gemfile": 'gem "rubocop"\n', "Gemfile.lock": "GEM\n  specs:\n    rubocop (1.69.0)\n"})
+    assert not ruby.rubocop_configured(tmp_path)
+    (tmp_path / ".rubocop.yml").write_text("AllCops: {}\n")
+    assert ruby.rubocop_configured(tmp_path)
+
+
+_LOCK = "GEM\n  remote: https://rubygems.org/\n  specs:\n{specs}\nPLATFORMS\n  ruby\n\nDEPENDENCIES\n{deps}\n"
+
+
+@pytest.mark.parametrize(
+    ("files", "expected"),
+    [
+        # B219: text that merely mentions RuboCop is not RuboCop in the bundle.
+        (
+            {"Gemfile": 'source "https://rubygems.org"\ngem "minitest"\n# gem "rubocop", require: false\n'},
+            False,
+        ),
+        (
+            {
+                "Gemfile": 'source "https://rubygems.org"\ngemspec\n',
+                "b.gemspec": (
+                    'Gem::Specification.new do |s|\n  s.name = "b"\n'
+                    '  s.files = Dir["lib/**/*.rb"] - [".rubocop.yml"]\n'
+                    '  s.add_development_dependency "minitest"\nend\n'
+                ),
+            },
+            False,
+        ),
+        # `bundle exec` needs a Gemfile: a gemspec dependency alone cannot run it.
+        ({"b.gemspec": 'Gem::Specification.new { |s| s.add_development_dependency "rubocop" }\n'}, False),
+        (
+            {
+                "Gemfile": 'source "https://rubygems.org"\ngemspec\n',
+                "b.gemspec": (
+                    'Gem::Specification.new do |s|\n  s.add_development_dependency("rubocop", "~> 1")\nend\n'
+                ),
+            },
+            True,
+        ),
+        ({"Gemfile": 'source "https://rubygems.org"\n  gem "rubocop-rspec"\n'}, True),
+        # The gemspec counts only through the Gemfile's `gemspec` line, and never as a comment.
+        (
+            {
+                "Gemfile": 'source "https://rubygems.org"\ngem "minitest"\n',
+                "b.gemspec": 'Gem::Specification.new { |s| s.add_development_dependency "rubocop" }\n',
+            },
+            False,
+        ),
+        (
+            {
+                "Gemfile": 'source "https://rubygems.org"\ngemspec\n',
+                "b.gemspec": 'Gem::Specification.new do |s|\n  # s.add_dependency "rubocop"\nend\n',
+            },
+            False,
+        ),
+        # Once Bundler has locked, the lock decides -- it is Bundler's own answer.
+        (
+            {
+                "Gemfile": 'gem "rubocop"\n',
+                "Gemfile.lock": _LOCK.format(specs="    minitest (5.25.1)", deps="  minitest"),
+            },
+            False,
+        ),
+        (
+            {
+                "Gemfile": 'gem "standard"\n',
+                "Gemfile.lock": _LOCK.format(
+                    specs=(
+                        "    rubocop (1.69.0)\n      rubocop-ast (>= 1.36)\n    rubocop-ast (1.37.0)\n"
+                        "    standard (1.43.0)\n      rubocop (~> 1.69)"
+                    ),
+                    deps="  standard",
+                ),
+            },
+            True,
+        ),
+        (
+            {
+                "Gemfile": 'gem "x"\n',
+                "Gemfile.lock": _LOCK.format(
+                    specs="    rubocop-ast (1.37.0)\n    x (1.0)\n      rubocop-ast", deps="  x"
+                ),
+            },
+            False,
+        ),
+    ],
+)
+def test_rubocop_in_the_bundle_reads_the_bundle_not_the_prose(
+    tmp_path: Path, files: dict[str, str], expected: bool
+) -> None:
+    """B219: a comment, a `.rubocop.yml` file-list exclusion or a `rubocop-ast` spec is not RuboCop."""
+    (tmp_path / ".rubocop.yml").write_text("AllCops: {}\n")
+    _write(tmp_path, files)
+    assert ruby.rubocop_configured(tmp_path) is expected
+
+
 # ---- runner refusals, with a scripted capture ------------------------------------------------------
 
 
