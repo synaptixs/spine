@@ -14,13 +14,13 @@
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
 - [`SubprocessTestRunner`](../../src/orchestrator/sdlc/testrunner.py#L78) — reaches **15** symbols
-- [`_exec_capture`](../../src/orchestrator/sdlc/testrunner.py#L1033) — reaches **14** symbols
+- [`_exec_capture`](../../src/orchestrator/sdlc/testrunner.py#L1028) — reaches **14** symbols
 - [`custom_test_command`](../../src/orchestrator/sdlc/testrunner.py#L185) — reaches **13** symbols
 - [`parse_test_command`](../../src/orchestrator/sdlc/testrunner.py#L156) — reaches **13** symbols
 - [`pytest_available`](../../src/orchestrator/sdlc/testrunner.py#L61) — reaches **9** symbols
-- [`_clip`](../../src/orchestrator/sdlc/testrunner.py#L1029) — reaches **8** symbols
-- [`_nearest_go_mod`](../../src/orchestrator/sdlc/testrunner.py#L1016) — reaches **2** symbols · **no test path visible**
-- [`_nearest_gradle_module`](../../src/orchestrator/sdlc/testrunner.py#L1003) — reaches **2** symbols
+- [`_clip`](../../src/orchestrator/sdlc/testrunner.py#L1024) — reaches **8** symbols
+- [`_nearest_go_mod`](../../src/orchestrator/sdlc/testrunner.py#L1011) — reaches **2** symbols · **no test path visible**
+- [`_nearest_gradle_module`](../../src/orchestrator/sdlc/testrunner.py#L998) — reaches **2** symbols
 
 _2 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
@@ -56,7 +56,7 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 ### `GoTestRunner`
 
-[`src/orchestrator/sdlc/testrunner.py:763`](../../src/orchestrator/sdlc/testrunner.py#L763)
+[`src/orchestrator/sdlc/testrunner.py:758`](../../src/orchestrator/sdlc/testrunner.py#L758)
 
 - **Called by** (0 production · 7 test): [`test_go_build_and_test_pass_for_correct_code`](../../tests/sdlc/test_go_integration.py#L34), [`test_go_build_fails_for_compile_error`](../../tests/sdlc/test_go_integration.py#L58), [`test_go_runner_short_circuits_on_build_error`](../../tests/sdlc/test_testenv.py#L663), [`test_go_runner_tests_root_when_root_files_change`](../../tests/sdlc/test_testenv.py#L629), [`test_go_runner_tests_the_changed_submodule`](../../tests/sdlc/test_testenv.py#L645), [`test_go_test_fails_for_wrong_code`](../../tests/sdlc/test_go_integration.py#L46), [`test_scaffold_alone_is_green`](../../tests/sdlc/test_go_integration.py#L27)
 - **Fields**: `_go`, `_project_dir`, `_timeout`
@@ -64,7 +64,7 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 ### `GradleTestRunner`
 
-[`src/orchestrator/sdlc/testrunner.py:815`](../../src/orchestrator/sdlc/testrunner.py#L815)
+[`src/orchestrator/sdlc/testrunner.py:810`](../../src/orchestrator/sdlc/testrunner.py#L810)
 
 - **Called by** (0 production · 5 test): [`test_a_brand_new_test_directory_is_still_attributed_to_its_module`](../../tests/sdlc/test_android_codegen.py#L369), [`test_a_resolved_variant_task_is_remembered`](../../tests/sdlc/test_android_codegen.py#L427), [`test_an_android_module_is_tested_with_its_variant_task`](../../tests/sdlc/test_android_codegen.py#L349), [`test_no_wrapper_and_no_gradle_fails_with_a_hint`](../../tests/sdlc/test_kotlin_codegen.py#L168), [`test_the_wrapper_is_preferred_over_gradle_on_path`](../../tests/sdlc/test_kotlin_codegen.py#L160)
 - **Fields**: `_gradle`, `_resolved`, `_timeout`
@@ -104,7 +104,7 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 ### `PostgresSqlTestRunner`
 
-[`src/orchestrator/sdlc/testrunner.py:1088`](../../src/orchestrator/sdlc/testrunner.py#L1088)
+[`src/orchestrator/sdlc/testrunner.py:1083`](../../src/orchestrator/sdlc/testrunner.py#L1083)
 
 - **Called by** (0 production · 2 test): [`test_postgres_runner_applies_and_enforces_fks`](../../tests/sdlc/test_sql_build.py#L154), [`test_postgres_runner_is_graceful_without_toolchain`](../../tests/sdlc/test_sql_build.py#L129)
 - **Fields**: `_dialect`, `_timeout`
@@ -122,12 +122,12 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 [`src/orchestrator/sdlc/testrunner.py:655`](../../src/orchestrator/sdlc/testrunner.py#L655)
 
-- **Called by** (0 production · 10 test): [`test_a_namespaced_greenfield_package_loads_and_is_green`](../../tests/sdlc/test_ruby_integration.py#L296), [`test_minitest_greenfield_green_red_and_idempotent`](../../tests/sdlc/test_ruby_integration.py#L64), [`test_minitest_runs_a_suite_whose_helper_leaves_autorun_to_the_rakefile`](../../tests/sdlc/test_ruby_integration.py#L213), [`test_rspec_brownfield_green_red_and_a_clean_diff`](../../tests/sdlc/test_ruby_integration.py#L159), [`test_runner_names_a_test_unit_suite_instead_of_running_it`](../../tests/sdlc/test_ruby_codegen.py#L844), [`test_runner_refuses_a_rails_application`](../../tests/sdlc/test_ruby_codegen.py#L890), [`test_runner_refuses_a_run_where_every_example_is_pending`](../../tests/sdlc/test_ruby_codegen.py#L828), [`test_runner_refuses_zero_examples`](../../tests/sdlc/test_ruby_codegen.py#L814), [`test_runner_runs_owning_specs_then_the_suite`](../../tests/sdlc/test_ruby_codegen.py#L868), [`test_runner_syncs_the_file_list_before_it_tests`](../../tests/sdlc/test_ruby_codegen.py#L669)
+- **Called by** (0 production · 11 test): [`test_a_namespaced_greenfield_package_loads_and_is_green`](../../tests/sdlc/test_ruby_integration.py#L296), [`test_minitest_greenfield_green_red_and_idempotent`](../../tests/sdlc/test_ruby_integration.py#L64), [`test_minitest_runs_a_suite_whose_helper_leaves_autorun_to_the_rakefile`](../../tests/sdlc/test_ruby_integration.py#L213), [`test_rspec_brownfield_green_red_and_a_clean_diff`](../../tests/sdlc/test_ruby_integration.py#L159), [`test_runner_names_a_test_unit_suite_instead_of_running_it`](../../tests/sdlc/test_ruby_codegen.py#L1058), [`test_runner_refuses_a_rails_application`](../../tests/sdlc/test_ruby_codegen.py#L1104), [`test_runner_refuses_a_rails_engine`](../../tests/sdlc/test_ruby_codegen.py#L1112), [`test_runner_refuses_a_run_where_every_example_is_pending`](../../tests/sdlc/test_ruby_codegen.py#L1042), [`test_runner_refuses_zero_examples`](../../tests/sdlc/test_ruby_codegen.py#L1028), [`test_runner_runs_owning_specs_then_the_suite`](../../tests/sdlc/test_ruby_codegen.py#L1082), [`test_runner_syncs_the_file_list_before_it_tests`](../../tests/sdlc/test_ruby_codegen.py#L714)
 - **Fields**: `_ruby`, `_timeout`
 
 ### `SqlTestRunner`
 
-[`src/orchestrator/sdlc/testrunner.py:1054`](../../src/orchestrator/sdlc/testrunner.py#L1054)
+[`src/orchestrator/sdlc/testrunner.py:1049`](../../src/orchestrator/sdlc/testrunner.py#L1049)
 
 - **Called by** (0 production · 3 test): [`test_sql_generate_validate_refine_loop`](../../tests/sdlc/test_codegen.py#L352), [`test_sql_runner_fails_on_broken_ddl`](../../tests/sdlc/test_sql_build.py#L106), [`test_sql_runner_passes_on_valid_migrations`](../../tests/sdlc/test_sql_build.py#L96)
 - **Fields**: `_dialect`
@@ -135,7 +135,7 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 ### `StubTestRunner`
 
-[`src/orchestrator/sdlc/testrunner.py:1141`](../../src/orchestrator/sdlc/testrunner.py#L1141)
+[`src/orchestrator/sdlc/testrunner.py:1136`](../../src/orchestrator/sdlc/testrunner.py#L1136)
 
 - **Called by** (0 production · 2 test): [`test_stub_defaults_to_pass`](../../tests/sdlc/test_testrunner.py#L29), [`test_stub_scripts_outcomes_then_repeats_last`](../../tests/sdlc/test_testrunner.py#L17)
 - **Fields**: `_calls`, `_outcomes`
@@ -153,35 +153,35 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 ### `_clip`
 
-[`src/orchestrator/sdlc/testrunner.py:1029`](../../src/orchestrator/sdlc/testrunner.py#L1029)
+[`src/orchestrator/sdlc/testrunner.py:1024`](../../src/orchestrator/sdlc/testrunner.py#L1024)
 
-- **Called by** (8): [`run`](../../src/orchestrator/sdlc/testrunner.py#L458), [`run`](../../src/orchestrator/sdlc/testrunner.py#L247), [`run`](../../src/orchestrator/sdlc/testrunner.py#L781), [`run`](../../src/orchestrator/sdlc/testrunner.py#L853), [`run`](../../src/orchestrator/sdlc/testrunner.py#L490), [`run`](../../src/orchestrator/sdlc/testrunner.py#L513), [`run`](../../src/orchestrator/sdlc/testrunner.py#L570), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691)
+- **Called by** (8): [`run`](../../src/orchestrator/sdlc/testrunner.py#L458), [`run`](../../src/orchestrator/sdlc/testrunner.py#L247), [`run`](../../src/orchestrator/sdlc/testrunner.py#L776), [`run`](../../src/orchestrator/sdlc/testrunner.py#L848), [`run`](../../src/orchestrator/sdlc/testrunner.py#L490), [`run`](../../src/orchestrator/sdlc/testrunner.py#L513), [`run`](../../src/orchestrator/sdlc/testrunner.py#L570), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691)
 
 ### `_discover_dotnet_target`
 
-[`src/orchestrator/sdlc/testrunner.py:1038`](../../src/orchestrator/sdlc/testrunner.py#L1038)
+[`src/orchestrator/sdlc/testrunner.py:1033`](../../src/orchestrator/sdlc/testrunner.py#L1033)
 
 - **Called by** (1 production · 1 test): [`run`](../../src/orchestrator/sdlc/testrunner.py#L339), [`test_a_nuke_build_project_does_not_make_the_dotnet_target_ambiguous`](../../tests/pkg/test_one_walker.py#L186)
 - **Calls** (1): [`repo_files`](../../src/orchestrator/pkg/walk_rules.py#L588)
 
 ### `_exec_capture`
 
-[`src/orchestrator/sdlc/testrunner.py:1033`](../../src/orchestrator/sdlc/testrunner.py#L1033)
+[`src/orchestrator/sdlc/testrunner.py:1028`](../../src/orchestrator/sdlc/testrunner.py#L1028)
 
-- **Called by** (13): [`_changed_module_tasks`](../../src/orchestrator/sdlc/testrunner.py#L906), [`_changed_modules`](../../src/orchestrator/sdlc/testrunner.py#L793), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L506), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L390), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`pin_base`](../../src/orchestrator/sdlc/testrunner.py#L234), [`run`](../../src/orchestrator/sdlc/testrunner.py#L458), [`run`](../../src/orchestrator/sdlc/testrunner.py#L781), [`run`](../../src/orchestrator/sdlc/testrunner.py#L853), [`run`](../../src/orchestrator/sdlc/testrunner.py#L490), [`run`](../../src/orchestrator/sdlc/testrunner.py#L513), [`run`](../../src/orchestrator/sdlc/testrunner.py#L570), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691)
+- **Called by** (13): [`_changed_module_tasks`](../../src/orchestrator/sdlc/testrunner.py#L901), [`_changed_modules`](../../src/orchestrator/sdlc/testrunner.py#L788), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L506), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L390), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`pin_base`](../../src/orchestrator/sdlc/testrunner.py#L234), [`run`](../../src/orchestrator/sdlc/testrunner.py#L458), [`run`](../../src/orchestrator/sdlc/testrunner.py#L776), [`run`](../../src/orchestrator/sdlc/testrunner.py#L848), [`run`](../../src/orchestrator/sdlc/testrunner.py#L490), [`run`](../../src/orchestrator/sdlc/testrunner.py#L513), [`run`](../../src/orchestrator/sdlc/testrunner.py#L570), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691)
 - **Calls** (1): [`exec_capture`](../../src/orchestrator/sdlc/process.py#L33)
 
 ### `_nearest_go_mod`
 
-[`src/orchestrator/sdlc/testrunner.py:1016`](../../src/orchestrator/sdlc/testrunner.py#L1016)
+[`src/orchestrator/sdlc/testrunner.py:1011`](../../src/orchestrator/sdlc/testrunner.py#L1011)
 
-- **Called by** (1): [`_changed_modules`](../../src/orchestrator/sdlc/testrunner.py#L793)
+- **Called by** (1): [`_changed_modules`](../../src/orchestrator/sdlc/testrunner.py#L788)
 
 ### `_nearest_gradle_module`
 
-[`src/orchestrator/sdlc/testrunner.py:1003`](../../src/orchestrator/sdlc/testrunner.py#L1003)
+[`src/orchestrator/sdlc/testrunner.py:998`](../../src/orchestrator/sdlc/testrunner.py#L998)
 
-- **Called by** (1 production · 1 test): [`_changed_module_tasks`](../../src/orchestrator/sdlc/testrunner.py#L906), [`test_changed_files_select_their_owning_module`](../../tests/sdlc/test_kotlin_codegen.py#L200)
+- **Called by** (1 production · 1 test): [`_changed_module_tasks`](../../src/orchestrator/sdlc/testrunner.py#L901), [`test_changed_files_select_their_owning_module`](../../tests/sdlc/test_kotlin_codegen.py#L200)
 
 ### `_timeout_from_env`
 
@@ -192,9 +192,9 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 ### `_variant_tasks`
 
-[`src/orchestrator/sdlc/testrunner.py:957`](../../src/orchestrator/sdlc/testrunner.py#L957)
+[`src/orchestrator/sdlc/testrunner.py:952`](../../src/orchestrator/sdlc/testrunner.py#L952)
 
-- **Called by** (1 production · 5 test): [`run`](../../src/orchestrator/sdlc/testrunner.py#L853), [`test_a_debug_variant_is_preferred_over_release`](../../tests/sdlc/test_android_codegen.py#L416), [`test_a_failing_test_is_not_mistaken_for_a_missing_task`](../../tests/sdlc/test_android_codegen.py#L409), [`test_gradle_ambiguity_is_resolved_from_its_own_candidate_list`](../../tests/sdlc/test_android_codegen.py#L389), [`test_only_the_task_gradle_complained_about_is_rewritten`](../../tests/sdlc/test_android_codegen.py#L400), [`test_the_other_spelling_of_the_same_failure_is_understood`](../../tests/sdlc/test_android_codegen.py#L396)
+- **Called by** (1 production · 5 test): [`run`](../../src/orchestrator/sdlc/testrunner.py#L848), [`test_a_debug_variant_is_preferred_over_release`](../../tests/sdlc/test_android_codegen.py#L416), [`test_a_failing_test_is_not_mistaken_for_a_missing_task`](../../tests/sdlc/test_android_codegen.py#L409), [`test_gradle_ambiguity_is_resolved_from_its_own_candidate_list`](../../tests/sdlc/test_android_codegen.py#L389), [`test_only_the_task_gradle_complained_about_is_rewritten`](../../tests/sdlc/test_android_codegen.py#L400), [`test_the_other_spelling_of_the_same_failure_is_understood`](../../tests/sdlc/test_android_codegen.py#L396)
 
 ### `custom_test_command`
 

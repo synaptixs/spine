@@ -290,7 +290,7 @@ _3 of the symbols other code depends on here have no test path the graph can see
 [`src/orchestrator/sdlc/feature_runner.py:1178`](../../src/orchestrator/sdlc/feature_runner.py#L1178)
 
 - **Called by** (1): [`_satisfy_the_ticket`](../../src/orchestrator/sdlc/feature_runner.py#L1077)
-- **Calls** (2): `pathlib.Path`, [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L825)
+- **Calls** (2): `pathlib.Path`, [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L830)
 
 ### `_repair_own_tests`
 
@@ -317,7 +317,7 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 [`src/orchestrator/sdlc/feature_runner.py:1329`](../../src/orchestrator/sdlc/feature_runner.py#L1329)
 
-- **Called by** (1 production · 7 test): [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_auto_language_precedence_is_preserved`](../../tests/sdlc/test_toolchains.py#L34), [`test_auto_prefers_ruby_by_file_count`](../../tests/sdlc/test_ruby_codegen.py#L921), [`test_auto_resolves_a_rails_application_to_ruby_and_then_refuses_it`](../../tests/sdlc/test_ruby_codegen.py#L930), [`test_auto_resolves_a_ruby_gem_to_ruby`](../../tests/sdlc/test_ruby_codegen.py#L914), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137), [`test_resolve_language_detects_go`](../../tests/sdlc/test_feature_runner.py#L1135)
+- **Called by** (1 production · 7 test): [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_auto_language_precedence_is_preserved`](../../tests/sdlc/test_toolchains.py#L34), [`test_auto_prefers_ruby_by_file_count`](../../tests/sdlc/test_ruby_codegen.py#L1144), [`test_auto_resolves_a_rails_application_to_ruby_and_then_refuses_it`](../../tests/sdlc/test_ruby_codegen.py#L1153), [`test_auto_resolves_a_ruby_gem_to_ruby`](../../tests/sdlc/test_ruby_codegen.py#L1137), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137), [`test_resolve_language_detects_go`](../../tests/sdlc/test_feature_runner.py#L1135)
 - **Calls** (1): [`resolve_language`](../../src/orchestrator/sdlc/toolchains.py#L583)
 - **Documented in**: `docs/specs/go-support-roadmap.md#where-go-already-is-today-it-is-half-wired`, `docs/specs/kotlin-support-roadmap.md#7-files-to-change`, `docs/specs/kotlin-support-roadmap.md#8-blast-radius-measured-from-the-pkg-per-registration-site`, `docs/specs/language-expansion-roadmap.md#the-fixed-recipe-per-language`, `docs/specs/perl-codegen-roadmap.md#2-design`, `docs/specs/perl-codegen-roadmap.md#51-sdlctoolchainspy-one-registry-instead-of-five-if-chains-perl-builds-it-c-1-first`
 
@@ -333,7 +333,7 @@ _3 of the symbols other code depends on here have no test path the graph can see
 [`src/orchestrator/sdlc/feature_runner.py:1077`](../../src/orchestrator/sdlc/feature_runner.py#L1077)
 
 - **Called by** (1): [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339)
-- **Calls** (6): [`FeatureRunError`](../../src/orchestrator/sdlc/feature_runner.py#L81), [`_judge_against_the_criteria`](../../src/orchestrator/sdlc/feature_runner.py#L1051), [`_repair_after_revision`](../../src/orchestrator/sdlc/feature_runner.py#L1178), [`from_verdict`](../../src/orchestrator/sdlc/proof_bundle.py#L86), `pathlib.Path`, [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L825)
+- **Calls** (6): [`FeatureRunError`](../../src/orchestrator/sdlc/feature_runner.py#L81), [`_judge_against_the_criteria`](../../src/orchestrator/sdlc/feature_runner.py#L1051), [`_repair_after_revision`](../../src/orchestrator/sdlc/feature_runner.py#L1178), [`from_verdict`](../../src/orchestrator/sdlc/proof_bundle.py#L86), `pathlib.Path`, [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L830)
 
 ### `_stall_headline`
 
@@ -394,8 +394,8 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 [`src/orchestrator/sdlc/feature_runner.py:797`](../../src/orchestrator/sdlc/feature_runner.py#L797)
 
-- **Called by** (1 production · 8 test): [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_a_new_untracked_file_is_withdrawn_and_comes_back_when_the_attempt_fails`](../../tests/sdlc/test_feature_runner.py#L3581), [`test_a_withdrawal_that_breaks_the_type_check_is_undone`](../../tests/sdlc/test_feature_runner.py#L3522), [`test_a_withdrawal_that_reddens_the_suite_is_undone`](../../tests/sdlc/test_feature_runner.py#L3466), [`test_a_withdrawn_file_leaves_the_gem_file_list`](../../tests/sdlc/test_ruby_codegen.py#L627), [`test_an_untested_file_is_withdrawn_when_the_rest_still_passes`](../../tests/sdlc/test_feature_runner.py#L3445), [`test_nothing_is_withdrawn_when_no_tested_production_file_would_remain`](../../tests/sdlc/test_feature_runner.py#L3542), [`test_nothing_is_withdrawn_when_some_production_file_was_never_probed`](../../tests/sdlc/test_feature_runner.py#L3560), [`test_the_toolchain_hook_forgets_a_withdrawn_file_only_when_the_withdrawal_holds`](../../tests/sdlc/test_feature_runner.py#L3488)
-- **Calls** (7): [`_changed_files`](../../src/orchestrator/sdlc/feature_runner.py#L1274), [`_git`](../../src/orchestrator/sdlc/feature_runner.py#L1243), [`_git_out`](../../src/orchestrator/sdlc/feature_runner.py#L1248), [`_testable_production`](../../src/orchestrator/sdlc/feature_runner.py#L662), [`_typecheck_the_change`](../../src/orchestrator/sdlc/feature_runner.py#L885), `pathlib.Path`, [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L825)
+- **Called by** (1 production · 8 test): [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_a_new_untracked_file_is_withdrawn_and_comes_back_when_the_attempt_fails`](../../tests/sdlc/test_feature_runner.py#L3581), [`test_a_withdrawal_that_breaks_the_type_check_is_undone`](../../tests/sdlc/test_feature_runner.py#L3522), [`test_a_withdrawal_that_reddens_the_suite_is_undone`](../../tests/sdlc/test_feature_runner.py#L3466), [`test_a_withdrawn_file_leaves_the_gem_file_list`](../../tests/sdlc/test_ruby_codegen.py#L672), [`test_an_untested_file_is_withdrawn_when_the_rest_still_passes`](../../tests/sdlc/test_feature_runner.py#L3445), [`test_nothing_is_withdrawn_when_no_tested_production_file_would_remain`](../../tests/sdlc/test_feature_runner.py#L3542), [`test_nothing_is_withdrawn_when_some_production_file_was_never_probed`](../../tests/sdlc/test_feature_runner.py#L3560), [`test_the_toolchain_hook_forgets_a_withdrawn_file_only_when_the_withdrawal_holds`](../../tests/sdlc/test_feature_runner.py#L3488)
+- **Calls** (7): [`_changed_files`](../../src/orchestrator/sdlc/feature_runner.py#L1274), [`_git`](../../src/orchestrator/sdlc/feature_runner.py#L1243), [`_git_out`](../../src/orchestrator/sdlc/feature_runner.py#L1248), [`_testable_production`](../../src/orchestrator/sdlc/feature_runner.py#L662), [`_typecheck_the_change`](../../src/orchestrator/sdlc/feature_runner.py#L885), `pathlib.Path`, [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L830)
 
 ### `_without_docstrings`
 

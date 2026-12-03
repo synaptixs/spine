@@ -4,11 +4,11 @@
 Code-true knowledge base for **synaptixs-spine** (brownfield), built by `orchestrator understand` from the Product Knowledge Graph + project profile.
 
 <!-- spine-stamp -->
-Generated from commit `6558fc9809678d8042d8c7e9955273bea60a8325` by **Spine 3.75.0**.
+Generated from commit `2f0fb3d6a2f2ef04813f3e393b3bd6d666209ed6` by **Spine 3.75.0**.
 Verify it still matches the code with `orchestrator understand --check`.
 <!-- /spine-stamp -->
 
-**Graph:** 26439 grounded nodes · 87429 edges.
+**Graph:** 26456 grounded nodes · 87505 edges.
 
 > **epistēmē** (ἐπιστήμη) — knowledge grounded in evidence, as opposed to *doxa*, opinion. Everything here is derived from the code itself, not written by hand.
 
