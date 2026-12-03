@@ -592,6 +592,7 @@ _RUN_LANGUAGES: dict[str, frozenset[str]] = {
     "rust": frozenset({"Rust"}),
     "php": frozenset({"PHP"}),
     "perl": frozenset({"Perl"}),
+    "ruby": frozenset({"Ruby"}),
     "c": frozenset({"C", "C/C++"}),
     "cpp": frozenset({"C++", "C", "C/C++"}),
     "sql": frozenset({"SQL"}),

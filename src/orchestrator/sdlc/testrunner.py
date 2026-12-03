@@ -645,6 +645,121 @@ class ProveTestRunner:
             return TestRunResult(False, 2, _clip("\n".join(captured) + f"\n{exc}"))
 
 
+#: Loads every file named after it into one process, so Minitest's at-exit runner sees them all.
+#: ``minitest/autorun`` first, as ``Minitest::TestTask`` does: a gem whose helper leaves it to the
+#: Rakefile otherwise runs nothing, and the empty-run refusal is all that catches it.
+_MINITEST_LOADER = 'require "minitest/autorun"; ARGV.each { |f| require File.expand_path(f) }'
+_RAKE_TEST_TASK = re.compile(r"TestTask|task\s*\(?\s*:?test\b")
+
+
+class RubyTestRunner:
+    """Syntax-check the change, run the tests that own it, then the whole suite.
+
+    RSpec through ``bundle exec rspec``; Minitest through ``ruby -Ilib -Itest`` (or the
+    repository's own ``rake test`` for the whole suite when its Rakefile defines one). A run
+    that reports no examples, or no summary at all, is refused rather than read as green -- the
+    PHP "No tests executed" rule. A Rails application is refused before anything runs (D2).
+    """
+
+    def __init__(self, ruby: str = "ruby", *, timeout: float = 600) -> None:
+        self._ruby = ruby
+        self._timeout = timeout
+
+    def _prefix(self, root: Path) -> tuple[str, ...]:
+        from orchestrator.sdlc.ruby import bundle_argv
+
+        if not (root / "Gemfile").is_file():
+            return ()
+        return bundle_argv(root, shutil.which("bundle") or "bundle", "exec")
+
+    def _argv(self, root: Path, framework: str, files: list[Path] | None) -> tuple[str, ...]:
+        """One run: ``files`` (the owning tests), or ``None`` for the whole suite."""
+        from orchestrator.sdlc.ruby import test_files, tests_dir
+
+        prefix = self._prefix(root)
+        rels = [f.relative_to(root).as_posix() for f in files] if files is not None else None
+        if framework == "rspec":
+            return (*prefix, "rspec", *(rels or ()))
+        if rels is None:
+            rakefile = root / "Rakefile"
+            if prefix and rakefile.is_file() and _RAKE_TEST_TASK.search(rakefile.read_text(errors="replace")):
+                return (*prefix, "rake", "test")
+            rels = [f.relative_to(root).as_posix() for f in test_files(root, framework)]
+        includes = ("-Ilib", f"-I{tests_dir(framework)}")
+        return (*prefix, self._ruby, *includes, "-e", _MINITEST_LOADER, *rels)
+
+    async def run(self, *, path: str) -> TestRunResult:
+        from orchestrator.sdlc import ruby
+        from orchestrator.sdlc.preflight import make_preflight_runner
+
+        captured: list[str] = []
+        root = Path(path).resolve()
+        try:
+            # B209: the gem's explicit file list carries the change's new files, before anything
+            # runs, so the tests, refine and the commit all see the list the built gem will ship.
+            captured.extend(f"# {note}" for note in ruby.sync_file_lists(root))
+            if ruby.is_rails_app(root):
+                return TestRunResult(
+                    False,
+                    2,
+                    "Rails application: Ruby codegen supports plain Ruby only, and this suite needs a "
+                    "database Spine does not provision.",
+                )
+            preflight = await make_preflight_runner("ruby", executable=self._ruby, capture=_exec_capture).run(
+                path=path
+            )
+            captured.append(preflight.output)
+            if not preflight.passed:
+                return TestRunResult(False, 1, _clip("\n".join(captured)))
+            framework = ruby.test_framework(root)
+            suite = ruby.test_files(root, framework)
+            if not suite:
+                return TestRunResult(
+                    False,
+                    5,
+                    _clip("\n".join(captured) + f"\nNo {framework} tests found; refusing an empty green."),
+                )
+            legacy = ruby.test_unit_files(suite) if framework == "minitest" else []
+            if legacy:  # D2: named, rather than run and reported as "no examples"
+                names = ", ".join(f.relative_to(root).as_posix() for f in legacy[:3])
+                more = f" and {len(legacy) - 3} more" if len(legacy) > 3 else ""
+                return TestRunResult(
+                    False,
+                    5,
+                    _clip(
+                        "\n".join(captured) + f"\nThis suite uses test-unit ({names}{more}); Ruby codegen "
+                        "runs Minitest and RSpec only, so it cannot call this suite green."
+                    ),
+                )
+            owners: list[Path] = []
+            for file in await ruby.changed_ruby_files(root, capture=_exec_capture):
+                for test in ruby.owning_tests(file, root, framework):
+                    if test in suite and test not in owners:
+                        owners.append(test)
+            runs = ([self._argv(root, framework, owners)] if owners else []) + [
+                self._argv(root, framework, None)
+            ]
+            for argv in runs:
+                rc, output = await _exec_capture(argv, cwd=str(root), timeout=self._timeout)
+                captured.append(f"# {' '.join(argv)}\n{output}")
+                if rc:
+                    return TestRunResult(False, rc, _clip("\n".join(captured)))
+                if not ruby.summary_count(output, framework):
+                    return TestRunResult(
+                        False,
+                        5,
+                        _clip(
+                            "\n".join(captured) + "\nThe run reported no examples that ran (skipped or "
+                            "pending ones do not count); refusing an empty green."
+                        ),
+                    )
+            return TestRunResult(True, 0, _clip("\n".join(captured)))
+        except (OSError, ValueError, RuntimeError) as exc:
+            return TestRunResult(False, 2, _clip("\n".join(captured) + f"\n{exc}"))
+        finally:
+            ruby.restore_lockfile(root)
+
+
 class GoTestRunner:
     """Builds and tests the Go module(s) a change actually touched, via ``go build ./...``
     then ``go test ./... -v`` **run from each changed module's directory**.

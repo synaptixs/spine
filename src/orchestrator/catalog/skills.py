@@ -151,6 +151,15 @@ NATIVE_SKILLS: tuple[Skill, ...] = (
         phases=("implement", "author_tests", "refine"),
     ),
     Skill(
+        "ruby-conventions",
+        "Place each constant at the path its name maps to under lib/, nested in the project's "
+        "top-level module; add no require under Zeitwerk, require new files from the entry file "
+        "in a classic gem. Use the framework the repo uses (RSpec spec/ or Minitest test/), the "
+        "frozen_string_literal comment when its files carry it, and RuboCop/Sorbet/RBS only "
+        "where already configured.",
+        phases=("implement", "author_tests", "refine"),
+    ),
+    Skill(
         "go-conventions",
         "Match the repo's Go conventions — package layout, exported API, error returns "
         "(not panics), and co-located table-driven tests.",

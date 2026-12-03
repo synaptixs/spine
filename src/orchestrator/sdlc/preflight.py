@@ -145,6 +145,47 @@ class StubPreflightRunner:
         return PreflightResult(passed=True, output="stub preflight")
 
 
+class RubyPreflightRunner:
+    """``ruby -wc`` on every changed ``.rb``; RuboCop only where the repository chose it (D7).
+
+    The ``perl -c`` / ``perlcritic`` rule: syntax always, style only with a ``.rubocop.yml``
+    **and** RuboCop in the bundle -- never installed, never a house style imposed.
+    """
+
+    def __init__(self, ruby: str = "ruby", *, capture: ExecCapture | None = None) -> None:
+        self._ruby = ruby
+        self._capture = capture or exec_capture
+
+    async def run(self, *, path: str, baseline: Baseline | None = None) -> PreflightResult:
+        from orchestrator.sdlc import ruby
+
+        captured: list[str] = []
+        try:
+            root = Path(path).resolve()
+            changed = await ruby.changed_ruby_files(root, capture=self._capture)
+            for file in changed:
+                rc, output = await self._capture(
+                    (self._ruby, "-wc", str(file)), cwd=str(root), timeout=_TOOL_TIMEOUT
+                )
+                captured.append(f"{file.relative_to(root)}: {output.strip()}")
+                if rc:
+                    return PreflightResult(False, "\n".join(captured)[-_MAX_OUTPUT_CHARS:])
+            if changed and ruby.rubocop_configured(root):
+                rels = [file.relative_to(root).as_posix() for file in changed]
+                argv = ruby.bundle_argv(
+                    root, shutil.which("bundle") or "bundle", "exec", "rubocop", "--force-exclusion", *rels
+                )
+                rc, output = await self._capture(argv, cwd=str(root), timeout=_TOOL_TIMEOUT)
+                captured.append(f"rubocop: {output.strip()}")
+                if rc:
+                    return PreflightResult(False, "\n".join(captured)[-_MAX_OUTPUT_CHARS:])
+            return PreflightResult(
+                True, ("Ruby preflight green\n" + "\n".join(captured))[-_MAX_OUTPUT_CHARS:]
+            )
+        except (OSError, ValueError, RuntimeError) as exc:
+            return PreflightResult(False, str(exc))
+
+
 class PerlPreflightRunner:
     """Changed-file syntax checks and perlcritic only when the owning repo configures it."""
 
@@ -401,6 +442,7 @@ def make_preflight_runner(
 
 __all__ = [
     "PerlPreflightRunner",
+    "RubyPreflightRunner",
     "PhpPreflightRunner",
     "PreflightResult",
     "PreflightRunner",

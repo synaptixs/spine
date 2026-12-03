@@ -88,6 +88,12 @@ and [five-repository evaluation](https://github.com/synaptixs/spine/blob/main/do
 
 ## What's new
 
+**Unreleased** — Ruby is now written as well as read: `sdlc feature --language ruby` builds
+plain-Ruby features into a new Minitest project or an existing gem, following its RSpec or
+Minitest suite and its loading style — the path Zeitwerk expects, or a `require` from the entry
+file — and adds new files to a gem's explicit file list so the built gem ships them. A Rails
+application is refused. See [Ruby code generation](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#ruby-code-generation).
+
 **3.75.0 (current)** — Ruby and Rails. `pkg extract` reads Ruby (`[ruby]` extra): classes, modules and methods, a call graph that follows Ruby's own method lookup, a Rails app's routes as endpoints linked to their controller actions, and its ActiveRecord models and `db/schema.rb` as a reconciled data layer. Measured on a large Rails app: 709 routes, 673 linked to their action; 155 of 159 models matched to their schema table.
 
 **3.74.1** — The requirements check no longer stops a bug ticket on names from the reporter's own example code: a keyword argument (`filter(product_id="")`), an attribute their class reads, a table in the SQL they quote, a frame in their traceback, or a placeholder quoted after "e.g.". Such a name is matched exactly, and prose, labels, bullet lists, links and program output never count, so a criterion claiming code the example does not show still parks. On every past benchmark park replayed, 32 → 21; all 8 targeted runs proceed and the 11 that should park still do. One case no longer parks: an example calling a function the repository lacks, with a criterion claiming that same function. See the CHANGELOG.
@@ -421,7 +427,7 @@ in [CLI_REFERENCE.md](https://github.com/synaptixs/spine/blob/main/CLI_REFERENCE
 | Local feature build, live PR, review feedback, post-merge tracker completion | ✅ | `sdlc feature --safe` / `--live`, `address-review`, `complete` |
 | Durable multi-feature pipeline and approval dashboard | ✅ | `sdlc run`, `up`; [Operations](https://github.com/synaptixs/spine/blob/main/OPERATIONS.md) |
 | Inspect the execution graph, node results and selected workflow | ✅ | `sdlc explain`, `sdlc workflow` |
-| Python, Java, TypeScript, C#, C, C++, Go, PHP, Perl and Kotlin comprehension/codegen | ✅ | `pkg extract`, `sdlc feature --language`; [toolchains](https://github.com/synaptixs/spine/blob/main/AGENT_GUIDE.md#10-language-support--toolchains) |
+| Python, Java, TypeScript, C#, C, C++, Go, Rust, PHP, Perl, Kotlin and Ruby comprehension/codegen | ✅ | `pkg extract`, `sdlc feature --language`; [toolchains](https://github.com/synaptixs/spine/blob/main/AGENT_GUIDE.md#10-language-support--toolchains) |
 | Optional C/C++ member-call enrichment between grounded symbols; measured coverage limits | 🟡 | `[clang]` (also in `[all]`); [validation](https://github.com/synaptixs/spine/blob/main/docs/evals/clang-semantic-validation.md) |
 | SQL schema/query/procedure comprehension, migration folding, UTF-16 and SQL Server `GO` batches | ✅ | `[sql]`; `pkg extract`, `understand` |
 | SQL migration codegen validated in SQLite or opt-in Docker Postgres | ✅ | `sdlc feature --language sql`; `[sql-postgres]` |
@@ -432,6 +438,7 @@ in [CLI_REFERENCE.md](https://github.com/synaptixs/spine/blob/main/CLI_REFERENCE
 | Rust Cargo packages/targets, semantic modules, imports, traits and precision-safe local calls; Cargo-aware codegen/build/test | ✅ Core; ✅ Extensive validation | `[rust]`; `pkg extract`, `sdlc feature --language rust`; [Core sign-off](https://github.com/synaptixs/spine/blob/main/docs/evals/rust-core-signoff.md) and [Extensive validation](https://github.com/synaptixs/spine/blob/main/docs/evals/rust-extensive-validation.md). Async, macro-boundary, feature-gated and `no_std` source patterns are covered within the documented limits. |
 | PHP namespaces/traits/calls, Laravel/Slim/Symfony routes, Eloquent/Doctrine entities; Composer/PHAR PHPUnit | ✅ | [PHP workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#php-code-generation) |
 | Perl packages/inheritance/fields/calls, routes and data layer; syntax checks and `prove` | ✅ | [Perl workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#perl-code-generation) |
+| Plain-Ruby codegen: RSpec or Minitest as the repo uses, placement by Zeitwerk path or classic `require`, `ruby -wc` and configured RuboCop, gems installed into the worktree; Rails applications refused | ✅ | `sdlc feature --language ruby`; [Ruby workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#ruby-code-generation) |
 | Ruby classes/modules (a reopened class is one type), methods, attributes, mixins and `require`s; Rails-aware constant resolution and migration skipping; call graph through Ruby's own lookup order, with untraced calls listed; Rails routes as endpoints (incl. `draw` files); ActiveRecord models and `db/schema.rb` as a reconciled data layer | 🟡 comprehension + calls + routes + data layer | `[ruby]`; `pkg extract` |
 | Kotlin classes/objects/companions/extensions and typed-receiver calls; Room entities and DAO reads/writes; Retrofit calls as cross-repo consumers; Compose navigation routes; Hilt/Dagger wiring via `PROVIDES`; Gradle `.kts` module graph; **Ktor and Spring MVC server routes**; **Multiplatform source sets and `expect`/`actual`** | 🟡 comprehension only, no codegen | `[kotlin]`; [Kotlin roadmap](https://github.com/synaptixs/spine/blob/main/docs/specs/kotlin-support-roadmap.md) |
 | Multi-repo graph across HTTP calls, shared tables and library imports; evidence-derived joins | ✅ | `.spine/repos.yaml`; `pkg joins --propose` / `--check`, `investigate --repos` |
@@ -488,8 +495,9 @@ The autonomous multi-feature pipeline + web dashboard needs Temporal + Postgres 
 see the [Setup guide](https://github.com/synaptixs/spine/blob/main/SETUP.md).
 
 **Which languages and models?**
-Comprehension and codegen cover **Python, Java, TypeScript, C#, C, C++, Go, PHP, Perl and
-Kotlin**, and comprehension alone covers **JavaScript** and **Ruby** — each
+Comprehension and codegen cover **Python, Java, TypeScript, C#, C, C++, Go, Rust, PHP, Perl,
+Kotlin and Ruby** (Ruby codegen is plain Ruby; a Rails application is refused), and
+comprehension alone covers **JavaScript** — each
 front-end going beyond structure into what that stack actually does (Java and C# REST
 endpoints, EF Core entities, C's `#include` graph, C++ templates and namespaces, Go
 interface satisfaction by method-set matching). Rust comprehension and Cargo-aware codegen
@@ -499,7 +507,9 @@ validation is recorded in the [Extensive Rust evidence](https://github.com/synap
 classes, interfaces, traits, `CALLS`), plus Composer/PHAR PHPUnit codegen with changed-file lint.
 **Perl** adds a call graph too (packages, inheritance across its five spellings,
 `$self`/`SUPER::`/qualified/bare `CALLS`) — codegen uses `perl -c` then `prove`,
-with optional `cpanm` for dependencies. **Kotlin** covers comprehension and the data layer
+with optional `cpanm` for dependencies. **Ruby** codegen follows the repository's RSpec or
+Minitest and its loading style (Zeitwerk path, or a `require` from the entry file), checks
+changed files with `ruby -wc`, and installs missing gems into the run's worktree. **Kotlin** covers comprehension and the data layer
 (classes and objects in every flavour, companions folded onto their class,
 extension and top-level functions, constructor properties, a `CALLS` graph built
 on Kotlin's declared types — `dao.getTopics()` resolves exactly, with no

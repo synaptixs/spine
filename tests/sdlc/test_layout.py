@@ -458,7 +458,7 @@ def test_the_explicit_package_name_still_outranks_the_chooser(tmp_path: Path) ->
 
 @pytest.mark.parametrize(
     "language",
-    ["python", "java", "kotlin", "typescript", "csharp", "go", "php", "perl", "c", "cpp", "sql"],
+    ["python", "java", "kotlin", "typescript", "csharp", "go", "php", "perl", "ruby", "c", "cpp", "sql"],
 )
 def test_every_language_accepts_the_preference(tmp_path: Path, language: str) -> None:
     """`Toolchain.layout` is `Callable[..., TargetLayout]`, so a resolver that did not accept the

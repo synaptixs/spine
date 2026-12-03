@@ -1094,6 +1094,47 @@ _REFINE_SYSTEM_PERL = (
     "tests, weaken assertions, add skip_all, or remove failing coverage to obtain green."
 )
 
+_IMPLEMENT_SYSTEM_RUBY = (
+    "You implement a feature in a plain Ruby project. Submit changes with submit_files. "
+    "Output one JSON object, no prose or code fences:\n" + _FILE_FORMS + "\n"
+    "Use content for new files and anchored edits for existing files, including scaffolded files. "
+    "Implement production code only; the separate author_tests phase writes tests. "
+    "Leave scaffold/config files alone unless the feature needs a specific change. "
+    "Follow the authoritative layout: a constant lives at the path its name maps to under lib/ "
+    "(Admin::OrderRefund in lib/admin/order_refund.rb), nested in the project's top-level module. "
+    "In a Zeitwerk project add no require for project files; in a classic gem require each new file "
+    "from the entry file the layout names. Match the observed frozen_string_literal magic comment, "
+    "Sorbet/RBS signatures only where the project already has them, and existing public APIs. "
+    "A file the entry file requires must not require the entry file back. "
+    "Declare any new gem in the Gemfile; preserve the gemspec's metadata and dependencies, the "
+    "Rakefile and the lockfile. Do not edit Manifest.txt or a gemspec's file list: Spine adds new "
+    "files to them. "
+    "No native extensions and no Rails. Implement every acceptance criterion without inventing "
+    "unrelated paths."
+)
+_TESTS_SYSTEM_RUBY = (
+    "Write executable Ruby tests for the supplied implementation. Submit changes with submit_files. "
+    "Output one JSON object, no prose or code fences:\n" + _FILE_FORMS + "\n"
+    "Use content for new test files and anchored edits for existing tests; write tests only. "
+    "Use the framework the layout names. RSpec: spec/<path>_spec.rb mirroring lib/, an RSpec.describe "
+    "block per constant, loading the project the way neighbouring specs do (spec_helper). Minitest: "
+    "test/<path>_test.rb (or the observed test_<name>.rb), a Minitest::Test subclass whose test_* "
+    "methods each construct the receiver, loading the project the way neighbouring tests do "
+    "(test_helper). Load the real code, assert actual behaviour, and cover acceptance criteria and "
+    "edge cases. Never skip, pend, weaken assertions, or report an empty passing suite. Do not modify "
+    "unrelated legacy tests."
+)
+_REFINE_SYSTEM_RUBY = (
+    "Fix the Ruby implementation and tests using the supplied ruby -wc / RuboCop / test failure "
+    "output. Submit changes with submit_files. Output one JSON object, no prose or code fences:\n"
+    + _FILE_FORMS
+    + "\n"
+    "Use anchored edits for existing files; content is only for new files. Keep each constant at the "
+    "path its name maps to, the lib/ and spec/ or test/ layout, and the project's loading style. "
+    "Keep existing packaging. Never disable tests, skip or pend them, weaken assertions, or remove "
+    "failing coverage to obtain green."
+)
+
 
 class _Reply(str):
     """A model's reply, carrying how it was produced (B72).
@@ -2424,6 +2465,7 @@ _TESTABLE_SUFFIXES = frozenset(
         ".php",
         ".pm",
         ".pl",
+        ".rb",
         ".c",
         ".h",
         ".cc",

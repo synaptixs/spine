@@ -190,7 +190,7 @@ async def sdlc_feature(
       fresh ``src/<pkg>/`` skeleton — greenfield into an existing repo), or
       ``existing`` (follow the repo's own structure — **brownfield**).
     - ``language`` — ``auto`` (detect from the repo) or an explicit
-      ``python|java|typescript|csharp|c|cpp``.
+      ``python|java|kotlin|typescript|csharp|c|cpp|go|rust|php|perl|ruby|sql``.
     - ``package_name`` — the target project/package. A .NET project name selects which project
       the change is built in; otherwise it overrides the scaffold package name (greenfield).
 
