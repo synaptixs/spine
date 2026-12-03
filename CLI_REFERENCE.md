@@ -629,7 +629,7 @@ fact the reader counts rather than reads:
 | `javascript` | 0.95 |
 | `java` | 0.92 |
 | `csharp` `perl` | 0.89 |
-| `python` | 0.86 (69 of 80) |
+| `python` | 0.87 (72 of 83) |
 | `kotlin` | 0.87 |
 | `ruby` | 0.93 (43 of 46; three declared gaps: `send`, a module's `super`, a module's bare call) |
 | `typescript` | 0.81 |

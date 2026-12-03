@@ -369,7 +369,7 @@ _STOCK = "def reserve_stock(requested, available):\n    return min(requested, av
 
 
 def test_a_namespace_src_import_lands_on_the_stripped_symbol(tmp_path: Path) -> None:
-    # The reported fixture (U5), as written.
+    # The reported fixture, as written.
     batch = _graph(
         tmp_path,
         {
@@ -482,6 +482,80 @@ def test_a_package_src_never_strips_into_a_root_namesake(tmp_path: Path) -> None
         },
     )
     assert ("py:src.orders.go", "py:helpers.audit") not in calls
+    assert ("py:src.orders.go", "py:src.helpers.audit") in calls
+
+
+def test_a_package_src_never_strips_into_its_own_modules(tmp_path: Path) -> None:
+    # With `src/__init__.py` every module under `src/` keeps `src.` in its id, so a
+    # `src.src.foo` that names no `src/src/foo.py` would strip into `src/foo.py`: the retry is
+    # off for a package `src/` altogether.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/__init__.py": "",
+            "src/foo.py": "def g():\n    return 0\n",
+            "main.py": "from src.src.foo import g\ndef go():\n    return g()\n",
+        },
+    )
+    assert ("py:main.go", "py:src.foo.g") not in calls
+    assert ("py:main.go", "py:src.src.foo.g") in calls
+
+
+def test_a_root_reexport_never_answers_for_a_src_spelling(tmp_path: Path) -> None:
+    # The guard checks the module the stripped name enters, not where the answer lands: the
+    # root `helpers.py` re-exports from `src/`, but `src.helpers` is not that file.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "helpers.py": "from stock import reserve_stock\n",
+            "main.py": "from src.helpers import reserve_stock\ndef go():\n    return reserve_stock(1, 2)\n",
+        },
+    )
+    assert ("py:main.go", "py:stock.reserve_stock") not in calls
+    assert ("py:main.go", "py:src.helpers.reserve_stock") in calls
+
+
+def test_the_guard_takes_the_longest_module_the_name_enters(tmp_path: Path) -> None:
+    # `src/a.py` is `py:a` and the root `a/b.py` is `py:a.b`. `src.a.b` cannot be imported (the
+    # module `src.a` has no submodules), and the module its stripped id enters is the root
+    # `a/b.py`, not `src/a.py`: a guard that stopped at the shorter prefix would join it.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/a.py": "def f():\n    return 0\n",
+            "a/b.py": "def f():\n    return 1\n",
+            "main.py": "from src.a.b import f\ndef go():\n    return f()\n",
+        },
+    )
+    assert ("py:main.go", "py:a.b.f") not in calls
+    assert ("py:main.go", "py:src.a.b.f") in calls
+
+
+def test_a_src_package_reexporting_from_outside_src_lands(tmp_path: Path) -> None:
+    # `src/app/__init__.py` is the module `src.app` enters; what it re-exports is followed
+    # wherever it leads, exactly as for the plain spelling `from app import H`.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/app/__init__.py": "from tools.helpers import H\n",
+            "tools/helpers.py": "def H():\n    return 0\n",
+            "main.py": "from src.app import H\ndef go():\n    return H()\n",
+        },
+    )
+    assert ("py:main.go", "py:tools.helpers.H") in calls
+
+
+def test_a_module_imported_from_the_src_namespace_lands(tmp_path: Path) -> None:
+    batch = _graph(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/orders.py": "from src import stock\ndef go():\n    return stock.reserve_stock(1, 2)\n",
+        },
+    )
+    assert ("py:orders.go", "py:stock.reserve_stock") in _pairs(batch, EdgeKind.CALLS)
+    assert ("py:orders", "py:stock") in _pairs(batch, EdgeKind.IMPORTS)
 
 
 def test_the_src_prefix_is_stripped_once_only(tmp_path: Path) -> None:
@@ -497,6 +571,23 @@ def test_the_src_prefix_is_stripped_once_only(tmp_path: Path) -> None:
         },
     )
     assert ("py:orders.go", "py:stock.reserve_stock") not in calls
+    assert ("py:orders.go", "py:src.src.stock.reserve_stock") in calls
+
+
+def test_the_src_prefix_is_stripped_exactly_once(tmp_path: Path) -> None:
+    # The helpful half of the same rule: `src/src/stock.py` is `py:src.stock`, and one strip of
+    # `src.src.stock` reaches it.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/src/stock.py": _STOCK,
+            "src/orders.py": (
+                "from src.src.stock import reserve_stock\ndef go():\n    return reserve_stock(1, 2)\n"
+            ),
+        },
+    )
+    assert ("py:orders.go", "py:src.stock.reserve_stock") in calls
 
 
 def test_a_package_under_src_reexporting_through_src_lands(tmp_path: Path) -> None:

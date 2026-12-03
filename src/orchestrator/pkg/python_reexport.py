@@ -41,10 +41,13 @@ The rules are Python's own, applied precision-first:
   ``src/`` with no ``__init__.py`` is a src-layout root, so ``src/stock.py`` is ``py:stock``
   (``extractor.module_qualname``); Python also imports that directory from its parent as a PEP
   420 namespace package, ``src.stock``. An id that resolves to nothing and starts ``py:src.`` is
-  retried once without the prefix, and the answer is taken only if its file is under ``src/``.
-  That is exactly the node the stripping produced, so the retry can undo the stripping and can
-  land nowhere else: a ``src.helpers`` that names nothing under ``src/`` never joins a root
-  ``helpers.py``, and a ``src/`` that is a package keeps ``src.`` in its ids and never needs it.
+  retried once without the prefix, and only when the module the stripped id names — the longest
+  first-party module that is it or a dotted prefix of it — sits in a file under ``src/``. That is
+  the module the stripping produced, so the retry undoes the stripping and nothing else: a
+  ``src.helpers`` with no ``src/helpers.py`` never joins a root ``helpers.py``, not even through
+  what that file re-exports, while what ``src/app/__init__.py`` re-exports from outside ``src/``
+  is followed as it is for ``from app import …``. A ``src/`` that is a package
+  (``src/__init__.py``) keeps ``src.`` in its ids, so the retry is off there.
 
 Every edge kind is repointed, IMPORTS included — an import through a re-export names the defining
 symbol, exactly as a direct import already does — and the orphaned placeholders are dropped.
@@ -194,13 +197,13 @@ class _Resolver:
         self,
         exports: dict[str, ModuleExports],
         grounded: set[str],
-        under_src: Collection[str] = frozenset(),
+        src_modules: Collection[str] = frozenset(),
     ) -> None:
         self._exports = exports
         self._grounded = grounded
-        # Grounded ids whose file is under `src/`: the only answers the `src.` retry may give.
-        # Empty turns the retry off (a caller without provenance, such as the cross-repo join).
-        self._under_src = under_src
+        # Module ids whose file is under `src/`: the only modules the `src.` retry may enter.
+        # Empty turns the retry off (a package `src/`, or the cross-repo join).
+        self._src_modules = src_modules
         self._memo: dict[str, str | None] = {}
         self._active: set[str] = set()
         self._star_memo: dict[tuple[str, str], str] = {}
@@ -211,10 +214,21 @@ class _Resolver:
         result = self._plain(target)
         if result is None and target.startswith(_SRC_PREFIX):
             # Once, never again on the stripped id: `src/src/x.py` is `py:src.x`, not `py:x`.
-            stripped = self._plain("py:" + target[len(_SRC_PREFIX) :])
-            if stripped in self._under_src:
-                result = stripped
+            stripped = "py:" + target[len(_SRC_PREFIX) :]
+            # Guard the module the name enters, not where the answer lands: a root module that
+            # re-exports from `src/` must not answer for a `src.` spelling Python cannot import.
+            if self._owning_module(stripped) in self._src_modules:
+                result = self._plain(stripped)
         return result
+
+    def _owning_module(self, target: str) -> str | None:
+        """The longest first-party module id that is ``target`` or a dotted prefix of it."""
+        head = target
+        while head:
+            if head in self._exports:
+                return head
+            head = head.rpartition(".")[0]
+        return None
 
     def _plain(self, target: str) -> str | None:
         """:meth:`resolve` without the ``src.`` retry — memoised, cycle-guarded."""
@@ -298,19 +312,20 @@ class _Resolver:
         return _UNKNOWN if _UNKNOWN in answers else _NO
 
 
-def _under_src(batch: FactBatch) -> frozenset[str]:
-    """Grounded ids declared in a file under ``src/`` — what the ``src.`` retry may land on."""
-    return frozenset(
-        n.id
-        for n in batch.nodes
-        if n.grounded and n.provenance is not None and n.provenance.file.startswith("src/")
-    )
+def _src_modules(batch: FactBatch, exports: dict[str, ModuleExports]) -> frozenset[str]:
+    """First-party modules whose file is under a namespace ``src/`` — what the ``src.`` retry may
+    enter. Empty when ``src/__init__.py`` exists: a package ``src/`` keeps ``src.`` in its ids, so
+    ``py:src.src.foo`` there means ``src/src/foo.py`` and must not strip into ``src/foo.py``."""
+    files = {n.id: n.provenance.file for n in batch.nodes if n.provenance is not None}
+    if "src/__init__.py" in files.values():
+        return frozenset()
+    return frozenset(m for m in exports if files.get(m, "").startswith("src/"))
 
 
 def resolve_reexports(batch: FactBatch, exports: dict[str, ModuleExports]) -> FactBatch:
     """Repoint every edge whose target is a Python re-export placeholder; drop the placeholders."""
     grounded = {n.id for n in batch.nodes if n.grounded}
-    resolver = _Resolver(exports, grounded, _under_src(batch))
+    resolver = _Resolver(exports, grounded, _src_modules(batch, exports))
     alias: dict[str, str] = {}
     for node in sorted(batch.nodes, key=lambda n: n.id):
         if node.external and node.id.startswith("py:"):
@@ -334,7 +349,8 @@ def resolve_reexports(batch: FactBatch, exports: dict[str, ModuleExports]) -> Fa
 def reexport_resolver(batch: FactBatch, exports: dict[str, ModuleExports]) -> Callable[[str], str | None]:
     """The grounded id a ``py:`` id names through re-exports, or ``None`` — for a later pass that
     must resolve a *written* name (a type annotation) the way a call target is resolved here."""
-    return _Resolver(exports, {n.id for n in batch.nodes if n.grounded}, _under_src(batch)).resolve
+    grounded = {n.id for n in batch.nodes if n.grounded}
+    return _Resolver(exports, grounded, _src_modules(batch, exports)).resolve
 
 
 def exports_to_dict(exports: dict[str, ModuleExports]) -> dict[str, object]:
@@ -401,9 +417,10 @@ def resolver_over(exports: dict[str, ModuleExports], grounded: set[str]) -> Call
     """Like :func:`reexport_resolver`, for ids a caller already holds — a provider repository's
     grounded ``py:`` ids, taken out of a merged graph, with its own tables (N18).
 
-    No ``src.`` retry (B210): these ids carry no provenance, so the guard that keeps the retry
-    from landing on a namesake outside ``src/`` cannot run, and an unguarded retry is the wrong
-    join that guard exists to stop."""
+    No ``src.`` retry (B210), as a deliberate limit of scope: this signature takes bare ids and
+    no files, so the guard that keeps the retry inside ``src/`` cannot run here, and an
+    unguarded retry is the wrong join that guard exists to stop. A provider imported through
+    ``src.`` across repositories stays unjoined."""
     return _Resolver(exports, grounded).resolve
 
 

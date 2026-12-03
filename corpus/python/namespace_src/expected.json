@@ -1,7 +1,7 @@
 {
   "language": "python",
   "case": "namespace_src",
-  "why": "B210: a `src/` with no `__init__.py` is a src-layout root, so its modules are named without `src.` (`src/stock.py` is `py:stock`). Python also imports the same directory as a PEP 420 namespace package from its parent, as `src.stock`, and this repository's own code is written that way. Before the fix every such call and import landed on an external `py:src.…` placeholder: the call was missing and an in-repo symbol was reported as third-party. The ids stay without `src.` (the mirror of python/src_package, where `src/` is a package and keeps its name); what changes is that the `src.`-spelled imports now join them. Covers a plain function, a typed receiver, a namespace sub-package, and a test outside `src/`.",
+  "why": "B210: a `src/` with no `__init__.py` is a src-layout root, so its modules are named without `src.` (`src/stock.py` is `py:stock`). Python also imports the same directory as a PEP 420 namespace package from its parent, as `src.stock`, and this repository's own code is written that way. Before the fix every such call and import landed on an external `py:src.…` placeholder: the call was missing and an in-repo symbol was reported as third-party. The ids stay without `src.` (the mirror of python/src_package, where `src/` is a package and keeps its name); what changes is that the `src.`-spelled imports now join them. Covers a plain function, a typed receiver, a namespace sub-package, and a test outside `src/`. The decoy is `scripts/report.py`: it imports `src.helpers`, which no file under `src/` provides (only another distribution's part of the `src` namespace could), while the root `helpers.py` defines `audit` and re-exports `reserve_stock` from `src/`. Neither may answer for the `src.` spelling, directly or through the re-export (review, P4).",
   "root": ".repo",
   "nodes": [
     {"id": "py:stock", "kind": "Module"},
@@ -9,6 +9,8 @@
     {"id": "py:shop.pricing", "kind": "Module"},
     {"id": "py:shop.catalog", "kind": "Module"},
     {"id": "py:tests.test_orders", "kind": "Module"},
+    {"id": "py:helpers", "kind": "Module"},
+    {"id": "py:scripts.report", "kind": "Module"},
 
     {"id": "py:stock.Store", "kind": "Type"},
     {"id": "py:stock.Store.save", "kind": "Function"},
@@ -17,13 +19,18 @@
     {"id": "py:orders.persist", "kind": "Function"},
     {"id": "py:shop.pricing.price", "kind": "Function"},
     {"id": "py:shop.catalog.quote", "kind": "Function"},
-    {"id": "py:tests.test_orders.test_checkout_caps_at_available", "kind": "Function"}
+    {"id": "py:tests.test_orders.test_checkout_caps_at_available", "kind": "Function"},
+    {"id": "py:helpers.audit", "kind": "Function"},
+    {"id": "py:scripts.report.run", "kind": "Function"}
   ],
   "edges": [
     {"src": "py:orders", "dst": "py:stock.Store", "kind": "IMPORTS"},
     {"src": "py:orders", "dst": "py:stock.reserve_stock", "kind": "IMPORTS"},
     {"src": "py:shop.catalog", "dst": "py:shop.pricing.price", "kind": "IMPORTS"},
     {"src": "py:tests.test_orders", "dst": "py:orders.checkout", "kind": "IMPORTS"},
+    {"src": "py:helpers", "dst": "py:stock.reserve_stock", "kind": "IMPORTS"},
+    {"src": "py:scripts.report", "dst": "py:src.helpers.audit", "kind": "IMPORTS"},
+    {"src": "py:scripts.report", "dst": "py:src.helpers.reserve_stock", "kind": "IMPORTS"},
 
     {"src": "py:stock", "dst": "py:stock.Store", "kind": "CONTAINS"},
     {"src": "py:stock.Store", "dst": "py:stock.Store.save", "kind": "CONTAINS"},
@@ -33,11 +40,16 @@
     {"src": "py:shop.pricing", "dst": "py:shop.pricing.price", "kind": "CONTAINS"},
     {"src": "py:shop.catalog", "dst": "py:shop.catalog.quote", "kind": "CONTAINS"},
     {"src": "py:tests.test_orders", "dst": "py:tests.test_orders.test_checkout_caps_at_available", "kind": "CONTAINS"},
+    {"src": "py:helpers", "dst": "py:helpers.audit", "kind": "CONTAINS"},
+    {"src": "py:scripts.report", "dst": "py:scripts.report.run", "kind": "CONTAINS"},
 
     {"src": "py:orders.checkout", "dst": "py:stock.reserve_stock", "kind": "CALLS"},
     {"src": "py:orders.persist", "dst": "py:stock.Store.save", "kind": "CALLS"},
     {"src": "py:shop.catalog.quote", "dst": "py:shop.pricing.price", "kind": "CALLS"},
-    {"src": "py:tests.test_orders.test_checkout_caps_at_available", "dst": "py:orders.checkout", "kind": "CALLS"}
+    {"src": "py:tests.test_orders.test_checkout_caps_at_available", "dst": "py:orders.checkout", "kind": "CALLS"},
+    {"src": "py:helpers.audit", "dst": "py:stock.reserve_stock", "kind": "CALLS"},
+    {"src": "py:scripts.report.run", "dst": "py:src.helpers.audit", "kind": "CALLS"},
+    {"src": "py:scripts.report.run", "dst": "py:src.helpers.reserve_stock", "kind": "CALLS"}
   ],
   "refusals": [
     {"edge": {"src": "py:orders.checkout", "dst": "py:src.stock.reserve_stock", "kind": "CALLS"},
@@ -45,15 +57,27 @@
     {"edge": {"src": "py:orders", "dst": "py:src.stock.reserve_stock", "kind": "IMPORTS"},
      "why": "PREDICTED BEFORE SCORING. The same placeholder, reached by the import."},
     {"edge": {"src": "py:shop.catalog.quote", "dst": "py:src.shop.pricing.price", "kind": "CALLS"},
-     "why": "PREDICTED BEFORE SCORING. The sub-package spelling of the same placeholder."},
+     "why": "PREDICTED BEFORE SCORING. The same kind of placeholder, spelled through a sub-package."},
     {"edge": {"src": "py:tests.test_orders.test_checkout_caps_at_available", "dst": "py:src.orders.checkout", "kind": "CALLS"},
-     "why": "PREDICTED BEFORE SCORING. A test outside `src/` importing through it."}
+     "why": "PREDICTED BEFORE SCORING. A test outside `src/` importing through it."},
+    {"edge": {"src": "py:orders", "dst": "py:src.stock.Store", "kind": "IMPORTS"},
+     "why": "PREDICTED BEFORE SCORING (review, P4). The pre-fix import of the class; the old graph emitted it, and only the call refusals above were listed."},
+    {"edge": {"src": "py:shop.catalog", "dst": "py:src.shop.pricing.price", "kind": "IMPORTS"},
+     "why": "PREDICTED BEFORE SCORING (review, P4). The pre-fix sub-package import."},
+    {"edge": {"src": "py:tests.test_orders", "dst": "py:src.orders.checkout", "kind": "IMPORTS"},
+     "why": "PREDICTED BEFORE SCORING (review, P4). The pre-fix import from the test outside `src/`."},
+    {"edge": {"src": "py:scripts.report.run", "dst": "py:helpers.audit", "kind": "CALLS"},
+     "why": "PREDICTED BEFORE SCORING (review, P4). The namesake join: `src.helpers` stripped to the root `helpers.py`, which is a different module."},
+    {"edge": {"src": "py:scripts.report.run", "dst": "py:stock.reserve_stock", "kind": "CALLS"},
+     "why": "PREDICTED BEFORE SCORING (review, P4). The join through the root module's re-export: the answer lands under `src/`, but the module the stripped name enters is the root `helpers.py`. The first guard checked only where the answer landed, and emitted this."},
+    {"edge": {"src": "py:scripts.report", "dst": "py:stock.reserve_stock", "kind": "IMPORTS"},
+     "why": "PREDICTED BEFORE SCORING (review, P4). The same wrong join, reached by the import."}
   ],
   "known_gaps": [],
   "false_positives": [],
   "excluded": [
-    "The guard's decoys (a `src.` import naming nothing under `src/`, and a root-level namesake it must not join) need an import that resolves to nothing, which is not valid code for a corpus fixture; they are pinned in tests/pkg/test_python_reexport.py instead.",
-    "`assert` and `min` are builtins and produce no edge (see python/plain)."
+    "The decoy's two `src.helpers` targets are labelled against the name the source wrote, as an external placeholder (compare `py:fastapi.APIRouter` in python/decorated). A package `src/` and the strip-once rule are pinned in tests/pkg/test_python_reexport.py, since each needs a layout this case does not have.",
+    "`assert` is a statement and `min` a builtin; neither produces an edge (see python/plain)."
   ],
   "open_questions": []
 }
