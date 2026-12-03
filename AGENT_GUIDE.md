@@ -709,7 +709,7 @@ user sees what would be built before the money is spent. Parameters:
 | `intent_id` | Which derived intent to build (default: the first one). |
 | `repo` | Git URL or `owner/repo` to branch from. Omit for a throwaway scratch repo (pure demo). |
 | `layout` | `new` = **greenfield** (scaffold a fresh structure), `existing` = **brownfield** (follow the repo), `auto` = scaffold only if the repo is empty. |
-| `language` | `auto` (detect) or `python` / `java` / `typescript` / `csharp` / `c` / `cpp` / `go` / `php` / `perl` / `sql`. |
+| `language` | `auto` (detect) or `python` / `java` / `kotlin` / `typescript` / `csharp` / `c` / `cpp` / `go` / `rust` / `php` / `perl` / `ruby` / `sql`. |
 | `package_name` | Override the scaffold package name (greenfield). |
 | `live` | `false` (default) = local branch + diff, no external writes. `true` = real Jira + push + PR. |
 | `confirm` | Must be `true` alongside `live=true` — the explicit authorization for writes. |
@@ -991,6 +991,7 @@ the toolchain listed below; the installed grammar fix remains a release gate.
 | Kotlin | a JDK + **Gradle** — a committed `./gradlew` is enough, since it downloads the version the project pins; no Kotlin install is needed, as `kotlin("jvm")` brings the compiler |
 | Kotlin (Android) | the above **plus an Android SDK** (`ANDROID_HOME`). Unit tests only — no emulator and no device, ever |
 | Perl | **perl** + **prove**; **cpanm** optional for `cpanfile` dependencies |
+| Ruby | **ruby** 3.1 or later first on PATH, plus **Bundler** when a `Gemfile` exists — missing gems install into the run's worktree, never the machine. Plain Ruby only: a Rails application is refused |
 | SQL | nothing extra — schema, queries, stored procedures, ordered-migration folding |
 
 Comprehension front-ends beyond Python install as extras — one at a time
@@ -1014,6 +1015,12 @@ Perl codegen uses `perl -c` followed by owning tests and the whole `prove` suite
 Nested suites run recursively; `cpanm` is optional and its absence is logged.
 A repository with `.perlcriticrc` additionally requires `Perl::Critic` for preflight.
 See [Perl code generation](USER_GUIDE.md#perl-code-generation).
+
+Ruby codegen follows the repository: RSpec or Minitest, and placement by its loading style —
+the path Zeitwerk expects with no `require`, or `lib/<gem>/` required from the entry file.
+Changed files pass `ruby -wc` (and RuboCop when the repository configures it), then the
+owning tests and the whole suite run. A gem's explicit file list (`Manifest.txt`, a literal
+gemspec `files`) gains the new files. See [Ruby code generation](USER_GUIDE.md#ruby-code-generation).
 
 For measured graph precision and recall, see [BENCHMARK.md](BENCHMARK.md) or run
 `orchestrator pkg accuracy` for the current numbers.

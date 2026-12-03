@@ -6,6 +6,19 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## Unreleased
 
+### Added
+
+- **Ruby code generation: `sdlc feature --language ruby` for plain Ruby ([SSPN-460](https://fibonacci-solutions.atlassian.net/browse/SSPN-460): [SSPN-461](https://fibonacci-solutions.atlassian.net/browse/SSPN-461)–[SSPN-466](https://fibonacci-solutions.atlassian.net/browse/SSPN-466)).** Ruby is now written as well as read. See [Ruby code generation](USER_GUIDE.md#ruby-code-generation).
+  - **Which Ruby.** The `ruby` first on PATH, 3.1 or later. An older one, such as the macOS system Ruby 2.6, stops the run with the version found and a PATH hint. `bundle` is needed only when the repository has a `Gemfile`.
+  - **Greenfield** is a Minitest project: `lib/<name>.rb` with `lib/<name>/`, `test/test_helper.rb`, a `Rakefile`, a `Gemfile`, `.ruby-version`, and no gemspec. Minitest and rake ship with Ruby, so it installs nothing and needs no network; its `Gemfile.lock` is resolved from the installed gems (`bundle lock --local`) and committed.
+  - **Brownfield follows the repository.** `spec/` with `.rspec` is RSpec, `test/` is Minitest. A Zeitwerk gem gets each new constant at the path Zeitwerk expects and no `require`; a classic gem gets the file under `lib/<gem>/`, nested in its top module and required from the entry file. Tests mirror the source path or follow the repository's own naming.
+  - **Gems stay in the run's worktree.** `bundle check` first; otherwise `bundle install` into `vendor/bundle`, set through the environment and kept out of the diff. A failed install stops with Bundler's output. A tracked `Gemfile.lock` that Bundler rewrote is restored unless the change edits the `Gemfile`.
+  - **Checks.** `ruby -wc` on every changed file; RuboCop only where the repository has a `.rubocop.yml` and RuboCop in its bundle; then the owning tests and the whole suite. A run that reports no examples fails.
+  - **A gem's explicit file list gains the new files (B209, [SSPN-472](https://fibonacci-solutions.atlassian.net/browse/SSPN-472)).** A tracked Hoe `Manifest.txt`, or a gemspec `files = [ "..." ]` of plain strings, gets each new file in sorted position and in the list's own style, so `gem build` ships it. Found in the Minitest live proof, where the checkout's tests passed but the built gem raised `LoadError` on `require`.
+  - **Refused: a Rails application.** Its tests need a database Spine does not provision. Full Rails is a separate, gated phase. Native extensions are not supported.
+  - **Live-proven** with a real model on three targets, each independently re-run from a clean clone: a greenfield Minitest project (22 runs), an RSpec/Zeitwerk gem (423 examples, 28 new) and a Minitest/classic gem (184 runs, 20 new, and its built gem loads).
+  - **Known limit (B208, [SSPN-471](https://fibonacci-solutions.atlassian.net/browse/SSPN-471)):** the review step never sees the test run, so a criterion like "the suite is green" comes back uncertain and can drive unrequested revisions. Write criteria as statements about the code.
+
 ## 3.75.0 — 2026-12-02
 
 ### Added

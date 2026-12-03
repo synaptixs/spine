@@ -296,8 +296,8 @@ is: `orchestrator understand .` → commit `episteme/`, then re-run whenever the
 > [support contract](docs/evals/clang-semantic-release-readiness.md#support-contract)
 > and [five-repository evaluation](docs/evals/clang-semantic-step3b.md).
 > Python needs no parser extra. SQL uses SQLite by default; `[sql-postgres]` adds
-> Docker-backed Postgres validation. See the dedicated [PHP](#php-code-generation)
-> and [Perl](#perl-code-generation) sections below for brownfield behavior.
+> Docker-backed Postgres validation. See the dedicated [PHP](#php-code-generation),
+> [Perl](#perl-code-generation) and [Ruby](#ruby-code-generation) sections below for brownfield behavior.
 
 ### Working with existing repos (brownfield) — and how knowledge grows
 
@@ -996,6 +996,57 @@ critic is never required. Temporal activities retain the worker's injected prefl
 `.proverc` include paths and `dist.ini` PERL5LIB settings inform syntax checks. XS builds stop
 with an unsupported-build message. Real model validation is tracked separately in the
 [Perl codegen roadmap](docs/specs/perl-codegen-roadmap.md).
+
+### Ruby code generation
+
+Use `orchestrator sdlc feature --source file://./requirements.md --language ruby --safe`.
+Put a `ruby` of version 3.1 or later first on PATH, plus `bundle` when the repository has a
+`Gemfile`; the `[ruby]` extra adds grounding. An older `ruby` — the macOS system Ruby is 2.6 —
+stops the run with the version it found and a PATH hint. Version managers (rbenv, asdf, mise)
+are your shell's job: Spine runs whichever `ruby` PATH names.
+
+**Plain Ruby only.** A Rails application (`config/application.rb` declaring
+`Rails::Application`, or a `spec/rails_helper.rb` suite) is refused before anything runs: its
+tests need a database Spine does not provision. Native extensions are not supported.
+
+Greenfield scaffolds `lib/<name>.rb` with `lib/<name>/`, `test/test_helper.rb` and a first test,
+a `Rakefile`, a `Gemfile` (minitest, rake), `.ruby-version` and a README — no gemspec. Use
+`--package-name OrderTotals` to name the top-level constant. Minitest and rake ship with Ruby,
+so a greenfield run installs nothing and needs no network: its `Gemfile.lock` is resolved from
+the gems already installed (`bundle lock --local`) and committed with the change. Run
+`bundle lock --update` afterwards if you want the newest versions instead.
+
+Existing projects keep their test framework — `spec/` with `.rspec` is RSpec
+(`bundle exec rspec`), `test/` is Minitest — and their loading style decides placement:
+
+- **Zeitwerk** (`Zeitwerk::Loader.for_gem`): a new constant goes at the path Zeitwerk expects
+  (`Shop::OrderRefund` in `lib/shop/order_refund.rb`) and no `require` is added anywhere.
+- **Classic `require`**: a new file goes under `lib/<gem>/`, nested in the gem's top module,
+  and is required from the entry file beside its existing requires.
+
+Tests mirror the source path, or follow the repository's own naming (`test_<name>.rb`).
+When the gem lists its files explicitly — a tracked Hoe `Manifest.txt`, or a gemspec
+`files = [ "..." ]` of plain strings — Spine adds each new file to the list, sorted and in the
+list's own style, so the built gem ships it. Globs and `git ls-files` need nothing; a literal
+list Spine cannot parse is named in the test output for you to update.
+
+Gems come from the machine when `bundle check` is satisfied; otherwise `bundle install` runs
+into the run's own worktree (`vendor/bundle`, set through the environment — no `.bundle/config`
+is written, and the bundle is kept out of the diff). A failed install stops the run with
+Bundler's output. A tracked `Gemfile.lock` that Bundler rewrote is restored unless the change
+edits the `Gemfile`.
+
+Before testing, every changed `.rb` file passes `ruby -wc`; RuboCop runs on the changed files
+only when the repository has a `.rubocop.yml` **and** RuboCop in its bundle. The runner then
+runs the tests that own the change and the whole suite — `bundle exec rspec`, or Minitest per
+file with `ruby -Ilib -Itest` and the whole suite through `rake test` when the `Rakefile`
+defines it. A run that reports no examples fails.
+
+Write acceptance criteria as statements about the code — "`parse(x)` returns `y`", "the class
+lives in `lib/shop/refund.rb`" — not "the suite is green". The review step judges the change's
+code against the criteria and never sees the test run, so it cannot confirm a criterion about
+tests (B208, [SSPN-471](https://fibonacci-solutions.atlassian.net/browse/SSPN-471)); Spine's
+own test stage already refuses a red suite.
 
 ### PHP code generation
 
