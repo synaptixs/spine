@@ -66,6 +66,12 @@ _SEED: tuple[Capability, ...] = (
         CapabilitySelector(languages=frozenset({"perl"}), task_types=frozenset({"feature"})),
     ),
     Capability(
+        "ruby-conventions",
+        CapabilityKind.SKILL,
+        "Match the repo's Ruby loading style, test framework and style",
+        CapabilitySelector(languages=frozenset({"ruby"}), task_types=frozenset({"feature"})),
+    ),
+    Capability(
         "go-conventions",
         CapabilityKind.SKILL,
         "Match the repo's Go conventions",

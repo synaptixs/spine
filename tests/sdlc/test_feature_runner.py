@@ -2052,6 +2052,14 @@ async def test_perl_missing_toolchain_hint(monkeypatch: pytest.MonkeyPatch, tmp_
     assert exc.value.code == 2
 
 
+async def test_ruby_missing_toolchain_hint(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _install_pipeline(monkeypatch, tmp_path, runner=_PassingRunner)
+    monkeypatch.setattr("orchestrator.sdlc.testenv.ruby_toolchain_available", lambda: False)
+    with pytest.raises(FeatureRunError, match="needs `ruby`") as exc:
+        await run_feature("file://./spec.md", language="ruby")
+    assert exc.value.code == 2
+
+
 # ---- what a test can exercise (CB-686 / CB-760: the scaffold files failed every greenfield run) --
 
 

@@ -387,6 +387,45 @@ def perl_guidance(layout: TargetLayout) -> str:
     )
 
 
+def ruby_guidance(layout: TargetLayout) -> str:
+    """Placement by constant (ruby-codegen D8) and the repository's own framework (D3)."""
+    from orchestrator.sdlc.ruby import module_path
+
+    name = layout.package_name
+    root_path = f"{layout.source_dir}/{module_path(name)}"
+    if layout.framework == "zeitwerk":
+        loading = (
+            f"- This project loads code with Zeitwerk: put each new constant at the path its name maps "
+            f"to (`{name}::OrderRefund` in `{root_path}/order_refund.rb`) and add no `require` for "
+            "project files -- Zeitwerk finds them by path, and a stray require breaks its reloading.\n"
+        )
+    else:
+        loading = (
+            f"- Classic loading: put new files under `{root_path}/`, nested in `module "
+            f"{name.replace('::', '; module ')}`, and `require` each new file from the entry file "
+            f"`{root_path}.rb` the way its existing requires do.\n"
+        )
+    if layout.test_library == "rspec":
+        testing = (
+            f"- Tests are RSpec: `{layout.tests_dir}/<path>_spec.rb` mirroring the source path, run "
+            "with `bundle exec rspec` (the owning spec, then the whole suite).\n"
+        )
+    else:
+        testing = (
+            f"- Tests are Minitest: `{layout.tests_dir}/<path>_test.rb` (or the observed "
+            "`test_<name>.rb`) as `Minitest::Test` subclasses, run with `ruby -Ilib -Itest` "
+            "(the owning test, then the whole suite).\n"
+        )
+    return (
+        "PROJECT LAYOUT (authoritative):\n"
+        f"- Ruby project; top-level constant `{name}`. Sources belong under `{layout.source_dir}/`.\n"
+        + loading
+        + testing
+        + "- Plain Ruby: no Rails, no native extensions. Declare a new gem in the Gemfile; preserve "
+        "the gemspec, Rakefile and Gemfile.lock.\n\n"
+    )
+
+
 def python_guidance(layout: TargetLayout) -> str:
     if layout.framework == "aws-sam":
         return _sam_guidance(layout)

@@ -465,6 +465,56 @@ def perl_convention_block(root: Path, layout: TargetLayout | None) -> str:
     )
 
 
+def ruby_convention_block(root: Path, layout: TargetLayout | None) -> str:
+    """Read the project's Ruby conventions (ruby-codegen D10), with bounded examples.
+
+    Each item is observed, never imposed: the magic comment when most files carry it, the test
+    framework in use, RuboCop only with a ``.rubocop.yml``, Sorbet or RBS only when present.
+    """
+    from orchestrator.core.prompt_safety import fence_untrusted
+    from orchestrator.sdlc import ruby
+
+    source = root / (layout.source_dir if layout is not None else "lib")
+    framework = (
+        layout.test_library if layout is not None and layout.test_library else ruby.test_framework(root)
+    )
+    sources = list(ruby.ruby_files(source))
+    tests = ruby.test_files(root, framework)
+    sampled = [*sources[:40], *tests[:20]]
+    frozen = sum(
+        1
+        for file in sampled
+        if "frozen_string_literal: true" in file.read_text(encoding="utf-8", errors="replace")[:400]
+    )
+    notes = [
+        "`# frozen_string_literal: true` at the top of every file"
+        if sampled and frozen * 2 > len(sampled)
+        else "no frozen_string_literal magic comment (the project does not use it)",
+        "tests: RSpec (`describe`/`it`, `expect(...).to`)"
+        if framework == "rspec"
+        else "tests: Minitest (`Minitest::Test`, `assert_equal`)",
+    ]
+    if (root / ".rubocop.yml").is_file():
+        notes.append("RuboCop is configured (`.rubocop.yml`): follow its style")
+    if (root / "sorbet").is_dir() or any(
+        "# typed:" in f.read_text(encoding="utf-8", errors="replace")[:200] for f in sources[:20]
+    ):
+        notes.append("Sorbet signatures are in use: add `sig` blocks to new public methods")
+    if (root / "sig").is_dir():
+        notes.append("RBS signatures live in `sig/`: add one for each new public constant")
+    picked = [*sources[:3], *tests[:3]]
+    examples = "\n".join(
+        fence_untrusted(
+            f.relative_to(root).as_posix(), f.read_text(encoding="utf-8", errors="replace")[:1800]
+        )
+        for f in picked
+    )
+    return (
+        "RUBY CONVENTIONS: " + "; ".join(notes) + ". Two-space indentation, snake_case methods, "
+        "CamelCase constants; keep neighbouring files' style.\n" + examples
+    )
+
+
 def php_convention_block(root: Path, layout: TargetLayout) -> str:
     """Bounded source and test examples, retaining legacy naming/import evidence."""
     from orchestrator.core.prompt_safety import fence_untrusted

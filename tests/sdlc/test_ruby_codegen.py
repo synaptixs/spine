@@ -1,0 +1,559 @@
+"""Ruby codegen machinery without a real Ruby: registration, layout, scaffold, detection, refusals.
+
+The real-tool proofs (green, red, missing toolchain, idempotent scaffold) are in
+``test_ruby_integration.py``; everything here runs on any machine.
+"""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from orchestrator.sdlc import ruby
+from orchestrator.sdlc.layout import resolve_layout
+from orchestrator.sdlc.process import exec_capture
+from orchestrator.sdlc.scaffold import scaffold
+from orchestrator.sdlc.toolchains import TOOLCHAINS, get_toolchain
+
+
+def _write(root: Path, files: dict[str, str]) -> None:
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def _git(root: Path, *args: str) -> str:
+    done = subprocess.run(
+        ["git", "-C", str(root), "-c", "user.name=T", "-c", "user.email=t@example.invalid", *args],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    return done.stdout
+
+
+def _commit_all(root: Path) -> None:
+    _git(root, "init", "-q")
+    _git(root, "add", "-A")
+    _git(root, "commit", "-qm", "fixture")
+
+
+_ZEITWERK_GEM = {
+    "acme-widgets.gemspec": "Gem::Specification.new { |s| s.name = 'acme-widgets' }\n",
+    "Gemfile": "source 'https://rubygems.org'\ngemspec\ngem 'rspec'\n",
+    ".rspec": "--require spec_helper\n",
+    "lib/acme/widgets.rb": (
+        "# frozen_string_literal: true\n\nrequire 'zeitwerk'\n\nmodule Acme\n  module Widgets\n"
+        "    loader = Zeitwerk::Loader.new\n    loader.push_dir(File.join(__dir__, '..'))\n"
+        "    loader.setup\n  end\nend\n"
+    ),
+    "lib/acme/widgets/gear.rb": (
+        "# frozen_string_literal: true\n\n"
+        "module Acme\n  module Widgets\n    class Gear\n    end\n  end\nend\n"
+    ),
+    "spec/spec_helper.rb": "require 'acme/widgets'\n",
+    "spec/acme/widgets/gear_spec.rb": (
+        "RSpec.describe Acme::Widgets::Gear do\n  it { expect(1).to eq 1 }\nend\n"
+    ),
+}
+
+_CLASSIC_GEM = {
+    "parcel-labels.gemspec": "Gem::Specification.new { |s| s.name = 'parcel-labels' }\n",
+    "Gemfile": "source 'https://rubygems.org'\ngemspec\n",
+    "Rakefile": "require 'rake/testtask'\nRake::TestTask.new(:test) { |t| t.libs << 'test' }\n",
+    "lib/parcel/labels.rb": "module PARCEL\n  class Labels\n  end\nend\n\nrequire 'parcel/labels/printer'\n",
+    "lib/parcel/labels/printer.rb": "module PARCEL\n  class Labels\n    class Printer\n    end\n  end\nend\n",
+    "test/minitest_helper.rb": "require 'minitest/autorun'\nrequire 'parcel/labels'\n",
+    "test/test_printer.rb": (
+        "require 'minitest_helper'\nclass TestPrinter < Minitest::Test\n  def test_x; assert true; end\nend\n"
+    ),
+}
+
+
+# ---- registration (D16) ---------------------------------------------------------------------------
+
+
+def test_ruby_is_a_registered_codegen_language() -> None:
+    from orchestrator.sdlc.feature_runner import SUPPORTED_LANGUAGES
+
+    assert "ruby" in TOOLCHAINS and "ruby" in SUPPORTED_LANGUAGES
+    toolchain = get_toolchain("ruby")
+    assert toolchain.source_ext == "rb"
+    assert toolchain.auto_priority == 8  # D14: after Perl's 7
+    assert toolchain.module_name("Admin::OrderRefund") == "admin/order_refund"
+
+
+@pytest.mark.parametrize("constant", ["Cart", "Admin::OrderRefund", "Acme::Widgets::GearBox", "Html5Parser"])
+def test_constant_to_path_inverts_zeitwerk(constant: str) -> None:
+    """D8: the new constant → path mapping agrees with the extractor's path → constant."""
+    from orchestrator.pkg.ruby_extractor import zeitwerk_constant
+
+    assert zeitwerk_constant(f"lib/{ruby.module_path(constant)}.rb") == constant
+
+
+@pytest.mark.parametrize("bad", ["cart", "Admin::", "Foo Bar", "../Evil", "Admin::order"])
+def test_constant_names_are_validated(bad: str) -> None:
+    with pytest.raises(ValueError, match="Ruby constant"):
+        ruby.constant_name(bad)
+
+
+# ---- detection (D3, D8) ---------------------------------------------------------------------------
+
+
+def test_framework_follows_the_repository(tmp_path: Path) -> None:
+    assert ruby.test_framework(tmp_path) == "minitest"  # greenfield default (D3)
+    _write(tmp_path, {"test/test_a.rb": ""})
+    assert ruby.test_framework(tmp_path) == "minitest"
+    (tmp_path / ".rspec").write_text("--require spec_helper\n")
+    assert ruby.test_framework(tmp_path) == "rspec"
+    other = tmp_path / "other"
+    _write(other, {"spec/a_spec.rb": ""})
+    assert ruby.test_framework(other) == "rspec"
+
+
+@pytest.mark.parametrize(
+    ("entry", "style"),
+    [
+        ("loader = Zeitwerk::Loader.for_gem\nloader.setup\nmodule Acme; end\n", "zeitwerk"),
+        ("module Acme\n  loader = Zeitwerk::Loader.new\nend\n", "zeitwerk"),
+        ("require 'acme/part'\nmodule Acme; end\n", "classic"),
+    ],
+)
+def test_loading_style_reads_the_entry_file(tmp_path: Path, entry: str, style: str) -> None:
+    _write(tmp_path, {"acme.gemspec": "", "lib/acme.rb": entry})
+    assert ruby.loading_style(tmp_path) == style
+
+
+def test_a_zeitwerk_mention_outside_the_entry_file_does_not_count(tmp_path: Path) -> None:
+    """The entry file decides (§12): a comment in a deep file is not the gem's loader."""
+    _write(
+        tmp_path,
+        {
+            "acme.gemspec": "",
+            "lib/acme.rb": "module Acme; end\n",
+            "lib/acme/x.rb": "# Zeitwerk::Loader.new\n",
+        },
+    )
+    assert ruby.loading_style(tmp_path) == "classic"
+
+
+def test_entry_file_and_top_constant(tmp_path: Path) -> None:
+    _write(tmp_path, _CLASSIC_GEM)
+    assert ruby.entry_file(tmp_path) == tmp_path / "lib/parcel/labels.rb"
+    # Read from the declarations, not camelized from the path: `PARCEL`, not `Parcel`.
+    assert ruby.top_constant(tmp_path) == "PARCEL::Labels"
+
+
+def test_entry_file_without_a_gemspec_follows_a_single_directory_chain(tmp_path: Path) -> None:
+    _write(
+        tmp_path,
+        {
+            "lib/acme/widgets.rb": "module Acme\n  module Widgets\n  end\nend\n",
+            "lib/acme/widgets/gear.rb": "",
+        },
+    )
+    assert ruby.entry_file(tmp_path) == tmp_path / "lib/acme/widgets.rb"
+    assert ruby.top_constant(tmp_path) == "Acme::Widgets"
+    _write(tmp_path, {"lib/acme/other.rb": ""})
+    assert ruby.entry_file(tmp_path) is None  # two candidates: no answer, not a guess
+
+
+def test_rails_application_is_recognised(tmp_path: Path) -> None:
+    assert not ruby.is_rails_app(tmp_path)
+    _write(
+        tmp_path,
+        {"config/application.rb": "module Shop\n  class Application < Rails::Application\n  end\nend\n"},
+    )
+    assert ruby.is_rails_app(tmp_path)
+
+
+# ---- layout (D8, D9) ------------------------------------------------------------------------------
+
+
+def test_greenfield_layout(tmp_path: Path) -> None:
+    layout = resolve_layout(tmp_path, mode="auto", language="ruby", repo="https://x/order-service.git")
+    assert (layout.package_name, layout.source_dir, layout.tests_dir, layout.mode) == (
+        "OrderService",
+        "lib",
+        "test",
+        "new",
+    )
+    assert layout.test_library == "minitest" and layout.framework == "classic"
+    assert layout.module_rel_path("OrderService::Refund") == "lib/order_service/refund.rb"
+
+
+def test_brownfield_zeitwerk_rspec_gem(tmp_path: Path) -> None:
+    _write(tmp_path, _ZEITWERK_GEM)
+    layout = resolve_layout(tmp_path, mode="auto", language="ruby")
+    assert (layout.package_name, layout.source_dir, layout.tests_dir, layout.mode) == (
+        "Acme::Widgets",
+        "lib",
+        "spec",
+        "existing",
+    )
+    assert layout.test_library == "rspec" and layout.framework == "zeitwerk"
+
+
+def test_brownfield_classic_minitest_gem(tmp_path: Path) -> None:
+    _write(tmp_path, _CLASSIC_GEM)
+    layout = resolve_layout(tmp_path, mode="existing", language="ruby")
+    assert (layout.package_name, layout.tests_dir, layout.test_library, layout.framework) == (
+        "PARCEL::Labels",
+        "test",
+        "minitest",
+        "classic",
+    )
+
+
+def test_existing_mode_without_a_ruby_project_refuses(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="No Ruby project found"):
+        resolve_layout(tmp_path, mode="existing", language="ruby")
+
+
+def test_auto_layout_refuses_to_scaffold_beside_loose_ruby() -> None:
+    from orchestrator.sdlc.layout import LOOKED_FOR, SOURCE_SUFFIXES_BY_LANGUAGE
+
+    assert SOURCE_SUFFIXES_BY_LANGUAGE["ruby"] == frozenset({".rb"})
+    assert "Gemfile" in LOOKED_FOR["ruby"]
+
+
+# ---- guidance, conventions, prompts ---------------------------------------------------------------
+
+
+def test_guidance_names_placement_per_loading_style(tmp_path: Path) -> None:
+    from orchestrator.sdlc.language_guidance import ruby_guidance
+
+    _write(tmp_path, _ZEITWERK_GEM)
+    zeitwerk = ruby_guidance(resolve_layout(tmp_path, mode="existing", language="ruby"))
+    assert "Zeitwerk" in zeitwerk and "no `require`" in zeitwerk and "RSpec" in zeitwerk
+    classic_root = tmp_path / "classic"
+    _write(classic_root, _CLASSIC_GEM)
+    classic = ruby_guidance(resolve_layout(classic_root, mode="existing", language="ruby"))
+    assert "require" in classic and "Minitest" in classic and "PARCEL::Labels" in classic
+
+
+def test_conventions_observe_the_repository(tmp_path: Path) -> None:
+    _write(tmp_path, _ZEITWERK_GEM)
+    block = get_toolchain("ruby").conventions(
+        tmp_path, resolve_layout(tmp_path, mode="existing", language="ruby")
+    )
+    assert block.startswith("RUBY CONVENTIONS:")
+    assert "frozen_string_literal: true" in block and "RSpec" in block
+    assert "lib/acme/widgets/gear.rb" in block  # a bounded, fenced example
+
+
+def test_prompts_exist_for_every_phase() -> None:
+    prompts = get_toolchain("ruby").prompts
+    for phase in ("implement", "tests", "refine"):
+        assert "Ruby" in prompts.text(phase)
+
+
+def test_ruby_conventions_skill_is_selectable() -> None:
+    from orchestrator.catalog.catalog import CapabilityCatalog
+    from orchestrator.catalog.skills import NATIVE_SKILLS
+
+    capability = CapabilityCatalog.from_sources().get("ruby-conventions")
+    assert capability is not None and "ruby" in (capability.selector.languages or frozenset())
+    assert any(skill.id == "ruby-conventions" and skill.guidance.strip() for skill in NATIVE_SKILLS)
+
+
+# ---- scaffold (D9) --------------------------------------------------------------------------------
+
+
+def test_scaffold_writes_d9s_set_and_is_idempotent(tmp_path: Path) -> None:
+    layout = resolve_layout(tmp_path, mode="new", language="ruby", package_name="OrderService")
+    created = scaffold(tmp_path, layout)
+    assert {
+        "lib/order_service.rb",
+        "test/test_helper.rb",
+        "test/order_service_test.rb",
+        "Rakefile",
+        "Gemfile",
+        "README.md",
+        ".gitignore",
+    } <= set(created)
+    assert not any(name.endswith(".gemspec") for name in created)
+    assert "module OrderService" in (tmp_path / "lib/order_service.rb").read_text()
+    assert "/vendor/bundle/" in (tmp_path / ".gitignore").read_text()
+    assert scaffold(tmp_path, layout) == []
+
+
+# ---- toolchain refusals (D2, D4) ------------------------------------------------------------------
+
+
+def test_version_floor_refuses_with_the_version_found(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (2, 6, 10))
+    message = ruby.version_error()
+    assert message is not None and "2.6.10" in message and "3.1" in message and "PATH" in message
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": None)
+    assert "needs `ruby`" in (ruby.version_error() or "")
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 1, 0))
+    assert ruby.version_error() is None
+
+
+def test_project_error_refuses_a_rails_application(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from orchestrator.sdlc.testenv import ruby_project_error
+
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
+    _write(tmp_path, {"config/application.rb": "class App < Rails::Application\nend\n", "Gemfile": ""})
+    layout = resolve_layout(tmp_path, mode="new", language="ruby", package_name="App")
+    message = ruby_project_error(tmp_path, layout)
+    assert message is not None and "Rails" in message and "database" in message
+
+
+def test_project_error_needs_bundler_only_with_a_gemfile(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from orchestrator.sdlc.testenv import ruby_project_error
+
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    monkeypatch.setattr("shutil.which", lambda name: None if name == "bundle" else f"/usr/bin/{name}")
+    layout = resolve_layout(tmp_path, mode="new", language="ruby", package_name="App")
+    assert ruby_project_error(tmp_path, layout) is None
+    (tmp_path / "Gemfile").write_text("source 'https://rubygems.org'\n")
+    assert "bundle" in (ruby_project_error(tmp_path, layout) or "")
+
+
+# ---- the diff stays the feature (D6) --------------------------------------------------------------
+
+
+def test_tracked_lockfile_churn_is_restored(tmp_path: Path) -> None:
+    _write(tmp_path, {"Gemfile": "gem 'rake'\n", "Gemfile.lock": "GEM\n  specs:\n"})
+    _commit_all(tmp_path)
+    (tmp_path / "Gemfile.lock").write_text("GEM\n  specs:\nPLATFORMS\n  arm64-darwin\n")
+    assert ruby.restore_lockfile(tmp_path) is True
+    assert (tmp_path / "Gemfile.lock").read_text() == "GEM\n  specs:\n"
+
+
+def test_lockfile_kept_when_the_feature_adds_a_gem(tmp_path: Path) -> None:
+    _write(tmp_path, {"Gemfile": "gem 'rake'\n", "Gemfile.lock": "GEM\n"})
+    _commit_all(tmp_path)
+    (tmp_path / "Gemfile").write_text("gem 'rake'\ngem 'money'\n")
+    (tmp_path / "Gemfile.lock").write_text("GEM\n  money\n")
+    assert ruby.restore_lockfile(tmp_path) is False
+    assert "money" in (tmp_path / "Gemfile.lock").read_text()
+
+
+def test_untracked_lockfile_is_left_alone(tmp_path: Path) -> None:
+    _write(tmp_path, {"Gemfile": "gem 'rake'\n", ".gitignore": "/Gemfile.lock\n"})
+    _commit_all(tmp_path)
+    (tmp_path / "Gemfile.lock").write_text("GEM\n")
+    assert ruby.restore_lockfile(tmp_path) is False
+    assert (tmp_path / "Gemfile.lock").exists()
+
+
+def test_vendored_gems_are_excluded_from_the_diff(tmp_path: Path) -> None:
+    _write(tmp_path, {"Gemfile": "", "lib/a.rb": ""})
+    _commit_all(tmp_path)
+    _write(tmp_path, {"vendor/bundle/ruby/4.0.0/gems/x/lib/x.rb": ""})
+    assert "vendor/" in _git(tmp_path, "status", "--porcelain")
+    ruby.exclude_vendor_bundle(tmp_path)
+    ruby.exclude_vendor_bundle(tmp_path)  # idempotent
+    assert "vendor/" not in _git(tmp_path, "status", "--porcelain")
+    exclude = Path(_git(tmp_path, "rev-parse", "--git-path", "info/exclude").strip())
+    exclude = exclude if exclude.is_absolute() else tmp_path / exclude
+    assert exclude.read_text().count("/vendor/bundle/") == 1
+    assert ".gitignore" not in _git(tmp_path, "status", "--porcelain")
+
+
+async def test_changed_files_skip_vendored_gems(tmp_path: Path) -> None:
+    _write(tmp_path, {"lib/a.rb": "", "Gemfile": ""})
+    _commit_all(tmp_path)
+    _write(
+        tmp_path, {"lib/a.rb": "# changed\n", "lib/b.rb": "", "vendor/bundle/x/y.rb": "", "README.md": "x"}
+    )
+    changed = await ruby.changed_ruby_files(tmp_path)
+    assert [p.relative_to(tmp_path).as_posix() for p in changed] == ["lib/a.rb", "lib/b.rb"]
+
+
+def test_bundle_argv_points_at_the_vendored_bundle_only_when_it_exists(tmp_path: Path) -> None:
+    assert ruby.bundle_argv(tmp_path, "bundle", "exec", "rspec") == ("bundle", "exec", "rspec")
+    (tmp_path / "vendor/bundle").mkdir(parents=True)
+    argv = ruby.bundle_argv(tmp_path, "bundle", "exec", "rspec")
+    assert argv[0] == "env" and argv[1] == f"BUNDLE_PATH={tmp_path / 'vendor/bundle'}"
+    assert argv[2:] == ("bundle", "exec", "rspec")
+
+
+# ---- test targeting -------------------------------------------------------------------------------
+
+
+def test_owning_tests_mirror_the_source_path(tmp_path: Path) -> None:
+    _write(tmp_path, _ZEITWERK_GEM)
+    gear = tmp_path / "lib/acme/widgets/gear.rb"
+    spec = tmp_path / "spec/acme/widgets/gear_spec.rb"
+    assert ruby.owning_tests(gear, tmp_path, "rspec") == [spec]
+    assert ruby.owning_tests(spec, tmp_path, "rspec") == [spec]  # a changed test owns itself
+    assert ruby.owning_tests(tmp_path / "lib/acme/widgets/none.rb", tmp_path, "rspec") == []
+    classic = tmp_path / "c"
+    _write(classic, _CLASSIC_GEM)
+    printer = classic / "lib/parcel/labels/printer.rb"
+    assert ruby.owning_tests(printer, classic, "minitest") == [classic / "test/test_printer.rb"]
+
+
+def test_owning_tests_follow_a_test_directory_and_flattened_names(tmp_path: Path) -> None:
+    """Two conventions measured on real gems: a directory of specs, and Minitest's flat names."""
+    _write(
+        tmp_path,
+        {
+            "lib/acme/gear.rb": "",
+            "spec/acme/gear/teeth_spec.rb": "",
+            "spec/acme/gear/size_spec.rb": "",
+            "spec/acme/gear/helpers.rb": "",
+        },
+    )
+    owners = ruby.owning_tests(tmp_path / "lib/acme/gear.rb", tmp_path, "rspec")
+    assert [p.name for p in owners] == ["size_spec.rb", "teeth_spec.rb"]
+    flat = tmp_path / "flat"
+    _write(flat, {"lib/parcel/label.rb": "", "test/test_parcel_label.rb": "", "test/test_parcel.rb": ""})
+    assert ruby.owning_tests(flat / "lib/parcel/label.rb", flat, "minitest") == [
+        flat / "test/test_parcel_label.rb"
+    ]
+
+
+async def test_an_existing_bundle_is_excluded_too(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A bundle an earlier run left is still kept out of this run's diff."""
+    from orchestrator.sdlc.testenv import RubyToolEnvironment
+
+    _write(tmp_path, {"Gemfile": "", "Gemfile.lock": "", "lib/a.rb": ""})
+    _commit_all(tmp_path)
+    _write(tmp_path, {"vendor/bundle/ruby/4.0.0/x.rb": ""})
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
+
+    async def satisfied(argv: tuple[str, ...], *, cwd: str, timeout: float) -> tuple[int, str]:
+        return 0, "The Gemfile's dependencies are satisfied"
+
+    monkeypatch.setattr("orchestrator.sdlc.testrunner._exec_capture", satisfied)
+    environment = RubyToolEnvironment()
+    await environment.ensure(tmp_path)
+    assert "vendor/bundle" in environment.describe()
+    assert "vendor/" not in _git(tmp_path, "status", "--porcelain")
+
+
+def test_test_files_per_framework(tmp_path: Path) -> None:
+    _write(tmp_path, _CLASSIC_GEM)
+    assert [p.name for p in ruby.test_files(tmp_path, "minitest")] == ["test_printer.rb"]
+    _write(tmp_path, {"spec/x_spec.rb": "", "spec/spec_helper.rb": ""})
+    assert [p.name for p in ruby.test_files(tmp_path, "rspec")] == ["x_spec.rb"]
+
+
+@pytest.mark.parametrize(
+    ("output", "framework", "count"),
+    [
+        ("395 examples, 0 failures\n", "rspec", 395),
+        ("1 example, 1 failure\n", "rspec", 1),
+        ("0 examples, 0 failures\n", "rspec", 0),
+        ("No examples found.\n", "rspec", 0),
+        ("164 runs, 323 assertions, 0 failures, 0 errors, 0 skips\n", "minitest", 164),
+        ("12 tests, 30 assertions, 0 failures, 0 errors, 0 skips\n", "minitest", 12),  # minitest-reporters
+        ("0 runs, 0 assertions, 0 failures, 0 errors, 0 skips\n", "minitest", 0),
+        ("Syntax OK\n", "minitest", None),
+    ],
+)
+def test_summary_counts(output: str, framework: str, count: int | None) -> None:
+    assert ruby.summary_count(output, framework) == count
+
+
+def test_rubocop_runs_only_where_the_repository_chose_it(tmp_path: Path) -> None:
+    """D7: `.rubocop.yml` **and** RuboCop in the bundle."""
+    assert not ruby.rubocop_configured(tmp_path)
+    (tmp_path / ".rubocop.yml").write_text("AllCops: {}\n")
+    assert not ruby.rubocop_configured(tmp_path)
+    (tmp_path / "Gemfile").write_text("gem 'rubocop', require: false\n")
+    assert ruby.rubocop_configured(tmp_path)
+
+
+# ---- runner refusals, with a scripted capture ------------------------------------------------------
+
+
+def _scripted(replies: dict[str, tuple[int, str]], seen: list[tuple[str, ...]]):  # type: ignore[no-untyped-def]
+    async def capture(argv: tuple[str, ...], *, cwd: str, timeout: float) -> tuple[int, str]:
+        if argv[0] == "git":  # the change set is real; only the Ruby tools are scripted
+            return await exec_capture(argv, cwd=cwd, timeout=timeout)
+        seen.append(argv)
+        for needle, reply in replies.items():
+            if needle in " ".join(argv):
+                return reply
+        return 0, ""
+
+    return capture
+
+
+async def test_runner_refuses_zero_examples(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(tmp_path, _ZEITWERK_GEM)
+    _commit_all(tmp_path)
+    seen: list[tuple[str, ...]] = []
+    monkeypatch.setattr(
+        "orchestrator.sdlc.testrunner._exec_capture",
+        _scripted({"rspec": (0, "0 examples, 0 failures\n"), "-wc": (0, "Syntax OK\n")}, seen),
+    )
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert not result.passed and result.returncode == 5 and "empty" in result.output
+
+
+async def test_runner_runs_owning_specs_then_the_suite(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(tmp_path, _ZEITWERK_GEM)
+    _commit_all(tmp_path)
+    (tmp_path / "lib/acme/widgets/gear.rb").write_text(
+        "module Acme\n  module Widgets\n    class Gear; end\n  end\nend\n"
+    )
+    seen: list[tuple[str, ...]] = []
+    monkeypatch.setattr(
+        "orchestrator.sdlc.testrunner._exec_capture",
+        _scripted({"rspec": (0, "3 examples, 0 failures\n"), "-wc": (0, "Syntax OK\n")}, seen),
+    )
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert result.passed, result.output
+    rspec_calls = [argv for argv in seen if "rspec" in argv]
+    assert rspec_calls[0][-1].endswith("spec/acme/widgets/gear_spec.rb")
+    assert rspec_calls[-1][-1] == "rspec"  # then the whole suite
+
+
+async def test_runner_refuses_a_rails_application(tmp_path: Path) -> None:
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(tmp_path, {"config/application.rb": "class App < Rails::Application\nend\n"})
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert not result.passed and result.returncode == 2 and "Rails" in result.output
+
+
+async def test_preflight_stops_on_a_syntax_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from orchestrator.sdlc.preflight import make_preflight_runner
+
+    _write(tmp_path, _CLASSIC_GEM)
+    _commit_all(tmp_path)
+    (tmp_path / "lib/parcel/labels.rb").write_text("module PARCEL\n")
+    seen: list[tuple[str, ...]] = []
+    capture = _scripted({"-wc": (1, "labels.rb:2: syntax error, unexpected end-of-input\n")}, seen)
+    result = await make_preflight_runner("ruby", capture=capture).run(path=str(tmp_path))
+    assert not result.passed and "syntax error" in result.output
+    assert any(argv[1:3] == ("-wc", str(tmp_path / "lib/parcel/labels.rb")) for argv in seen)
+
+
+# ---- language resolution (§1: `auto` picked python on a Ruby repository) --------------------------
+
+
+def test_auto_resolves_a_ruby_gem_to_ruby(tmp_path: Path) -> None:
+    from orchestrator.sdlc.feature_runner import _resolve_language
+
+    _write(tmp_path, _ZEITWERK_GEM | {"scripts/release.py": "print(1)\n"})
+    assert _resolve_language(tmp_path, "auto") == "ruby"
+
+
+def test_auto_prefers_ruby_by_file_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from orchestrator.sdlc.feature_runner import _resolve_language
+
+    monkeypatch.setattr(
+        "orchestrator.catalog.profile.language_file_counts", lambda root: {"ruby": 900, "python": 2}
+    )
+    assert _resolve_language(tmp_path, "auto") == "ruby"

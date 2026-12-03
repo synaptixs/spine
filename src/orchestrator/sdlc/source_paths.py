@@ -37,6 +37,7 @@ SOURCE_SUFFIXES: tuple[str, ...] = (
     "php",
     "pl",
     "pm",
+    "rb",
     "sql",
     "c",
     "cpp",

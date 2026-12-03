@@ -65,8 +65,8 @@ def _cards_html() -> str:
 _CAPS: tuple[tuple[str, str, str], ...] = (
     (
         "terminal",
-        "Eleven languages",
-        "Python, Java, Kotlin, TypeScript, C#, C, C++, Go, PHP and Perl; "
+        "Twelve languages",
+        "Python, Java, Kotlin, TypeScript, C#, C, C++, Go, PHP, Perl and Ruby; "
         "Rust codegen is in validation (plus SQL data-layer).",
     ),
     (

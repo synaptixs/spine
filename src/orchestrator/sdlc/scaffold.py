@@ -86,6 +86,49 @@ def _perl_files(layout: TargetLayout) -> dict[str, str]:
     }
 
 
+def _ruby_files(layout: TargetLayout) -> dict[str, str]:
+    """A greenfield plain-Ruby project (ruby-codegen D9): provable with Ruby alone.
+
+    No gemspec -- that is for publishing, which codegen never does. Minitest and rake both ship
+    with Ruby, so the empty project is already green with ``ruby -Ilib -Itest`` and needs no
+    network. No ``.ruby-version`` either: it would pin a version this machine may not have, and
+    which Ruby runs is PATH's business (D4, D15).
+    """
+    from orchestrator.sdlc.ruby import module_path
+
+    name = layout.package_name
+    path = module_path(name)
+    stem = path.rsplit("/", 1)[-1]
+    tests = layout.tests_dir
+    return {
+        f"{layout.source_dir}/{path}.rb": f"# frozen_string_literal: true\n\nmodule {name}\nend\n",
+        f"{tests}/test_helper.rb": (
+            "# frozen_string_literal: true\n\n"
+            '$LOAD_PATH.unshift File.expand_path("../lib", __dir__)\n'
+            f'require "{path}"\nrequire "minitest/autorun"\n'
+        ),
+        f"{tests}/{stem}_test.rb": (
+            "# frozen_string_literal: true\n\n"
+            'require_relative "test_helper"\n\n'
+            f"class {name.replace('::', '')}Test < Minitest::Test\n"
+            f"  def test_the_library_loads\n    assert_kind_of Module, {name}\n  end\nend\n"
+        ),
+        "Rakefile": (
+            "# frozen_string_literal: true\n\n"
+            'require "rake/testtask"\n\n'
+            "Rake::TestTask.new(:test) do |t|\n"
+            f'  t.libs << "{tests}" << "{layout.source_dir}"\n'
+            f'  t.pattern = "{tests}/**/*_test.rb"\nend\n\ntask default: :test\n'
+        ),
+        "Gemfile": 'source "https://rubygems.org"\n\ngem "minitest"\ngem "rake"\n',
+        "README.md": (
+            f"# {name}\n\nRun the tests with `bundle exec rake test`, "
+            f"or with Ruby alone: `ruby -Ilib -Itest {tests}/{stem}_test.rb`.\n"
+        ),
+        ".gitignore": "/vendor/bundle/\n/.bundle/\n/coverage/\n/pkg/\n/tmp/\n",
+    }
+
+
 def scaffold(root: Path | str, layout: TargetLayout, *, profile: ProjectProfile | None = None) -> list[str]:
     """Write the project skeleton for ``layout`` into ``root``, idempotently.
 

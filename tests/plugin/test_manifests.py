@@ -44,6 +44,7 @@ _DISPLAY_NAMES = {
     "rust": "Rust",
     "php": "PHP",
     "perl": "Perl",
+    "ruby": "Ruby",
     "sql": "SQL",
 }
 _LANGUAGES = tuple(_DISPLAY_NAMES[name] for name in TOOLCHAINS)

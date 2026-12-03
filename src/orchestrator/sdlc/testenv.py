@@ -553,6 +553,110 @@ def perl_toolchain_available() -> bool:
     return shutil.which("perl") is not None and shutil.which("prove") is not None
 
 
+class RubyToolEnvironment:
+    """PATH Ruby >= 3.1; a ``Gemfile``'s gems from the machine, else installed into the worktree.
+
+    ``bundle check`` first, so a project whose gems are already installed -- the greenfield
+    scaffold's minitest and rake ship with Ruby -- needs no network and writes nothing. Only
+    then ``bundle install`` into ``<worktree>/vendor/bundle`` (ruby-codegen D6): never the
+    user's gem directory, never a ``.bundle/config``, and a failure stops the run with Bundler's
+    own words instead of resurfacing later as a red suite nobody can read.
+    """
+
+    declared: set[str] = set()
+
+    def __init__(self) -> None:
+        self.setup_note = "dependencies not checked"
+
+    @property
+    def python(self) -> str:
+        raise RuntimeError("RubyToolEnvironment has no Python interpreter")
+
+    async def ensure(self, worktree: Path | str) -> None:
+        from orchestrator.sdlc import ruby
+        from orchestrator.sdlc.testrunner import _exec_capture
+
+        root = Path(worktree).resolve()
+        problem = ruby_project_error(root, None)
+        if problem is not None:
+            raise RuntimeError(problem)
+        if not (root / "Gemfile").is_file():
+            self.setup_note = "no Gemfile; plain ruby with the installed gems"
+            return
+        bundle = shutil.which("bundle") or "bundle"
+        satisfied = False
+        if not (root / "Gemfile.lock").is_file():
+            # `bundle check` without a lockfile resolves against rubygems.org -- the network, and
+            # the newest versions, which the installed gems are not. Resolving from the installed
+            # gems alone first keeps a greenfield run (minitest and rake ship with Ruby) offline.
+            await _exec_capture(ruby.bundle_argv(root, bundle, "lock", "--local"), cwd=str(root), timeout=120)
+        if (root / "Gemfile.lock").is_file():
+            rc, _ = await _exec_capture(ruby.bundle_argv(root, bundle, "check"), cwd=str(root), timeout=120)
+            satisfied = rc == 0
+        if satisfied:
+            vendored = ruby.vendored_bundle(root).is_dir()
+            if vendored:  # a bundle left by an earlier run is kept out of this run's diff too
+                ruby.exclude_vendor_bundle(root)
+            where = "vendor/bundle" if vendored else "the installed gems"
+            note = f"Gemfile satisfied by {where}"
+        else:
+            ruby.exclude_vendor_bundle(root)
+            argv = (
+                "env",
+                f"BUNDLE_PATH={ruby.vendored_bundle(root)}",
+                bundle,
+                "install",
+                "--jobs",
+                "4",
+                "--retry",
+                "1",
+            )
+            rc, output = await _exec_capture(argv, cwd=str(root), timeout=900)
+            if rc:
+                raise RuntimeError(
+                    f"`bundle install` failed (exit {rc}). Fix what Bundler reports below -- often a "
+                    "missing system library for a native extension, or a Ruby version the Gemfile "
+                    f"does not accept -- then retry:\n{output[-1500:]}"
+                )
+            note = "gems installed into vendor/bundle (BUNDLE_PATH, excluded from the diff)"
+        if ruby.restore_lockfile(root):
+            note += "; Bundler's Gemfile.lock rewrite was restored"
+        self.setup_note = note
+
+    async def install(self, packages: list[str]) -> bool:
+        return False
+
+    def describe(self) -> str:
+        return f"Ruby; {self.setup_note}"
+
+
+def ruby_toolchain_available() -> bool:
+    """Any ``ruby`` on PATH -- the version floor is :func:`ruby_project_error`'s, so it is named."""
+    return shutil.which("ruby") is not None
+
+
+def ruby_project_error(root: Path | str, layout: ToolchainLayout | None) -> str | None:
+    """Why Ruby codegen cannot run here, or ``None``: the version (D4), Bundler, Rails (D2)."""
+    from orchestrator.sdlc import ruby
+
+    root = Path(root)
+    problem = ruby.version_error()
+    if problem is not None:
+        return problem
+    if ruby.is_rails_app(root):
+        return (
+            "Ruby codegen supports plain Ruby only: this is a Rails application, and its test suite "
+            "loads `rails_helper`, which needs a database Spine does not provision. Rails support "
+            "is planned separately; generate into a plain Ruby library or gem instead."
+        )
+    if (root / "Gemfile").is_file() and shutil.which("bundle") is None:
+        return (
+            "This repository has a Gemfile, so Ruby codegen needs `bundle` (Bundler) on PATH. "
+            "Bundler ships with Ruby; put that Ruby's bin directory first on PATH, then retry."
+        )
+    return None
+
+
 class GoToolEnvironment:
     """Go build toolchain. Dependencies are resolved from ``go.mod`` (not pip), so
     ``install`` (auto-heal) is a no-op; ``ensure`` runs ``go mod download`` best-effort
@@ -856,6 +960,9 @@ def _project_dependencies(root: Path) -> list[str]:
 __all__ = [
     "PhpToolEnvironment",
     "php_toolchain_available",
+    "RubyToolEnvironment",
+    "ruby_project_error",
+    "ruby_toolchain_available",
     "CToolEnvironment",
     "DotnetToolEnvironment",
     "GoToolEnvironment",

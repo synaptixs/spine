@@ -312,6 +312,7 @@ class PKGCodegenGrounder:
             "go": "go",
             "rust": "rust",
             "perl": "perl",
+            "rb": "ruby",
             "kt": "kotlin",
         }.get(symbol.id.split(":", 1)[0], "python")
         body = f"{header}\n```{language}\n{snippet}\n```\n" if snippet else f"{header}\n"

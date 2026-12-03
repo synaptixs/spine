@@ -130,6 +130,8 @@ class TargetLayout:
     # Python only. "aws-sam" when the source is a Lambda function directory named by
     # `template.yaml` (CB-764) — its modules import each other flat and it has no package — else
     # "". A layout with an empty `package_name` and no framework is a repo of top-level modules.
+    # Ruby: the loading style, "zeitwerk" or "classic" (ruby-codegen D8), which decides whether
+    # new code needs a `require` -- and `test_library` carries "rspec" or "minitest" (D3).
     framework: str = ""
     # TypeScript, Go, C and C++: the directory holding the project's build file when it is not
     # the repository root (`frontend`, `svc`, `native`), repo-relative and `/`-separated; "" at
@@ -1070,6 +1072,7 @@ SOURCE_SUFFIXES_BY_LANGUAGE: dict[str, frozenset[str]] = {
     "cpp": frozenset({".cpp", ".cc", ".cxx", ".hpp", ".hh", ".hxx"}),
     "perl": frozenset({".pl", ".pm"}),
     "php": frozenset({".php"}),
+    "ruby": frozenset({".rb"}),
 }
 #: The fallback when no language is named — only a direct `choose_project` call reaches it.
 _SOURCE_SUFFIXES = frozenset(
@@ -1671,6 +1674,7 @@ LOOKED_FOR: dict[str, str] = {
     # resolver stops recognising it — and then they stop too, rather than scaffold beside it.
     "perl": "no Perl distribution it recognises",
     "php": "no PHP project it recognises",
+    "ruby": "no Ruby project (a `Gemfile`, a `*.gemspec` or a `lib/` tree)",
 }
 
 
@@ -1860,6 +1864,7 @@ __all__ = [
     "detect_existing_package",
     "detect_go_layout",
     "detect_php_layout",
+    "detect_ruby_layout",
     "detect_java_layout",
     "detect_typescript_layout",
     "existing_source_count",
@@ -1913,3 +1918,65 @@ def _resolve_perl_layout(
         part.capitalize() for part in derive_package_name(repo or str(root)).split("_") if part
     )
     return TargetLayout(validate_name(package_name or derived), "lib", "t", False, "new", language="perl")
+
+
+def detect_ruby_layout(root: Path, package_name: str | None = None) -> TargetLayout | None:
+    """An existing Ruby project at ``root`` (D8): its entry constant, framework and loading style.
+
+    A Rails application is not refused here -- the environment refuses it with the reason (D2),
+    and layout resolution has no message channel for "found, but unsupported".
+    """
+    from orchestrator.sdlc import ruby
+
+    if not ruby.is_project(root):
+        return None
+    if (root / "lib").is_symlink():
+        raise ValueError("Ruby lib/ must not be a symlink; select a project with a real lib/ tree.")
+    framework = ruby.test_framework(root)
+    name = package_name or ruby.top_constant(root) or ""
+    if not name:
+        names = [
+            declared
+            for file in ruby.ruby_files(root / "lib")
+            for declared in ruby.declared_constants(file.read_text(encoding="utf-8", errors="replace"))[:1]
+        ]
+        name = min(names, key=lambda n: (n.count("::"), n)) if names else ""
+    if not name:
+        return None
+    return TargetLayout(
+        ruby.constant_name(name),
+        "lib",
+        ruby.tests_dir(framework),
+        False,
+        "existing",
+        language="ruby",
+        test_library=framework,
+        framework=ruby.loading_style(root),
+    )
+
+
+def _resolve_ruby_layout(
+    root: Path, *, mode: str, package_name: str | None, repo: str | None, prefer_paths: Sequence[str] = ()
+) -> TargetLayout:
+    from orchestrator.sdlc.ruby import constant_name
+
+    if package_name:
+        constant_name(package_name)
+    existing = detect_ruby_layout(root, package_name) if mode != "new" else None
+    if mode == "existing" and existing is None:
+        raise ValueError(
+            "No Ruby project found: expected a Gemfile, a *.gemspec or a lib/ tree declaring a module."
+        )
+    if existing is not None:
+        return existing
+    derived = "".join(part.capitalize() for part in derive_package_name(repo or str(root)).split("_") if part)
+    return TargetLayout(
+        constant_name(package_name or derived),
+        "lib",
+        "test",
+        False,
+        "new",
+        language="ruby",
+        test_library="minitest",
+        framework="classic",
+    )
