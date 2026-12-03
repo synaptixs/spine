@@ -19,6 +19,13 @@ All notable changes to this project are documented here. Format loosely follows
   - **Live-proven** with a real model on three targets, each independently re-run from a clean clone: a greenfield Minitest project (22 runs), an RSpec/Zeitwerk gem (423 examples, 28 new) and a Minitest/classic gem (184 runs, 20 new, and its built gem loads).
   - **Known limit (B208, [SSPN-471](https://fibonacci-solutions.atlassian.net/browse/SSPN-471)):** the review step never sees the test run, so a criterion like "the suite is green" comes back uncertain and can drive unrequested revisions. Write criteria as statements about the code.
 
+### Fixed
+
+- **A Python import through a namespace `src/` now lands on the repository's own code ([SSPN-473](https://fibonacci-solutions.atlassian.net/browse/SSPN-473), B210).** A `src/` with no `__init__.py` is a src-layout root, so `src/stock.py` is the module `py:stock`. Python also imports that directory from its parent as a PEP 420 namespace package, so code can write `from src.stock import reserve_stock`. Such a call used to land on an external placeholder, `py:src.stock.reserve_stock`. The caller was missing from `blast_radius`, `explain_symbol` and `investigate`, and an in-repo function was reported as third-party. It now lands on `py:stock.reserve_stock`. This also covers a test outside `src/`, a namespace sub-folder (`src.shop.pricing`), a package under `src/` that re-exports through `src.`, and a parameter annotated with a class imported through `src.`.
+  - **How it joins, and where it refuses.** Module ids do not change. An id that resolves to nothing and starts with `src.` is retried once without the prefix. The answer is accepted only if its file is under `src/`, so the retry can only undo the stripping. A `src.helpers` that names nothing under `src/` stays external and never joins a root-level `helpers.py`. A `src/` that has an `__init__.py` keeps `src.` in its ids (3.43.1) and is unaffected. The cross-repository join does not apply the retry, because it has no file to check.
+  - **Not covered.** A call through a dotted module path, `import src.stock; src.stock.reserve_stock()`, still gets no edge. The same is true in any package (`import app.stock; app.stock.reserve()`), so it is a separate gap ([SSPN-477](https://fibonacci-solutions.atlassian.net/browse/SSPN-477), B211).
+  - **Measured.** A new corpus case, `python/namespace_src`, scores every labelled call, import and containment edge, and refuses the four placeholder edges the old graph emitted. Python `CALLS` recall on the corpus rises from 0.8553 to 0.8625. Extracting this repository's own tree with the old and the new code gives identical graphs: 0 of 25,132 nodes and 0 of 82,856 edges differ.
+
 ## 3.75.0 — 2026-12-02
 
 ### Added
