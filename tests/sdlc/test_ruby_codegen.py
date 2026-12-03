@@ -557,3 +557,27 @@ def test_auto_prefers_ruby_by_file_count(tmp_path: Path, monkeypatch: pytest.Mon
         "orchestrator.catalog.profile.language_file_counts", lambda root: {"ruby": 900, "python": 2}
     )
     assert _resolve_language(tmp_path, "auto") == "ruby"
+
+
+def test_auto_resolves_a_rails_application_to_ruby_and_then_refuses_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The ticket's own condition: `auto` names Ruby on a Rails app too -- the refusal (D2) comes
+    from `project_error` with its reason, never from resolving to another language."""
+    from orchestrator.sdlc.feature_runner import _resolve_language
+    from orchestrator.sdlc.testenv import ruby_project_error
+
+    _write(
+        tmp_path,
+        {
+            "Gemfile": "gem 'rails'\n",
+            "config/application.rb": "module Shop\n  class Application < Rails::Application\n  end\nend\n",
+            "app/models/order.rb": "class Order < ApplicationRecord\nend\n",
+            "app/controllers/orders_controller.rb": "class OrdersController < ApplicationController\nend\n",
+            "app/javascript/application.js": "import '@hotwired/turbo-rails'\n",
+            "spec/rails_helper.rb": "require 'spec_helper'\n",
+        },
+    )
+    assert _resolve_language(tmp_path, "auto") == "ruby"
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    assert "Rails application" in (ruby_project_error(tmp_path, None) or "")
