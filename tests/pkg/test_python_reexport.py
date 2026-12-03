@@ -482,3 +482,32 @@ def test_a_package_src_never_strips_into_a_root_namesake(tmp_path: Path) -> None
         },
     )
     assert ("py:src.orders.go", "py:helpers.audit") not in calls
+
+
+def test_the_src_prefix_is_stripped_once_only(tmp_path: Path) -> None:
+    # `src.src.stock` names `src/src/stock.py`, which does not exist; `src/stock.py` is a
+    # different module and a second strip must not reach it.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/orders.py": (
+                "from src.src.stock import reserve_stock\ndef go():\n    return reserve_stock(1, 2)\n"
+            ),
+        },
+    )
+    assert ("py:orders.go", "py:stock.reserve_stock") not in calls
+
+
+def test_a_package_under_src_reexporting_through_src_lands(tmp_path: Path) -> None:
+    # `src/shop/` is a package whose `__init__` re-exports with a `src.`-spelled import: the
+    # binding is a name written in source, so it gets the retry too.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/shop/__init__.py": "from src.shop.pricing import price\n",
+            "src/shop/pricing.py": "def price(units):\n    return units * 3\n",
+            "src/orders.py": "from src.shop import price\ndef total():\n    return price(2)\n",
+        },
+    )
+    assert ("py:orders.total", "py:shop.pricing.price") in calls

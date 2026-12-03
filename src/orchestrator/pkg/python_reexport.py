@@ -37,6 +37,14 @@ The rules are Python's own, applied precision-first:
   ``__getattr__`` (PEP 562) binds nothing statically and is left alone for the same reason.
 - **A member of a re-exported class resolves too** (``from app import Store; Store.get()`` →
   ``py:app.Store.get``): the class part is resolved, then the member must exist on it.
+- **A namespace ``src/`` imported through its own name joins the stripped module** (B210). A
+  ``src/`` with no ``__init__.py`` is a src-layout root, so ``src/stock.py`` is ``py:stock``
+  (``extractor.module_qualname``); Python also imports that directory from its parent as a PEP
+  420 namespace package, ``src.stock``. An id that resolves to nothing and starts ``py:src.`` is
+  retried once without the prefix, and the answer is taken only if its file is under ``src/``.
+  That is exactly the node the stripping produced, so the retry can undo the stripping and can
+  land nowhere else: a ``src.helpers`` that names nothing under ``src/`` never joins a root
+  ``helpers.py``, and a ``src/`` that is a package keeps ``src.`` in its ids and never needs it.
 
 Every edge kind is repointed, IMPORTS included — an import through a re-export names the defining
 symbol, exactly as a direct import already does — and the orphaned placeholders are dropped.
@@ -48,7 +56,7 @@ sorted throughout: the same tree gives the same graph.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass, field
 
 from orchestrator.pkg.facts import Edge, FactBatch
@@ -60,6 +68,8 @@ _UNKNOWABLE: tuple[str, ...] = ("<non-literal __all__>",)
 _YES, _NO, _UNKNOWN = "yes", "no", "unknown"
 # An event whose value cannot be followed: `x = ...`, `del x`, `for x in ...`, `with ... as x`.
 _REBOUND = "<rebound>"
+# The prefix a namespace `src/` adds when imported from its parent; module ids never carry it (B210).
+_SRC_PREFIX = "py:src."
 
 
 @dataclass(frozen=True)
@@ -180,9 +190,17 @@ def _is_all(target: ast.expr) -> bool:
 
 
 class _Resolver:
-    def __init__(self, exports: dict[str, ModuleExports], grounded: set[str]) -> None:
+    def __init__(
+        self,
+        exports: dict[str, ModuleExports],
+        grounded: set[str],
+        under_src: Collection[str] = frozenset(),
+    ) -> None:
         self._exports = exports
         self._grounded = grounded
+        # Grounded ids whose file is under `src/`: the only answers the `src.` retry may give.
+        # Empty turns the retry off (a caller without provenance, such as the cross-repo join).
+        self._under_src = under_src
         self._memo: dict[str, str | None] = {}
         self._active: set[str] = set()
         self._star_memo: dict[tuple[str, str], str] = {}
@@ -190,6 +208,16 @@ class _Resolver:
 
     def resolve(self, target: str) -> str | None:
         """The grounded id ``target`` denotes through re-exports, or None when it cannot be told."""
+        result = self._plain(target)
+        if result is None and target.startswith(_SRC_PREFIX):
+            # Once, never again on the stripped id: `src/src/x.py` is `py:src.x`, not `py:x`.
+            stripped = self._plain("py:" + target[len(_SRC_PREFIX) :])
+            if stripped in self._under_src:
+                result = stripped
+        return result
+
+    def _plain(self, target: str) -> str | None:
+        """:meth:`resolve` without the ``src.`` retry — memoised, cycle-guarded."""
         if target in self._grounded:
             return target
         if target in self._memo:
@@ -211,8 +239,10 @@ class _Resolver:
         exports = self._exports.get(module)
         if exports is None:
             # Not a first-party module: perhaps a member of a re-exported symbol
-            # (`py:app.Store.get`, where `py:app.Store` re-exports a class).
-            owner = self.resolve(module)
+            # (`py:app.Store.get`, where `py:app.Store` re-exports a class). The owner is a prefix
+            # of this same id, so no `src.` retry here: `resolve` already retried the whole id,
+            # and retrying the prefix too would strip a second time (B210).
+            owner = self._plain(module)
             member = f"{owner}.{name}" if owner is not None else None
             return member if member in self._grounded else None
         # Every event that may bind `name`, in source order. A star that does not bind it is
@@ -268,10 +298,19 @@ class _Resolver:
         return _UNKNOWN if _UNKNOWN in answers else _NO
 
 
+def _under_src(batch: FactBatch) -> frozenset[str]:
+    """Grounded ids declared in a file under ``src/`` — what the ``src.`` retry may land on."""
+    return frozenset(
+        n.id
+        for n in batch.nodes
+        if n.grounded and n.provenance is not None and n.provenance.file.startswith("src/")
+    )
+
+
 def resolve_reexports(batch: FactBatch, exports: dict[str, ModuleExports]) -> FactBatch:
     """Repoint every edge whose target is a Python re-export placeholder; drop the placeholders."""
     grounded = {n.id for n in batch.nodes if n.grounded}
-    resolver = _Resolver(exports, grounded)
+    resolver = _Resolver(exports, grounded, _under_src(batch))
     alias: dict[str, str] = {}
     for node in sorted(batch.nodes, key=lambda n: n.id):
         if node.external and node.id.startswith("py:"):
@@ -295,7 +334,7 @@ def resolve_reexports(batch: FactBatch, exports: dict[str, ModuleExports]) -> Fa
 def reexport_resolver(batch: FactBatch, exports: dict[str, ModuleExports]) -> Callable[[str], str | None]:
     """The grounded id a ``py:`` id names through re-exports, or ``None`` — for a later pass that
     must resolve a *written* name (a type annotation) the way a call target is resolved here."""
-    return _Resolver(exports, {n.id for n in batch.nodes if n.grounded}).resolve
+    return _Resolver(exports, {n.id for n in batch.nodes if n.grounded}, _under_src(batch)).resolve
 
 
 def exports_to_dict(exports: dict[str, ModuleExports]) -> dict[str, object]:
@@ -360,7 +399,11 @@ def exports_from_dict(raw: object) -> dict[str, ModuleExports] | None:
 
 def resolver_over(exports: dict[str, ModuleExports], grounded: set[str]) -> Callable[[str], str | None]:
     """Like :func:`reexport_resolver`, for ids a caller already holds — a provider repository's
-    grounded ``py:`` ids, taken out of a merged graph, with its own tables (N18)."""
+    grounded ``py:`` ids, taken out of a merged graph, with its own tables (N18).
+
+    No ``src.`` retry (B210): these ids carry no provenance, so the guard that keeps the retry
+    from landing on a namesake outside ``src/`` cannot run, and an unguarded retry is the wrong
+    join that guard exists to stop."""
     return _Resolver(exports, grounded).resolve
 
 
