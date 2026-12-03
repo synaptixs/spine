@@ -349,3 +349,256 @@ def test_resolution_is_identical_across_hash_seeds(tmp_path: Path) -> None:
         for seed in ("0", "1", "99")
     }
     assert len(runs) == 1
+
+
+# ---- a namespace `src/` imported through its own name (B210) -------------------------------
+#
+# A `src/` with no `__init__.py` is a src-layout root, so its modules are named without `src.`
+# (`src/stock.py` is `py:stock`). Python also imports that directory as a PEP 420 namespace
+# package from its parent, as `src.stock`. Code written that way used to put its calls on an
+# external `py:src.stock.…` placeholder. The join is guarded: it may only undo the stripping,
+# so it lands on a node whose file is under `src/` and never on a namesake elsewhere.
+
+
+def _graph(tmp_path: Path, files: dict[str, str]) -> FactBatch:
+    _write(tmp_path, files)
+    return RepoCodeExtractor().extract(tmp_path)
+
+
+_STOCK = "def reserve_stock(requested, available):\n    return min(requested, available)\n"
+
+
+def test_a_namespace_src_import_lands_on_the_stripped_symbol(tmp_path: Path) -> None:
+    # The reported fixture, as written.
+    batch = _graph(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/orders.py": (
+                "from src.stock import reserve_stock\n"
+                "def checkout(requested, available):\n"
+                "    return reserve_stock(requested, available)\n"
+            ),
+        },
+    )
+    assert ("py:orders.checkout", "py:stock.reserve_stock") in _pairs(batch, EdgeKind.CALLS)
+    assert ("py:orders", "py:stock.reserve_stock") in _pairs(batch, EdgeKind.IMPORTS)
+    assert not {n.id for n in batch.nodes if n.id.startswith("py:src.")}
+
+
+def test_a_test_outside_src_importing_through_src_lands_too(tmp_path: Path) -> None:
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "tests/test_stock.py": (
+                "from src.stock import reserve_stock\ndef test_caps():\n    assert reserve_stock(5, 3) == 3\n"
+            ),
+        },
+    )
+    assert ("py:tests.test_stock.test_caps", "py:stock.reserve_stock") in calls
+
+
+def test_a_typed_receiver_imported_through_src_binds(tmp_path: Path) -> None:
+    # The receiver pass resolves a written type through the same resolver (B35).
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": "class Store:\n    def save(self, units):\n        return units\n",
+            "src/orders.py": (
+                "from src.stock import Store\n"
+                "def persist(store: Store, units):\n"
+                "    return store.save(units)\n"
+            ),
+        },
+    )
+    assert ("py:orders.persist", "py:stock.Store.save") in calls
+
+
+def test_a_namespace_subpackage_under_src_lands(tmp_path: Path) -> None:
+    calls = _calls(
+        tmp_path,
+        {
+            "src/shop/pricing.py": "def price(units):\n    return units * 3\n",
+            "src/shop/catalog.py": (
+                "from src.shop.pricing import price\ndef quote(units):\n    return price(units)\n"
+            ),
+        },
+    )
+    assert ("py:shop.catalog.quote", "py:shop.pricing.price") in calls
+
+
+def test_both_spellings_of_one_module_land_on_one_node(tmp_path: Path) -> None:
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/orders.py": (
+                "from src.stock import reserve_stock\ndef a():\n    return reserve_stock(1, 2)\n"
+            ),
+            "src/report.py": "from stock import reserve_stock\ndef b():\n    return reserve_stock(1, 2)\n",
+        },
+    )
+    assert {("py:orders.a", "py:stock.reserve_stock"), ("py:report.b", "py:stock.reserve_stock")} <= calls
+
+
+def test_a_src_import_naming_nothing_under_src_stays_external(tmp_path: Path) -> None:
+    batch = _graph(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/orders.py": "from src.missing import ghost\ndef go():\n    return ghost()\n",
+        },
+    )
+    assert ("py:orders.go", "py:src.missing.ghost") in _pairs(batch, EdgeKind.CALLS)
+    assert next(n for n in batch.nodes if n.id == "py:src.missing.ghost").external
+
+
+def test_a_src_import_never_joins_a_namesake_outside_src(tmp_path: Path) -> None:
+    # The guard. `src.helpers` names nothing under `src/` (broken code, or another
+    # distribution's `src`); the repository's root `helpers.py` is a different module, and
+    # stripping `src.` must not find it.
+    calls = _calls(
+        tmp_path,
+        {
+            "helpers.py": "def audit():\n    return 0\n",
+            "src/stock.py": _STOCK,
+            "src/orders.py": "from src.helpers import audit\ndef go():\n    return audit()\n",
+        },
+    )
+    assert ("py:orders.go", "py:helpers.audit") not in calls
+    assert ("py:orders.go", "py:src.helpers.audit") in calls
+
+
+def test_a_package_src_never_strips_into_a_root_namesake(tmp_path: Path) -> None:
+    # With `src/__init__.py`, ids keep `src.` (#442), so nothing was stripped and there is
+    # nothing to undo.
+    calls = _calls(
+        tmp_path,
+        {
+            "helpers.py": "def audit():\n    return 0\n",
+            "src/__init__.py": "",
+            "src/orders.py": "from src.helpers import audit\ndef go():\n    return audit()\n",
+        },
+    )
+    assert ("py:src.orders.go", "py:helpers.audit") not in calls
+    assert ("py:src.orders.go", "py:src.helpers.audit") in calls
+
+
+def test_a_package_src_never_strips_into_its_own_modules(tmp_path: Path) -> None:
+    # With `src/__init__.py` every module under `src/` keeps `src.` in its id, so a
+    # `src.src.foo` that names no `src/src/foo.py` would strip into `src/foo.py`: the retry is
+    # off for a package `src/` altogether.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/__init__.py": "",
+            "src/foo.py": "def g():\n    return 0\n",
+            "main.py": "from src.src.foo import g\ndef go():\n    return g()\n",
+        },
+    )
+    assert ("py:main.go", "py:src.foo.g") not in calls
+    assert ("py:main.go", "py:src.src.foo.g") in calls
+
+
+def test_a_root_reexport_never_answers_for_a_src_spelling(tmp_path: Path) -> None:
+    # The guard checks the module the stripped name enters, not where the answer lands: the
+    # root `helpers.py` re-exports from `src/`, but `src.helpers` is not that file.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "helpers.py": "from stock import reserve_stock\n",
+            "main.py": "from src.helpers import reserve_stock\ndef go():\n    return reserve_stock(1, 2)\n",
+        },
+    )
+    assert ("py:main.go", "py:stock.reserve_stock") not in calls
+    assert ("py:main.go", "py:src.helpers.reserve_stock") in calls
+
+
+def test_the_guard_takes_the_longest_module_the_name_enters(tmp_path: Path) -> None:
+    # `src/a.py` is `py:a` and the root `a/b.py` is `py:a.b`. `src.a.b` cannot be imported (the
+    # module `src.a` has no submodules), and the module its stripped id enters is the root
+    # `a/b.py`, not `src/a.py`: a guard that stopped at the shorter prefix would join it.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/a.py": "def f():\n    return 0\n",
+            "a/b.py": "def f():\n    return 1\n",
+            "main.py": "from src.a.b import f\ndef go():\n    return f()\n",
+        },
+    )
+    assert ("py:main.go", "py:a.b.f") not in calls
+    assert ("py:main.go", "py:src.a.b.f") in calls
+
+
+def test_a_src_package_reexporting_from_outside_src_lands(tmp_path: Path) -> None:
+    # `src/app/__init__.py` is the module `src.app` enters; what it re-exports is followed
+    # wherever it leads, exactly as for the plain spelling `from app import H`.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/app/__init__.py": "from tools.helpers import H\n",
+            "tools/helpers.py": "def H():\n    return 0\n",
+            "main.py": "from src.app import H\ndef go():\n    return H()\n",
+        },
+    )
+    assert ("py:main.go", "py:tools.helpers.H") in calls
+
+
+def test_a_module_imported_from_the_src_namespace_lands(tmp_path: Path) -> None:
+    batch = _graph(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/orders.py": "from src import stock\ndef go():\n    return stock.reserve_stock(1, 2)\n",
+        },
+    )
+    assert ("py:orders.go", "py:stock.reserve_stock") in _pairs(batch, EdgeKind.CALLS)
+    assert ("py:orders", "py:stock") in _pairs(batch, EdgeKind.IMPORTS)
+
+
+def test_the_src_prefix_is_stripped_once_only(tmp_path: Path) -> None:
+    # `src.src.stock` names `src/src/stock.py`, which does not exist; `src/stock.py` is a
+    # different module and a second strip must not reach it.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/orders.py": (
+                "from src.src.stock import reserve_stock\ndef go():\n    return reserve_stock(1, 2)\n"
+            ),
+        },
+    )
+    assert ("py:orders.go", "py:stock.reserve_stock") not in calls
+    assert ("py:orders.go", "py:src.src.stock.reserve_stock") in calls
+
+
+def test_the_src_prefix_is_stripped_exactly_once(tmp_path: Path) -> None:
+    # The helpful half of the same rule: `src/src/stock.py` is `py:src.stock`, and one strip of
+    # `src.src.stock` reaches it.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/stock.py": _STOCK,
+            "src/src/stock.py": _STOCK,
+            "src/orders.py": (
+                "from src.src.stock import reserve_stock\ndef go():\n    return reserve_stock(1, 2)\n"
+            ),
+        },
+    )
+    assert ("py:orders.go", "py:src.stock.reserve_stock") in calls
+
+
+def test_a_package_under_src_reexporting_through_src_lands(tmp_path: Path) -> None:
+    # `src/shop/` is a package whose `__init__` re-exports with a `src.`-spelled import: the
+    # binding is a name written in source, so it gets the retry too.
+    calls = _calls(
+        tmp_path,
+        {
+            "src/shop/__init__.py": "from src.shop.pricing import price\n",
+            "src/shop/pricing.py": "def price(units):\n    return units * 3\n",
+            "src/orders.py": "from src.shop import price\ndef total():\n    return price(2)\n",
+        },
+    )
+    assert ("py:orders.total", "py:shop.pricing.price") in calls

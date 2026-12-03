@@ -153,6 +153,11 @@ def module_qualname(path: Path, root: Path) -> str:
     as ``src.shop.cart``; stripping it there named every module differently from its imports,
     so none of them joined (a field report on 3.42.0: 33 of 34 modules imported by nothing,
     and ``src/__init__.py`` itself became ``py:<root>``).
+
+    A ``src/`` without ``__init__.py`` can *also* be imported from its parent, as the PEP 420
+    namespace package ``src.shop.cart``. The id stays ``shop.cart``; an import spelled
+    ``src.shop.cart`` is joined to it later, once every module is known, by the guarded
+    ``src.`` retry in ``python_reexport`` (B210).
     """
     parts = list(repo_relative(path, root).parts)
     if parts and parts[0] == "src" and not (root / "src" / "__init__.py").is_file():
