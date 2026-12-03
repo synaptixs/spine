@@ -15,9 +15,9 @@
 
 
 **Naming**
-- **Functions** are `snake_case` (100% of 5608).
+- **Functions** are `snake_case` (100% of 5611).
 - **Types** are `PascalCase` (100% of 1041).
-- **2509 of 5608 functions** are underscore-private — the public surface is the rest.
+- **2512 of 5611 functions** are underscore-private — the public surface is the rest.
 
 **Tests**
 

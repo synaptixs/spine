@@ -30,7 +30,7 @@ _21 of the symbols other code depends on here have no test path the graph can se
 
 [`src/orchestrator/pkg/python_cli.py:99`](../../src/orchestrator/pkg/python_cli.py#L99)
 
-- **Called by** (1): [`__init__`](../../src/orchestrator/pkg/extractor.py#L184)
+- **Called by** (1): [`__init__`](../../src/orchestrator/pkg/extractor.py#L189)
 - **Fields**: `aliases`, `apps`, `callbacks`, `commands`, `invokes`, `mounts`
 
 ### `PendingCommand`
@@ -159,14 +159,14 @@ _21 of the symbols other code depends on here have no test path the graph can se
 
 [`src/orchestrator/pkg/python_cli.py:484`](../../src/orchestrator/pkg/python_cli.py#L484)
 
-- **Called by** (1): [`finalize`](../../src/orchestrator/pkg/extractor.py#L242)
+- **Called by** (1): [`finalize`](../../src/orchestrator/pkg/extractor.py#L247)
 - **Calls** (8): [`Edge`](../../src/orchestrator/pkg/facts.py#L156), [`Node`](../../src/orchestrator/pkg/facts.py#L132), [`_Tree`](../../src/orchestrator/pkg/python_cli.py#L388), [`_select`](../../src/orchestrator/pkg/python_cli.py#L472), [`add_edge`](../../src/orchestrator/pkg/facts.py#L196), [`add_node`](../../src/orchestrator/pkg/facts.py#L191), [`canon`](../../src/orchestrator/pkg/python_cli.py#L409), [`entry`](../../src/orchestrator/pkg/python_cli.py#L454)
 
 ### `scan_module`
 
 [`src/orchestrator/pkg/python_cli.py:179`](../../src/orchestrator/pkg/python_cli.py#L179)
 
-- **Called by** (1): [`extract`](../../src/orchestrator/pkg/extractor.py#L209)
+- **Called by** (1): [`extract`](../../src/orchestrator/pkg/extractor.py#L214)
 - **Calls** (3): [`_collect_apps_and_mounts`](../../src/orchestrator/pkg/python_cli.py#L203), [`_collect_commands`](../../src/orchestrator/pkg/python_cli.py#L247), [`_collect_invokes`](../../src/orchestrator/pkg/python_cli.py#L316)
 
 ## Imports

@@ -47,7 +47,7 @@ _Everything imported from outside this codebase, by how often — standard libra
 - `pathlib.Path` — imported 594 times
 - `pytest` — imported 413 times
 - `typing.Any` — imported 402 times
-- `collections.abc` — imported 281 times
+- `collections.abc` — imported 282 times
 - `json` — imported 277 times
 - `dataclasses.dataclass` — imported 226 times
 - `os` — imported 177 times
