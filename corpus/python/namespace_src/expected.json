@@ -1,0 +1,59 @@
+{
+  "language": "python",
+  "case": "namespace_src",
+  "why": "B210: a `src/` with no `__init__.py` is a src-layout root, so its modules are named without `src.` (`src/stock.py` is `py:stock`). Python also imports the same directory as a PEP 420 namespace package from its parent, as `src.stock`, and this repository's own code is written that way. Before the fix every such call and import landed on an external `py:src.…` placeholder: the call was missing and an in-repo symbol was reported as third-party. The ids stay without `src.` (the mirror of python/src_package, where `src/` is a package and keeps its name); what changes is that the `src.`-spelled imports now join them. Covers a plain function, a typed receiver, a namespace sub-package, and a test outside `src/`.",
+  "root": ".repo",
+  "nodes": [
+    {"id": "py:stock", "kind": "Module"},
+    {"id": "py:orders", "kind": "Module"},
+    {"id": "py:shop.pricing", "kind": "Module"},
+    {"id": "py:shop.catalog", "kind": "Module"},
+    {"id": "py:tests.test_orders", "kind": "Module"},
+
+    {"id": "py:stock.Store", "kind": "Type"},
+    {"id": "py:stock.Store.save", "kind": "Function"},
+    {"id": "py:stock.reserve_stock", "kind": "Function"},
+    {"id": "py:orders.checkout", "kind": "Function"},
+    {"id": "py:orders.persist", "kind": "Function"},
+    {"id": "py:shop.pricing.price", "kind": "Function"},
+    {"id": "py:shop.catalog.quote", "kind": "Function"},
+    {"id": "py:tests.test_orders.test_checkout_caps_at_available", "kind": "Function"}
+  ],
+  "edges": [
+    {"src": "py:orders", "dst": "py:stock.Store", "kind": "IMPORTS"},
+    {"src": "py:orders", "dst": "py:stock.reserve_stock", "kind": "IMPORTS"},
+    {"src": "py:shop.catalog", "dst": "py:shop.pricing.price", "kind": "IMPORTS"},
+    {"src": "py:tests.test_orders", "dst": "py:orders.checkout", "kind": "IMPORTS"},
+
+    {"src": "py:stock", "dst": "py:stock.Store", "kind": "CONTAINS"},
+    {"src": "py:stock.Store", "dst": "py:stock.Store.save", "kind": "CONTAINS"},
+    {"src": "py:stock", "dst": "py:stock.reserve_stock", "kind": "CONTAINS"},
+    {"src": "py:orders", "dst": "py:orders.checkout", "kind": "CONTAINS"},
+    {"src": "py:orders", "dst": "py:orders.persist", "kind": "CONTAINS"},
+    {"src": "py:shop.pricing", "dst": "py:shop.pricing.price", "kind": "CONTAINS"},
+    {"src": "py:shop.catalog", "dst": "py:shop.catalog.quote", "kind": "CONTAINS"},
+    {"src": "py:tests.test_orders", "dst": "py:tests.test_orders.test_checkout_caps_at_available", "kind": "CONTAINS"},
+
+    {"src": "py:orders.checkout", "dst": "py:stock.reserve_stock", "kind": "CALLS"},
+    {"src": "py:orders.persist", "dst": "py:stock.Store.save", "kind": "CALLS"},
+    {"src": "py:shop.catalog.quote", "dst": "py:shop.pricing.price", "kind": "CALLS"},
+    {"src": "py:tests.test_orders.test_checkout_caps_at_available", "dst": "py:orders.checkout", "kind": "CALLS"}
+  ],
+  "refusals": [
+    {"edge": {"src": "py:orders.checkout", "dst": "py:src.stock.reserve_stock", "kind": "CALLS"},
+     "why": "PREDICTED BEFORE SCORING. The pre-fix target: an external placeholder named for the import text, which calls an in-repo function third-party."},
+    {"edge": {"src": "py:orders", "dst": "py:src.stock.reserve_stock", "kind": "IMPORTS"},
+     "why": "PREDICTED BEFORE SCORING. The same placeholder, reached by the import."},
+    {"edge": {"src": "py:shop.catalog.quote", "dst": "py:src.shop.pricing.price", "kind": "CALLS"},
+     "why": "PREDICTED BEFORE SCORING. The sub-package spelling of the same placeholder."},
+    {"edge": {"src": "py:tests.test_orders.test_checkout_caps_at_available", "dst": "py:src.orders.checkout", "kind": "CALLS"},
+     "why": "PREDICTED BEFORE SCORING. A test outside `src/` importing through it."}
+  ],
+  "known_gaps": [],
+  "false_positives": [],
+  "excluded": [
+    "The guard's decoys (a `src.` import naming nothing under `src/`, and a root-level namesake it must not join) need an import that resolves to nothing, which is not valid code for a corpus fixture; they are pinned in tests/pkg/test_python_reexport.py instead.",
+    "`assert` and `min` are builtins and produce no edge (see python/plain)."
+  ],
+  "open_questions": []
+}
