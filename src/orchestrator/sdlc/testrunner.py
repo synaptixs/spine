@@ -719,6 +719,18 @@ class RubyTestRunner:
                     5,
                     _clip("\n".join(captured) + f"\nNo {framework} tests found; refusing an empty green."),
                 )
+            legacy = ruby.test_unit_files(suite) if framework == "minitest" else []
+            if legacy:  # D2: named, rather than run and reported as "no examples"
+                names = ", ".join(f.relative_to(root).as_posix() for f in legacy[:3])
+                more = f" and {len(legacy) - 3} more" if len(legacy) > 3 else ""
+                return TestRunResult(
+                    False,
+                    5,
+                    _clip(
+                        "\n".join(captured) + f"\nThis suite uses test-unit ({names}{more}); Ruby codegen "
+                        "runs Minitest and RSpec only, so it cannot call this suite green."
+                    ),
+                )
             owners: list[Path] = []
             for file in await ruby.changed_ruby_files(root, capture=_exec_capture):
                 for test in ruby.owning_tests(file, root, framework):
@@ -737,7 +749,8 @@ class RubyTestRunner:
                         False,
                         5,
                         _clip(
-                            "\n".join(captured) + "\nThe run reported no examples; refusing an empty green."
+                            "\n".join(captured) + "\nThe run reported no examples that ran (skipped or "
+                            "pending ones do not count); refusing an empty green."
                         ),
                     )
             return TestRunResult(True, 0, _clip("\n".join(captured)))

@@ -644,11 +644,7 @@ def ruby_project_error(root: Path | str, layout: ToolchainLayout | None) -> str 
     if problem is not None:
         return problem
     if ruby.is_rails_app(root):
-        return (
-            "Ruby codegen supports plain Ruby only: this is a Rails application, and its test suite "
-            "loads `rails_helper`, which needs a database Spine does not provision. Rails support "
-            "is planned separately; generate into a plain Ruby library or gem instead."
-        )
+        return ruby.RAILS_REFUSAL
     if (root / "Gemfile").is_file() and shutil.which("bundle") is None:
         return (
             "This repository has a Gemfile, so Ruby codegen needs `bundle` (Bundler) on PATH. "

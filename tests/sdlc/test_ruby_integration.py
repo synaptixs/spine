@@ -3,10 +3,12 @@
 Real green, deliberately red, an actionable missing-toolchain error, and an idempotent scaffold
 -- each through the real ``ruby``/``bundle``, each green run re-run from a clean clone.
 
-Skipped without a PATH Ruby >= 3.1 (the macOS system Ruby is 2.6), so CI's runners, which have
-none, do not run them: they are run locally and recorded in the track's evidence. The RSpec
-proofs install RSpec into the worktree's ``vendor/bundle`` -- the D6 path -- which needs the
-network, so they also need ``SPINE_RUBY_NETWORK=1``.
+Opt-in with ``SPINE_RUBY_INTEGRATION=1``, and skipped without a PATH Ruby >= 3.1 (the macOS
+system Ruby is 2.6). The opt-in is what keeps them out of the main CI job: GitHub's Ubuntu image
+ships a Ruby of its own, so a PATH probe alone would run them there unplanned, on whatever Ruby
+that image carries. The dedicated ``ruby-codegen`` CI job sets the variable on a pinned Ruby.
+The RSpec proofs install RSpec into the worktree's ``vendor/bundle`` -- the D6 path -- which
+needs the network, so they also need ``SPINE_RUBY_NETWORK=1``; CI does not set it.
 """
 
 from __future__ import annotations
@@ -25,7 +27,13 @@ from orchestrator.sdlc.scaffold import scaffold
 from orchestrator.sdlc.testenv import RubyToolEnvironment, ruby_project_error
 from orchestrator.sdlc.testrunner import RubyTestRunner
 
-pytestmark = pytest.mark.skipif(ruby.version_error() is not None, reason="no ruby >= 3.1 on PATH")
+pytestmark = [
+    pytest.mark.skipif(
+        os.environ.get("SPINE_RUBY_INTEGRATION") != "1",
+        reason="real-Ruby proofs; set SPINE_RUBY_INTEGRATION=1",
+    ),
+    pytest.mark.skipif(ruby.version_error() is not None, reason="no ruby >= 3.1 on PATH"),
+]
 _NETWORK = os.environ.get("SPINE_RUBY_NETWORK") == "1"
 
 
@@ -250,17 +258,21 @@ def _require_built_gem(repo: Path, home: Path) -> subprocess.CompletedProcess[st
     )
 
 
-def test_a_gem_with_a_literal_file_list_still_loads_once_built(tmp_path: Path) -> None:
-    """B209, end to end: the built gem -- not the checkout -- is what users ``require``."""
+@pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["lf", "crlf"])
+def test_a_gem_with_a_literal_file_list_still_loads_once_built(tmp_path: Path, newline: str) -> None:
+    """B209, end to end: the built gem -- not the checkout -- is what users ``require``. And B216:
+    a CRLF gemspec keeps CRLF on every line, and still builds."""
     repo = tmp_path / "gem"
+    spec = (
+        'Gem::Specification.new do |s|\n  s.name = "parcel"\n  s.version = "0.1.0"\n'
+        '  s.summary = "parcel"\n  s.authors = ["T"]\n  s.license = "MIT"\n'
+        '  s.files = ["lib/parcel.rb".freeze, "lib/parcel/label.rb".freeze]\nend\n'
+    )
+    repo.mkdir()
+    (repo / "parcel.gemspec").write_bytes(spec.replace("\n", newline).encode())
     _write(
         repo,
         {
-            "parcel.gemspec": (
-                'Gem::Specification.new do |s|\n  s.name = "parcel"\n  s.version = "0.1.0"\n'
-                '  s.summary = "parcel"\n  s.authors = ["T"]\n  s.license = "MIT"\n'
-                '  s.files = ["lib/parcel.rb".freeze, "lib/parcel/label.rb".freeze]\nend\n'
-            ),
             "lib/parcel.rb": 'module Parcel\nend\n\nrequire "parcel/label"\n',
             "lib/parcel/label.rb": "module Parcel\n  class Label\n  end\nend\n",
         },
@@ -277,3 +289,16 @@ def test_a_gem_with_a_literal_file_list_still_loads_once_built(tmp_path: Path) -
     assert ruby.sync_file_lists(repo) == ["parcel.gemspec files: added lib/parcel/box.rb"]
     after = _require_built_gem(repo, tmp_path / "after")
     assert after.returncode == 0 and after.stdout.strip() == "Parcel::Box", after.stderr
+    written = (repo / "parcel.gemspec").read_bytes()
+    assert written.count(b"\n") == written.count(newline.encode())  # no line changed its ending
+
+
+async def test_a_namespaced_greenfield_package_loads_and_is_green(tmp_path: Path) -> None:
+    """B212, through the real ``ruby``: the scaffold's own test loads ``Shop::Cart``."""
+    repo = tmp_path / "app"
+    repo.mkdir()
+    layout = resolve_layout(repo, mode="new", language="ruby", package_name="Shop::Cart")
+    assert scaffold(repo, layout)
+    _commit(repo)
+    green = await RubyTestRunner().run(path=str(repo))
+    assert green.passed and "1 runs, 1 assertions, 0 failures" in green.output, green.output

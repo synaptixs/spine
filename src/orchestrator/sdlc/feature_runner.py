@@ -801,6 +801,8 @@ async def _withdraw_untested_production(
     runner: Any,
     testenv: Any,
     emit: Callable[[str], None],
+    *,
+    forget: Callable[[Path, list[str]], list[str]] | None = None,
 ) -> list[str]:
     """Take the production files nothing exercises out of the change, if the rest stands.
 
@@ -816,6 +818,9 @@ async def _withdraw_untested_production(
     files are stashed, the suite and the type check re-run once, and the stash is dropped only
     if both hold; otherwise it is popped and the run fails exactly as it would have. Returns the
     files withdrawn, ``[]`` when nothing was.
+
+    ``forget`` is the toolchain's ``forget_files``: once the drop has made the withdrawal final,
+    it takes the files out of any list the language keeps of them (B211, a gem's file list).
     """
     from orchestrator.sdlc.testenv import run_with_autoheal
 
@@ -855,6 +860,12 @@ async def _withdraw_untested_production(
         f"[coverage] withdrawn: {names} — no test exercises it after the cover attempts; the suite "
         "and type check pass without it, so the run keeps the rest"
     )
+    if forget is not None:
+        try:
+            for note in forget(path, list(gaps)):
+                emit(f"[coverage] {note}")
+        except (OSError, ValueError) as exc:  # the withdrawal stands; say what is left listed
+            emit(f"[coverage] could not take {names} out of the project's file list: {exc}")
     return list(gaps)
 
 
@@ -2000,7 +2011,7 @@ async def run_feature(
                             # whose tested change stands, try taking the untested files out — once.
                             if coverage_withdraw_enabled() and not withdrawn_production:
                                 gone = await _withdraw_untested_production(
-                                    path, changed, gaps, runner, testenv, emit
+                                    path, changed, gaps, runner, testenv, emit, forget=toolchain.forget_files
                                 )
                                 if gone:
                                     withdrawn_production = gone

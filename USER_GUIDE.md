@@ -1006,18 +1006,20 @@ stops the run with the version it found and a PATH hint. Version managers (rbenv
 are your shell's job: Spine runs whichever `ruby` PATH names.
 
 **Plain Ruby only.** A Rails application (`config/application.rb` declaring
-`Rails::Application`, or a `spec/rails_helper.rb` suite) is refused before anything runs: its
-tests need a database Spine does not provision. Native extensions are not supported.
+`Rails::Application`, or a `spec/rails_helper.rb` suite) is refused before anything is
+detected, scaffolded or run: its tests need a database Spine does not provision. Native
+extensions are not supported, and neither are test-unit suites (Minitest and RSpec only).
 
-Greenfield scaffolds `lib/<name>.rb` with `lib/<name>/`, `test/test_helper.rb` and a first test,
-a `Rakefile`, a `Gemfile` (minitest, rake), `.ruby-version` and a README — no gemspec. Use
-`--package-name OrderTotals` to name the top-level constant. Minitest and rake ship with Ruby,
+Greenfield scaffolds `lib/<name>.rb`, `test/test_helper.rb` and a first test, a `Rakefile`, a
+`Gemfile` (minitest, rake) and a README — no gemspec, and no `.ruby-version` (which Ruby runs is
+PATH's business). Use `--package-name OrderTotals` to name the top-level constant; a namespaced
+name such as `Shop::Cart` gets one `module` per segment. Minitest and rake ship with Ruby,
 so a greenfield run installs nothing and needs no network: its `Gemfile.lock` is resolved from
 the gems already installed (`bundle lock --local`) and committed with the change. Run
 `bundle lock --update` afterwards if you want the newest versions instead.
 
-Existing projects keep their test framework — `spec/` with `.rspec` is RSpec
-(`bundle exec rspec`), `test/` is Minitest — and their loading style decides placement:
+Existing projects keep their test framework — a `.rspec` file or `*_spec.rb` files under
+`spec/` mean RSpec (`bundle exec rspec`), otherwise `test/` is Minitest — and their loading style decides placement:
 
 - **Zeitwerk** (`Zeitwerk::Loader.for_gem`): a new constant goes at the path Zeitwerk expects
   (`Shop::OrderRefund` in `lib/shop/order_refund.rb`) and no `require` is added anywhere.
@@ -1027,8 +1029,10 @@ Existing projects keep their test framework — `spec/` with `.rspec` is RSpec
 Tests mirror the source path, or follow the repository's own naming (`test_<name>.rb`).
 When the gem lists its files explicitly — a tracked Hoe `Manifest.txt`, or a gemspec
 `files = [ "..." ]` of plain strings — Spine adds each new file to the list, sorted and in the
-list's own style, so the built gem ships it. Globs and `git ls-files` need nothing; a literal
-list Spine cannot parse is named in the test output for you to update.
+list's own style and line endings, so the built gem ships it. Globs and `git ls-files` need
+nothing; a literal list Spine will not rewrite — `%w[...]`, one with a splat or a call, or more
+than one — is named in the test output for you to update. A new file the coverage stage later
+withdraws is taken back out of the list.
 
 Gems come from the machine when `bundle check` is satisfied; otherwise `bundle install` runs
 into the run's own worktree (`vendor/bundle`, set through the environment — no `.bundle/config`
@@ -1040,7 +1044,8 @@ Before testing, every changed `.rb` file passes `ruby -wc`; RuboCop runs on the 
 only when the repository has a `.rubocop.yml` **and** RuboCop in its bundle. The runner then
 runs the tests that own the change and the whole suite — `bundle exec rspec`, or Minitest per
 file with `ruby -Ilib -Itest` and the whole suite through `rake test` when the `Rakefile`
-defines it. A run that reports no examples fails.
+defines it. A run that reports no examples that ran fails: skipped and pending ones do not
+count.
 
 Write acceptance criteria as statements about the code — "`parse(x)` returns `y`", "the class
 lives in `lib/shop/refund.rb`" — not "the suite is green". The review step judges the change's

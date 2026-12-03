@@ -213,6 +213,24 @@ def test_existing_mode_without_a_ruby_project_refuses(tmp_path: Path) -> None:
         resolve_layout(tmp_path, mode="existing", language="ruby")
 
 
+_TYPICAL_RAILS_APP = {
+    "Gemfile": "gem 'rails'\n",
+    "config/application.rb": "module Shop\n  class Application < Rails::Application\n  end\nend\n",
+    "config/environment.rb": "require_relative 'application'\n",
+    "app/models/order.rb": "class Order < ApplicationRecord\nend\n",
+    "lib/tasks/.keep": "",
+}
+
+
+@pytest.mark.parametrize("mode", ["existing", "auto", "new"])
+def test_a_rails_app_is_refused_as_rails_in_every_layout_mode(tmp_path: Path, mode: str) -> None:
+    """B213: the reason, before anything is detected or scaffolded -- never "no Ruby project
+    found", and never a skeleton written into the app first."""
+    _write(tmp_path, _TYPICAL_RAILS_APP)
+    with pytest.raises(ValueError, match="this is a Rails application"):
+        resolve_layout(tmp_path, mode=mode, language="ruby", package_name="Shop")
+
+
 def test_auto_layout_refuses_to_scaffold_beside_loose_ruby() -> None:
     from orchestrator.sdlc.layout import LOOKED_FOR, SOURCE_SUFFIXES_BY_LANGUAGE
 
@@ -292,6 +310,16 @@ def test_scaffold_writes_d9s_set_and_is_idempotent(tmp_path: Path) -> None:
     assert scaffold(tmp_path, layout) == []
 
 
+def test_a_namespaced_package_scaffolds_one_module_per_segment(tmp_path: Path) -> None:
+    """B212: `module Shop::Cart` raises NameError when `Shop` is not yet defined."""
+    layout = resolve_layout(tmp_path, mode="new", language="ruby", package_name="Shop::Cart")
+    scaffold(tmp_path, layout)
+    assert (tmp_path / "lib/shop/cart.rb").read_text() == (
+        "# frozen_string_literal: true\n\nmodule Shop\n  module Cart\n  end\nend\n"
+    )
+    assert "assert_kind_of Module, Shop::Cart" in (tmp_path / "test/cart_test.rb").read_text()
+
+
 # ---- toolchain refusals (D2, D4) ------------------------------------------------------------------
 
 
@@ -311,8 +339,7 @@ def test_project_error_refuses_a_rails_application(tmp_path: Path, monkeypatch: 
     monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
     monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
     _write(tmp_path, {"config/application.rb": "class App < Rails::Application\nend\n", "Gemfile": ""})
-    layout = resolve_layout(tmp_path, mode="new", language="ruby", package_name="App")
-    message = ruby_project_error(tmp_path, layout)
+    message = ruby_project_error(tmp_path, None)  # layout resolution refuses it first now (B213)
     assert message is not None and "Rails" in message and "database" in message
 
 
@@ -485,6 +512,149 @@ def test_a_files_array_spine_cannot_edit_is_named_not_rewritten(tmp_path: Path) 
     assert len(notes) == 1 and "add lib/parcel/box.rb by hand" in notes[0]
 
 
+def test_a_word_array_that_lists_lib_is_named_not_rewritten(tmp_path: Path) -> None:
+    """B214: `%w[...]` is a literal list too; a new lib/ file is missing from it, and saying so is
+    the difference between a warning and a gem that does not load."""
+    spec = "Gem::Specification.new do |s|\n  s.files = %w[README.md lib/parcel.rb lib/parcel/label.rb]\nend\n"
+    _write(tmp_path, {k: v for k, v in _HOE_GEM.items() if k != "Manifest.txt"} | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    notes = ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "parcel.gemspec").read_text() == spec
+    assert notes == ["parcel.gemspec files: Spine cannot edit this list -- add lib/parcel/box.rb by hand"]
+
+
+def test_a_word_array_beside_a_glob_stays_quiet(tmp_path: Path) -> None:
+    """A measured gem shape, `%w[...]` plus a glob: the glob carries the new lib/ file, so
+    "add it by hand" would be wrong advice -- even when the word list names a lib/ file too."""
+    spec = (
+        "Gem::Specification.new do |s|\n"
+        '  s.files = %w[README.md lib/parcel.rb] + Dir["lib/parcel/**/*.rb"]\nend\n'
+    )
+    _write(tmp_path, {k: v for k, v in _HOE_GEM.items() if k != "Manifest.txt"} | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    assert ruby.sync_file_lists(tmp_path) == []
+    assert (tmp_path / "parcel.gemspec").read_text() == spec
+
+
+@pytest.mark.parametrize(
+    "other",
+    ['s.files = ["lib/parcel.rb", "README.md"]', "s.files = %w[lib/parcel.rb README.md]"],
+    ids=["two-literal-lists", "a-literal-and-a-word-list"],
+)
+def test_two_files_lists_are_named_not_guessed(tmp_path: Path, other: str) -> None:
+    """B214: with two `files =` lists Spine cannot tell which one ships; it says what to add."""
+    spec = (
+        "Gem::Specification.new do |s|\n"
+        '  if ENV["X"]\n    s.files = ["lib/parcel.rb"]\n'
+        f"  else\n    {other}\n"
+        "  end\nend\n"
+    )
+    _write(tmp_path, {k: v for k, v in _HOE_GEM.items() if k != "Manifest.txt"} | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    notes = ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "parcel.gemspec").read_text() == spec
+    assert notes == ["parcel.gemspec files: Spine cannot edit this list -- add lib/parcel/box.rb by hand"]
+
+
+def test_crlf_lists_keep_their_line_endings(tmp_path: Path) -> None:
+    """B216: a one-entry change must not rewrite every line of a CRLF file."""
+    manifest = _HOE_GEM["Manifest.txt"].replace("\n", "\r\n")
+    spec = (
+        'Gem::Specification.new do |s|\r\n  s.files = [\r\n    "Manifest.txt",\r\n    "lib/parcel.rb",\r\n'
+        '    "lib/parcel/label.rb",\r\n  ]\r\nend\r\n'
+    )
+    _write_bytes(tmp_path, _HOE_GEM | {"Manifest.txt": manifest, "parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "Manifest.txt").read_bytes() == (
+        b"Manifest.txt\r\nREADME.md\r\nlib/parcel.rb\r\nlib/parcel/box.rb\r\nlib/parcel/label.rb\r\n"
+        b"test/test_parcel.rb\r\ntest/test_parcel_box.rb\r\n"
+    )
+    assert (tmp_path / "parcel.gemspec").read_bytes() == spec.replace(
+        '    "lib/parcel.rb",\r\n', '    "lib/parcel.rb",\r\n    "lib/parcel/box.rb",\r\n'
+    ).encode()
+
+
+def _write_bytes(root: Path, files: dict[str, str]) -> None:
+    """Like `_write`, but with no newline translation: the bytes on disk are the string's."""
+    for rel, text in files.items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode())
+
+
+def test_forget_files_takes_back_only_what_this_change_added(tmp_path: Path) -> None:
+    """B211: a withdrawn new file leaves both lists; a file HEAD's list already held stays."""
+    spec = (
+        "Gem::Specification.new do |s|\n"
+        '  s.files = ["Manifest.txt".freeze, "lib/parcel.rb".freeze, "lib/parcel/label.rb".freeze, '
+        '"lib/parcel/old.rb".freeze]\nend\n'
+    )
+    stale = _HOE_GEM["Manifest.txt"] + "lib/parcel/old.rb\n"  # HEAD lists a file it lacks
+    _write(tmp_path, _HOE_GEM | {"parcel.gemspec": spec, "Manifest.txt": stale})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    ruby.sync_file_lists(tmp_path)
+    (tmp_path / "lib/parcel/box.rb").unlink()  # what the withdrawal's stash drop leaves
+    assert ruby.forget_files(tmp_path, ["test/test_parcel_box.rb"]) == []  # still there: kept
+    notes = ruby.forget_files(tmp_path, ["lib/parcel/box.rb", "lib/parcel/label.rb", "lib/parcel/old.rb"])
+    assert (tmp_path / "Manifest.txt").read_text() == (
+        _HOE_GEM["Manifest.txt"] + "lib/parcel/old.rb\ntest/test_parcel_box.rb\n"
+    )  # label.rb and old.rb were in HEAD's list: not Spine's to remove; the test file stays
+    assert (tmp_path / "parcel.gemspec").read_text() == spec
+    assert notes == [
+        "Manifest.txt: removed lib/parcel/box.rb",
+        "parcel.gemspec files: removed lib/parcel/box.rb",
+    ]
+    assert ruby.forget_files(tmp_path, ["lib/parcel/box.rb"]) == []  # idempotent
+
+
+async def test_a_withdrawn_file_leaves_the_gem_file_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B211 end to end: the coverage stage's withdrawal, with the Ruby hook the pipeline passes."""
+    from types import SimpleNamespace
+
+    from orchestrator.sdlc import feature_runner as fr
+
+    _write(tmp_path, _HOE_GEM)
+    _commit_all(tmp_path)
+    _write(
+        tmp_path,
+        {
+            "lib/parcel/box.rb": "module Parcel\n  class Box\n  end\nend\n",
+            "lib/parcel/crate.rb": "module Parcel\n  class Crate\n  end\nend\n",
+            "test/test_parcel_box.rb": "# box\n",
+        },
+    )
+
+    class _SyncingRunner:  # what RubyTestRunner does first, every pass
+        async def run(self, *, path: str) -> SimpleNamespace:
+            ruby.sync_file_lists(Path(path))
+            return SimpleNamespace(passed=True, returncode=0, output="")
+
+    async def _no_type_errors(*_a: object, **_k: object) -> str:
+        return ""
+
+    monkeypatch.setattr(fr, "_typecheck_the_change", _no_type_errors)
+    runner = _SyncingRunner()
+    await runner.run(path=str(tmp_path))  # the earlier passes listed both new files
+    log: list[str] = []
+    changed = ["lib/parcel/box.rb", "lib/parcel/crate.rb", "test/test_parcel_box.rb"]
+    gone = await fr._withdraw_untested_production(
+        tmp_path, changed, ["lib/parcel/crate.rb"], runner, None, log.append,
+        forget=get_toolchain("ruby").forget_files,
+    )  # fmt: skip
+    assert gone == ["lib/parcel/crate.rb"] and not (tmp_path / "lib/parcel/crate.rb").exists()
+    manifest = (tmp_path / "Manifest.txt").read_text()
+    assert "lib/parcel/crate.rb" not in manifest and "lib/parcel/box.rb" in manifest
+    assert "[coverage] Manifest.txt: removed lib/parcel/crate.rb" in log
+
+
 async def test_runner_syncs_the_file_list_before_it_tests(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -593,6 +763,11 @@ def test_test_files_per_framework(tmp_path: Path) -> None:
         ("164 runs, 323 assertions, 0 failures, 0 errors, 0 skips\n", "minitest", 164),
         ("12 tests, 30 assertions, 0 failures, 0 errors, 0 skips\n", "minitest", 12),  # minitest-reporters
         ("0 runs, 0 assertions, 0 failures, 0 errors, 0 skips\n", "minitest", 0),
+        # B215: a skipped or pending example did not run, so it does not count
+        ("3 examples, 0 failures, 3 pending\n", "rspec", 0),
+        ("3 examples, 0 failures, 1 pending\n", "rspec", 2),
+        ("2 runs, 0 assertions, 0 failures, 0 errors, 2 skips\n", "minitest", 0),
+        ("5 runs, 9 assertions, 0 failures, 0 errors, 1 skips\n", "minitest", 4),
         ("Syntax OK\n", "minitest", None),
     ],
 )
@@ -637,6 +812,46 @@ async def test_runner_refuses_zero_examples(tmp_path: Path, monkeypatch: pytest.
     )
     result = await RubyTestRunner().run(path=str(tmp_path))
     assert not result.passed and result.returncode == 5 and "empty" in result.output
+
+
+async def test_runner_refuses_a_run_where_every_example_is_pending(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B215: `xit` everywhere exits 0; nothing ran, so it is not a green."""
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(tmp_path, _ZEITWERK_GEM)
+    _commit_all(tmp_path)
+    monkeypatch.setattr(
+        "orchestrator.sdlc.testrunner._exec_capture",
+        _scripted({"rspec": (0, "3 examples, 0 failures, 3 pending\n"), "-wc": (0, "Syntax OK\n")}, []),
+    )
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert not result.passed and result.returncode == 5 and "skipped or pending" in result.output
+
+
+async def test_runner_names_a_test_unit_suite_instead_of_running_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """D2: test-unit is not supported; the refusal says so rather than "no examples"."""
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(
+        tmp_path,
+        {
+            "lib/parcel.rb": "module Parcel\nend\n",
+            "test/test_parcel.rb": 'require "test/unit"\n\nclass TestParcel < Test::Unit::TestCase\nend\n',
+        },
+    )
+    _commit_all(tmp_path)
+    seen: list[tuple[str, ...]] = []
+    monkeypatch.setattr(
+        "orchestrator.sdlc.testrunner._exec_capture", _scripted({"-wc": (0, "Syntax OK\n")}, seen)
+    )
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert not result.passed and result.returncode == 5
+    assert "test-unit" in result.output and "test/test_parcel.rb" in result.output
+    assert not [argv for argv in seen if "-e" in argv]  # the suite never ran
 
 
 async def test_runner_runs_owning_specs_then_the_suite(

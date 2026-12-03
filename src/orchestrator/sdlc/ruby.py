@@ -40,8 +40,11 @@ _PRUNED = frozenset({"vendor", "tmp", "coverage", "pkg", "log", "node_modules"})
 
 _CONSTANT = re.compile(r"[A-Z]\w*(?:::[A-Z]\w*)*")
 _DECLARATION = re.compile(r"^(?P<indent>[ \t]*)(?:module|class)\s+(?P<name>[A-Z]\w*(?:::[A-Z]\w*)*)", re.M)
-_RSPEC_SUMMARY = re.compile(r"\b(\d+) examples?, \d+ failures?")
-_MINITEST_SUMMARY = re.compile(r"\b(\d+) (?:runs|tests), \d+ assertions")
+_RSPEC_SUMMARY = re.compile(r"\b(\d+) examples?, \d+ failures?(?:, (\d+) pending)?")
+_MINITEST_SUMMARY = re.compile(
+    r"\b(\d+) (?:runs|tests), \d+ assertions(?:, \d+ failures, \d+ errors, (\d+) skips)?"
+)
+_TEST_UNIT = re.compile(r"Test::Unit::TestCase|\brequire\s*\(?\s*[\"']test/unit[\"']")
 _VENDOR_EXCLUDE = "/vendor/bundle/"
 
 
@@ -204,6 +207,16 @@ def loading_style(root: Path) -> str:
     return "classic"
 
 
+#: Why a Rails application is refused (D2). One sentence for every place that refuses it: layout
+#: resolution, which must refuse before it detects or scaffolds anything (B213), the
+#: per-repository check, and the runner.
+RAILS_REFUSAL = (
+    "Ruby codegen supports plain Ruby only: this is a Rails application, and its test suite "
+    "loads `rails_helper`, which needs a database Spine does not provision. Rails support "
+    "is planned separately; generate into a plain Ruby library or gem instead."
+)
+
+
 def is_rails_app(root: Path) -> bool:
     """A Rails application -- refused (D2): its suite loads ``rails_helper`` and needs a database."""
     application = root / "config/application.rb"
@@ -281,12 +294,24 @@ def owning_tests(file: Path, root: Path, framework: str) -> list[Path]:
 
 
 def summary_count(output: str, framework: str) -> int | None:
-    """How many examples/runs the last summary line reports; 0 for RSpec's "No examples found"."""
+    """How many examples actually ran, by the last summary line; 0 for "No examples found".
+
+    Skipped (Minitest) and pending (RSpec) examples are subtracted (B215): both exit 0, so a
+    suite of nothing but ``skip`` or ``xit`` would otherwise count as a green that ran nothing.
+    """
     if framework == "rspec" and "No examples found" in output:
         return 0
     pattern = _RSPEC_SUMMARY if framework == "rspec" else _MINITEST_SUMMARY
     counts = pattern.findall(output)
-    return int(counts[-1]) if counts else None
+    if not counts:
+        return None
+    total, skipped = counts[-1]
+    return int(total) - int(skipped or 0)
+
+
+def test_unit_files(files: list[Path]) -> list[Path]:
+    """The test files written for test-unit, which Ruby codegen does not run (Minitest, RSpec)."""
+    return [f for f in files if _TEST_UNIT.search(f.read_text(encoding="utf-8", errors="replace"))]
 
 
 async def changed_ruby_files(root: Path, *, capture: ExecCapture | None = None) -> list[Path]:
@@ -389,6 +414,23 @@ def restore_lockfile(root: Path) -> bool:
 
 _FILES_ARRAY = re.compile(r"(\.files\s*=\s*\[)(?P<inner>[^\]]*)(\])")
 _LIST_ITEM = re.compile(r"""\s*(?P<q>["'])(?P<path>[^"'\\]+)(?P=q)(?P<freeze>\.freeze)?\s*""")
+# ``files = %w[...]`` (any of Ruby's four bracket pairs): a literal list Spine does not rewrite.
+_WORDS_ARRAY = re.compile(r"\.files\s*=\s*%[wW](?:\[([^\]]*)\]|\(([^)]*)\)|\{([^}]*)\}|<([^>]*)>)")
+# A file list computed at build time: a new committed file is already in it.
+_COMPUTED = re.compile(r"\b(?:Dir|FileList)\b|\bglob\b|ls-files")
+
+
+def _read(path: Path) -> str:
+    """The file's text with its line endings as they are: B216, a CRLF list stays CRLF."""
+    return path.read_bytes().decode("utf-8")
+
+
+def _write(path: Path, text: str) -> None:
+    path.write_bytes(text.encode("utf-8"))
+
+
+def _newline(text: str) -> str:
+    return "\r\n" if "\r\n" in text else "\n"
 
 
 def _added_files(root: Path) -> list[str]:
@@ -419,68 +461,110 @@ def _tracked(root: Path, rel: str) -> bool:
     return _git_out(root, "ls-files", "--error-unmatch", "--", rel)[0] == 0
 
 
-def _sync_manifest(root: Path, added: list[str]) -> str | None:
-    path = root / "Manifest.txt"
-    if not path.is_file() or path.is_symlink() or not _tracked(root, "Manifest.txt"):
-        return None
-    text = path.read_text(encoding="utf-8")
-    entries = [line for line in text.splitlines() if line.strip()]
-    merged = _merged(entries, _shipped(entries, added))
-    if merged != entries:
-        path.write_text("\n".join(merged) + "\n", encoding="utf-8")
-    committed = _git_out(root, "show", "HEAD:Manifest.txt")
-    base = set(committed[1].splitlines()) if not committed[0] else set()
-    listed = [name for name in merged if name not in base]
-    return f"Manifest.txt: added {', '.join(listed)}" if listed else None
+def _editable(root: Path, path: Path) -> bool:
+    return path.is_file() and not path.is_symlink() and _tracked(root, path.name)
 
 
-def _sync_gemspec(root: Path, spec: Path, added: list[str]) -> str | None:
-    if spec.is_symlink() or not _tracked(root, spec.name):
-        return None
-    text = spec.read_text(encoding="utf-8")
-    arrays = list(_FILES_ARRAY.finditer(text))
-    if len(arrays) != 1:
-        return None
-    array = arrays[0]
-    inner = array.group("inner")
-    raw = inner.rstrip()
-    trailing = raw.endswith(",")
-    pieces = (raw[:-1] if trailing else raw).split(",")
-    found = [_LIST_ITEM.fullmatch(piece) for piece in pieces]
-    items = [m for m in found if m is not None]
-    paths = [m.group("path") for m in items]
-    if len(items) != len(found):
-        # Not a plain list of strings (a splat, a call, a comment): name what it would need.
-        missing = [name for name in _shipped(paths, added) if name not in paths]
-        if not missing:
+def _committed_manifest(root: Path) -> set[str]:
+    rc, out = _git_out(root, "show", "HEAD:Manifest.txt")
+    return set(out.splitlines()) if not rc else set()
+
+
+def _committed_gemspec(root: Path, spec: Path) -> set[str]:
+    rc, out = _git_out(root, "show", f"HEAD:{spec.name}")
+    match = _FILES_ARRAY.search(out) if not rc else None
+    return {m.group("path") for m in _LIST_ITEM.finditer(match.group("inner"))} if match else set()
+
+
+class _Literal:
+    """The one ``files = [ ... ]`` of plain strings Spine edits, and how to write it back."""
+
+    def __init__(
+        self, text: str, array: re.Match[str], items: list[re.Match[str]], pieces: list[str]
+    ) -> None:
+        self.text, self.array, self.items, self.pieces = text, array, items, pieces
+        self.paths = [m.group("path") for m in items]
+
+    @classmethod
+    def parse(cls, text: str) -> _Literal | None:
+        """``None`` unless the gemspec has exactly one literal list, of plain strings only."""
+        arrays = list(_FILES_ARRAY.finditer(text))
+        if len(arrays) != 1 or _WORDS_ARRAY.search(text):
             return None
-        return f"{spec.name} files: Spine cannot edit this list -- add {', '.join(missing)} by hand"
-    first = items[0]
-    merged = _merged(paths, _shipped(paths, added))
-    if merged != paths:
+        inner = arrays[0].group("inner").rstrip()
+        pieces = (inner[:-1] if inner.endswith(",") else inner).split(",")
+        found = [_LIST_ITEM.fullmatch(piece) for piece in pieces]
+        items = [m for m in found if m is not None]
+        return cls(text, arrays[0], items, pieces) if items and len(items) == len(found) else None
+
+    def with_paths(self, names: list[str]) -> str:
+        """The gemspec with this list holding ``names``, in the first entry's quote and ``.freeze``
+        style and the list's own separators -- so the line endings are the file's own (B216)."""
+        inner = self.array.group("inner")
+        raw = inner.rstrip()
+        pieces, first = self.pieces, self.items[0]
         quote, freeze = first.group("q"), first.group("freeze") or ""
         lead = pieces[0][: len(pieces[0]) - len(pieces[0].lstrip())]
         sep = "," + pieces[1][: len(pieces[1]) - len(pieces[1].lstrip())] if len(pieces) > 1 else ", "
         if "\n" in inner and len(pieces) == 1:
             sep = "," + lead
-        tail = ("," if trailing else "") + inner[len(raw) :]
-        body = lead + sep.join(f"{quote}{name}{quote}{freeze}" for name in merged) + tail
-        spec.write_text(text[: array.start("inner")] + body + text[array.end("inner") :], encoding="utf-8")
-    committed = _git_out(root, "show", f"HEAD:{spec.name}")
-    base_match = _FILES_ARRAY.search(committed[1]) if not committed[0] else None
-    base = {m.group("path") for m in _LIST_ITEM.finditer(base_match.group("inner"))} if base_match else set()
+        tail = ("," if raw.endswith(",") else "") + inner[len(raw) :]
+        body = lead + sep.join(f"{quote}{name}{quote}{freeze}" for name in names) + tail
+        return self.text[: self.array.start("inner")] + body + self.text[self.array.end("inner") :]
+
+
+def _sync_manifest(root: Path, added: list[str]) -> str | None:
+    path = root / "Manifest.txt"
+    if not _editable(root, path):
+        return None
+    text = _read(path)
+    entries = [line for line in text.splitlines() if line.strip()]
+    merged = _merged(entries, _shipped(entries, added))
+    if merged != entries:
+        newline = _newline(text)
+        _write(path, newline.join(merged) + newline)
+    base = _committed_manifest(root)
     listed = [name for name in merged if name not in base]
-    return f"{spec.name} files: added {', '.join(listed)}" if listed else None
+    return f"Manifest.txt: added {', '.join(listed)}" if listed else None
+
+
+def _sync_gemspec(root: Path, spec: Path, added: list[str]) -> str | None:
+    if not _editable(root, spec):
+        return None
+    text = _read(spec)
+    literal = _Literal.parse(text)
+    if literal is not None:
+        merged = _merged(literal.paths, _shipped(literal.paths, added))
+        if merged != literal.paths:
+            _write(spec, literal.with_paths(merged))
+        base = _committed_gemspec(root, spec)
+        listed = [name for name in merged if name not in base]
+        return f"{spec.name} files: added {', '.join(listed)}" if listed else None
+    # A list Spine will not rewrite (B214): a splat or call in it, `%w[...]`, or more than one --
+    # which of two ships is a runtime question. Name what it would need. A word list beside a
+    # glob is the measured documents-plus-`Dir[...]` shape, and the glob carries the new files.
+    arrays = list(_FILES_ARRAY.finditer(text))
+    words = [
+        word for m in _WORDS_ARRAY.finditer(text) for body in m.groups() if body for word in body.split()
+    ]
+    if not arrays and (not words or _COMPUTED.search(text)):
+        return None
+    paths = [m.group("path") for array in arrays for m in _LIST_ITEM.finditer(array.group("inner"))] + words
+    missing = [name for name in _shipped(paths, added) if name not in paths]
+    if not missing:
+        return None
+    return f"{spec.name} files: Spine cannot edit this list -- add {', '.join(missing)} by hand"
 
 
 def sync_file_lists(root: Path) -> list[str]:
     """Add this change's new files to the gem's explicit file lists; one note per list touched.
 
-    ``Manifest.txt`` (tracked) and a gemspec's ``files = [ ... ]`` of plain strings get each new
-    file under a top-level directory they already name, in sorted position when the list is
-    sorted, in the list's own quoting and ``.freeze`` style. Globs and ``git ls-files`` already
-    see a committed file and are left alone; a literal array that is not plain strings is named,
-    not rewritten. The notes describe the list against ``HEAD``, so a repeated sync repeats them.
+    ``Manifest.txt`` (tracked) and a gemspec's one ``files = [ ... ]`` of plain strings get each
+    new file under a top-level directory they already name, in sorted position when the list is
+    sorted, in the list's own quoting, ``.freeze`` style and line endings. Globs and
+    ``git ls-files`` already see a committed file and are left alone; any other literal list
+    (``%w[...]``, a splat, two of them) is named, not rewritten. The notes describe the list
+    against ``HEAD``, so a repeated sync repeats them.
     """
     added = _added_files(root)
     if not added:
@@ -490,6 +574,40 @@ def sync_file_lists(root: Path) -> list[str]:
     if spec is not None:
         notes.append(_sync_gemspec(root, spec, added))
     return [note for note in notes if note]
+
+
+def forget_files(root: Path, files: list[str]) -> list[str]:
+    """Take withdrawn files back out of the lists a sync put them in (B211); one note per list.
+
+    The add-only sync cannot do this itself: the proof stage's stash makes a new file vanish
+    for a moment too, and a sync that pruned absent files would drop it from the commit. The
+    coverage stage's withdrawal is the one place a new file leaves for good, so it says which
+    (``Toolchain.forget_files``). Only an entry ``HEAD``'s list lacked, whose file is gone, is
+    removed -- a withdrawn edit to a file the gem already shipped leaves its entry alone.
+    """
+    gone = [name for name in files if not (root / name).exists()]
+    if not gone:
+        return []
+    notes: list[str] = []
+    manifest = root / "Manifest.txt"
+    if _editable(root, manifest):
+        text = _read(manifest)
+        entries = [line for line in text.splitlines() if line.strip()]
+        base = _committed_manifest(root)
+        drop = [entry for entry in entries if entry in gone and entry not in base]
+        if drop:
+            newline = _newline(text)
+            _write(manifest, newline.join(e for e in entries if e not in drop) + newline)
+            notes.append(f"Manifest.txt: removed {', '.join(drop)}")
+    spec = gemspec(root)
+    literal = _Literal.parse(_read(spec)) if spec is not None and _editable(root, spec) else None
+    if spec is not None and literal is not None:
+        base = _committed_gemspec(root, spec)
+        drop = [name for name in literal.paths if name in gone and name not in base]
+        if drop:
+            _write(spec, literal.with_paths([name for name in literal.paths if name not in drop]))
+            notes.append(f"{spec.name} files: removed {', '.join(drop)}")
+    return notes
 
 
 def rubocop_configured(root: Path) -> bool:
@@ -506,12 +624,14 @@ def rubocop_configured(root: Path) -> bool:
 
 __all__ = [
     "MIN_VERSION",
+    "RAILS_REFUSAL",
     "bundle_argv",
     "changed_ruby_files",
     "constant_name",
     "declared_constants",
     "entry_file",
     "exclude_vendor_bundle",
+    "forget_files",
     "gemspec",
     "is_project",
     "is_rails_app",
@@ -526,6 +646,7 @@ __all__ = [
     "sync_file_lists",
     "test_files",
     "test_framework",
+    "test_unit_files",
     "tests_dir",
     "top_constant",
     "version_error",

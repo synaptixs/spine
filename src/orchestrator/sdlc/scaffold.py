@@ -100,8 +100,12 @@ def _ruby_files(layout: TargetLayout) -> dict[str, str]:
     path = module_path(name)
     stem = path.rsplit("/", 1)[-1]
     tests = layout.tests_dir
+    # One `module` per segment (B212): `module Shop::Cart` is a NameError while `Shop` is undefined.
+    segments = name.split("::")
+    opening = "".join(f"{'  ' * depth}module {segment}\n" for depth, segment in enumerate(segments))
+    closing = "".join(f"{'  ' * depth}end\n" for depth in reversed(range(len(segments))))
     return {
-        f"{layout.source_dir}/{path}.rb": f"# frozen_string_literal: true\n\nmodule {name}\nend\n",
+        f"{layout.source_dir}/{path}.rb": f"# frozen_string_literal: true\n\n{opening}{closing}",
         f"{tests}/test_helper.rb": (
             "# frozen_string_literal: true\n\n"
             '$LOAD_PATH.unshift File.expand_path("../lib", __dir__)\n'

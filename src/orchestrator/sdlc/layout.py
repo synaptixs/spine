@@ -1923,8 +1923,8 @@ def _resolve_perl_layout(
 def detect_ruby_layout(root: Path, package_name: str | None = None) -> TargetLayout | None:
     """An existing Ruby project at ``root`` (D8): its entry constant, framework and loading style.
 
-    A Rails application is not refused here -- the environment refuses it with the reason (D2),
-    and layout resolution has no message channel for "found, but unsupported".
+    A Rails application never reaches this: :func:`_resolve_ruby_layout` refuses it first, with
+    the reason (D2, B213), in every mode.
     """
     from orchestrator.sdlc import ruby
 
@@ -1958,8 +1958,13 @@ def detect_ruby_layout(root: Path, package_name: str | None = None) -> TargetLay
 def _resolve_ruby_layout(
     root: Path, *, mode: str, package_name: str | None, repo: str | None, prefer_paths: Sequence[str] = ()
 ) -> TargetLayout:
-    from orchestrator.sdlc.ruby import constant_name
+    from orchestrator.sdlc.ruby import RAILS_REFUSAL, constant_name, is_rails_app
 
+    # B213: before anything is detected or scaffolded. Detection would otherwise report a typical
+    # app (no lib/<name>.rb) as "no Ruby project found", or `new`/`auto` would write a skeleton
+    # into it and only then reach the per-repository refusal.
+    if is_rails_app(root):
+        raise ValueError(RAILS_REFUSAL)
     if package_name:
         constant_name(package_name)
     existing = detect_ruby_layout(root, package_name) if mode != "new" else None
