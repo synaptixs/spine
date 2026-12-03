@@ -524,6 +524,17 @@ def test_a_word_array_that_lists_lib_is_named_not_rewritten(tmp_path: Path) -> N
     assert notes == ["parcel.gemspec files: Spine cannot edit this list -- add lib/parcel/box.rb by hand"]
 
 
+def test_a_docs_only_word_array_stays_quiet(tmp_path: Path) -> None:
+    """B214's own condition: a `%w[...]` naming only top-level documents never ships a lib/ file,
+    so it is not flagged."""
+    spec = "Gem::Specification.new do |s|\n  s.files = %w[README.md LICENSE]\nend\n"
+    _write(tmp_path, {k: v for k, v in _HOE_GEM.items() if k != "Manifest.txt"} | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    assert ruby.sync_file_lists(tmp_path) == []
+    assert (tmp_path / "parcel.gemspec").read_text() == spec
+
+
 def test_a_word_array_beside_a_glob_stays_quiet(tmp_path: Path) -> None:
     """A measured gem shape, `%w[...]` plus a glob: the glob carries the new lib/ file, so
     "add it by hand" would be wrong advice -- even when the word list names a lib/ file too."""
