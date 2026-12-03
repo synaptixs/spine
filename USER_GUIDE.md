@@ -1005,9 +1005,11 @@ Put a `ruby` of version 3.1 or later first on PATH, plus `bundle` when the repos
 stops the run with the version it found and a PATH hint. Version managers (rbenv, asdf, mise)
 are your shell's job: Spine runs whichever `ruby` PATH names.
 
-**Plain Ruby only.** A Rails application (`config/application.rb` declaring
-`Rails::Application`, or a `spec/rails_helper.rb` suite) is refused before anything is
-detected, scaffolded or run: its tests need a database Spine does not provision. Native
+**Plain Ruby only.** A Rails application or engine (`config/application.rb` declaring
+`Rails::Application`, a `spec/rails_helper.rb` suite, or an engine's `test/dummy` or
+`spec/dummy` app declaring one) is refused before anything is detected, scaffolded or run:
+its tests boot Rails and need a database Spine does not provision. A gem that only defines
+an engine or a Railtie for its Rails users, with no dummy app, is plain Ruby. Native
 extensions are not supported, and neither are test-unit suites (Minitest and RSpec only).
 
 Greenfield scaffolds `lib/<name>.rb`, `test/test_helper.rb` and a first test, a `Rakefile`, a

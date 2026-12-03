@@ -231,6 +231,51 @@ def test_a_rails_app_is_refused_as_rails_in_every_layout_mode(tmp_path: Path, mo
         resolve_layout(tmp_path, mode=mode, language="ruby", package_name="Shop")
 
 
+def _engine(suite: str) -> dict[str, str]:
+    """A Rails engine: plain gem layout at the root, its Rails application under the suite."""
+    return {
+        "Gemfile": 'source "https://rubygems.org"\ngemspec\n',
+        "blog.gemspec": 'Gem::Specification.new { |s| s.name = "blog"; s.add_dependency "rails" }\n',
+        "lib/blog.rb": 'require "blog/engine"\nmodule Blog\nend\n',
+        "lib/blog/engine.rb": "module Blog\n  class Engine < ::Rails::Engine\n  end\nend\n",
+        f"{suite}/dummy/config/application.rb": (
+            'require_relative "boot"\nrequire "rails/all"\n\nmodule Dummy\n'
+            "  class Application < Rails::Application\n  end\nend\n"
+        ),
+    }
+
+
+@pytest.mark.parametrize("suite", ["test", "spec"])
+@pytest.mark.parametrize("mode", ["existing", "auto"])
+def test_a_rails_engine_is_refused_as_rails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, suite: str, mode: str
+) -> None:
+    """B218: an engine's suite boots its dummy Rails app, so it is a Rails suite (D2)."""
+    from orchestrator.sdlc.testenv import ruby_project_error
+
+    _write(tmp_path, _engine(suite))
+    assert ruby.is_rails_app(tmp_path)
+    with pytest.raises(ValueError, match="Rails application or engine"):
+        resolve_layout(tmp_path, mode=mode, language="ruby")
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
+    assert ruby_project_error(tmp_path, None) == ruby.RAILS_REFUSAL
+
+
+def test_an_optional_engine_without_a_dummy_app_stays_plain_ruby(tmp_path: Path) -> None:
+    """B218's edge: a gem that defines an engine (or a Railtie) for Rails users but tests
+    without Rails is plain Ruby, and so is a dummy directory that declares no application."""
+    files = _engine("test")
+    files.pop("test/dummy/config/application.rb")
+    files["lib/blog/engine.rb"] = (
+        "module Blog\n  class Engine < ::Rails::Engine; end if defined?(Rails)\nend\n"
+    )
+    _write(tmp_path, files)
+    assert not ruby.is_rails_app(tmp_path)
+    _write(tmp_path, {"test/dummy/config/application.rb": "# placeholder\n"})
+    assert not ruby.is_rails_app(tmp_path)
+
+
 def test_auto_layout_refuses_to_scaffold_beside_loose_ruby() -> None:
     from orchestrator.sdlc.layout import LOOKED_FOR, SOURCE_SUFFIXES_BY_LANGUAGE
 
@@ -991,6 +1036,15 @@ async def test_runner_refuses_a_rails_application(tmp_path: Path) -> None:
     _write(tmp_path, {"config/application.rb": "class App < Rails::Application\nend\n"})
     result = await RubyTestRunner().run(path=str(tmp_path))
     assert not result.passed and result.returncode == 2 and "Rails" in result.output
+
+
+async def test_runner_refuses_a_rails_engine(tmp_path: Path) -> None:
+    """B218: the runner is the last of the three refusals, and says the same sentence."""
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(tmp_path, _engine("spec"))
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert not result.passed and result.returncode == 2 and result.output == ruby.RAILS_REFUSAL
 
 
 async def test_preflight_stops_on_a_syntax_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

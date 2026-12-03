@@ -211,19 +211,29 @@ def loading_style(root: Path) -> str:
 #: resolution, which must refuse before it detects or scaffolds anything (B213), the
 #: per-repository check, and the runner.
 RAILS_REFUSAL = (
-    "Ruby codegen supports plain Ruby only: this is a Rails application, and its test suite "
-    "loads `rails_helper`, which needs a database Spine does not provision. Rails support "
+    "Ruby codegen supports plain Ruby only: this is a Rails application or engine, and its test "
+    "suite boots Rails, which needs a database Spine does not provision. Rails support "
     "is planned separately; generate into a plain Ruby library or gem instead."
+)
+
+#: Where a Rails application declares itself: the app's own root, or an engine's dummy app, which
+#: the engine's suite boots (B218). A gem that only defines an engine or a Railtie for its Rails
+#: users, and tests without Rails, has no dummy app and stays plain Ruby.
+_RAILS_APPLICATIONS = (
+    "config/application.rb",
+    "test/dummy/config/application.rb",
+    "spec/dummy/config/application.rb",
 )
 
 
 def is_rails_app(root: Path) -> bool:
-    """A Rails application -- refused (D2): its suite loads ``rails_helper`` and needs a database."""
-    application = root / "config/application.rb"
-    if application.is_file() and "Rails::Application" in application.read_text(
-        encoding="utf-8", errors="replace"
-    ):
-        return True
+    """A Rails application or engine -- refused (D2): its suite boots Rails and needs a database."""
+    for rel in _RAILS_APPLICATIONS:
+        application = root / rel
+        if application.is_file() and "Rails::Application" in application.read_text(
+            encoding="utf-8", errors="replace"
+        ):
+            return True
     return (root / "spec/rails_helper.rb").is_file() and (root / "config/environment.rb").is_file()
 
 
