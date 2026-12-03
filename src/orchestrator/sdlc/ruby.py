@@ -46,6 +46,7 @@ _MINITEST_SUMMARY = re.compile(
 )
 _TEST_UNIT = re.compile(r"Test::Unit::TestCase|\brequire\s*\(?\s*[\"']test/unit[\"']")
 _VENDOR_EXCLUDE = "/vendor/bundle/"
+_LOCK_EXCLUDE = "/Gemfile.lock"
 
 
 def ruby_files(root: Path, suffixes: tuple[str, ...] = (".rb",)) -> Iterator[Path]:
@@ -377,22 +378,46 @@ def _git_out(root: Path, *args: str) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
-def exclude_vendor_bundle(root: Path) -> None:
-    """Keep the worktree's bundle out of ``git add -A`` without touching a tracked file.
+def _exclude(root: Path, pattern: str) -> bool:
+    """Add ``pattern`` to git's ``info/exclude``; ``True`` when it was not there yet.
 
     git's ``info/exclude`` is never part of a diff; a ``.gitignore`` edit would be.
     """
     rc, out = _git_out(root, "rev-parse", "--git-path", "info/exclude")
     if rc:
-        return
+        return False
     exclude = Path(out.strip())
     exclude = exclude if exclude.is_absolute() else root / exclude
     existing = exclude.read_text(encoding="utf-8") if exclude.is_file() else ""
-    if _VENDOR_EXCLUDE in existing.splitlines():
-        return
+    if pattern in existing.splitlines():
+        return False
     exclude.parent.mkdir(parents=True, exist_ok=True)
     sep = "" if not existing or existing.endswith("\n") else "\n"
-    exclude.write_text(existing + sep + _VENDOR_EXCLUDE + "\n", encoding="utf-8")
+    exclude.write_text(existing + sep + pattern + "\n", encoding="utf-8")
+    return True
+
+
+def exclude_vendor_bundle(root: Path) -> None:
+    """Keep the worktree's bundle out of ``git add -A`` without touching a tracked file."""
+    _exclude(root, _VENDOR_EXCLUDE)
+
+
+def exclude_untracked_lockfile(root: Path) -> bool:
+    """Keep a ``Gemfile.lock`` the repository does not track out of ``git add -A`` (B217).
+
+    ``ensure`` resolves a lock when there is none (``bundle lock --local``, or ``bundle install``),
+    and the runs after it need that lock. A repository that tracks its ``Gemfile`` but neither
+    tracks nor ignores ``Gemfile.lock`` chose not to ship one -- the ``bundle gem`` template's
+    ``.gitignore`` does not list it -- so the lock must not reach the PR. ``True`` when the
+    exclusion was added. Greenfield is untouched: its scaffolded ``Gemfile`` is not committed
+    before ``ensure``, so it is not tracked, and its offline lock ships with the change. A
+    tracked lock is :func:`restore_lockfile`'s case.
+    """
+    if not _tracked(root, "Gemfile") or _tracked(root, "Gemfile.lock"):
+        return False
+    if _git_out(root, "check-ignore", "-q", "--", "Gemfile.lock")[0] == 0:
+        return False
+    return _exclude(root, _LOCK_EXCLUDE)
 
 
 def restore_lockfile(root: Path) -> bool:
@@ -668,6 +693,7 @@ __all__ = [
     "constant_name",
     "declared_constants",
     "entry_file",
+    "exclude_untracked_lockfile",
     "exclude_vendor_bundle",
     "forget_files",
     "gemspec",

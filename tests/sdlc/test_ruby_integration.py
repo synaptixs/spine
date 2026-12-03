@@ -302,3 +302,26 @@ async def test_a_namespaced_greenfield_package_loads_and_is_green(tmp_path: Path
     _commit(repo)
     green = await RubyTestRunner().run(path=str(repo))
     assert green.passed and "1 runs, 1 assertions, 0 failures" in green.output, green.output
+
+
+async def test_minitest_brownfield_keeps_an_untracked_lockfile_out_of_the_diff(tmp_path: Path) -> None:
+    """B217 with real Bundler: a gem that tracks its Gemfile but neither tracks nor ignores its
+    lock (the `bundle gem` template's `.gitignore` does not list it). `ensure` resolves the lock
+    offline -- minitest and rake ship with Ruby -- and `git add -A` must not pick it up."""
+    repo = tmp_path / "gem"
+    _write(
+        repo,
+        {
+            "Gemfile": 'source "https://rubygems.org"\n\ngem "minitest"\ngem "rake"\n',
+            ".gitignore": "/.bundle/\n/pkg/\n/tmp/\n",
+            "lib/tally.rb": "# frozen_string_literal: true\n\nmodule Tally\nend\n",
+            "test/tally_test.rb": (
+                '# frozen_string_literal: true\n\nrequire "minitest/autorun"\nrequire "tally"\n\n'
+                "class TallyTest < Minitest::Test\n  def test_loads\n    assert Tally\n  end\nend\n"
+            ),
+        },
+    )
+    _commit(repo)
+    await RubyToolEnvironment().ensure(repo)
+    assert (repo / "Gemfile.lock").is_file()  # resolved, and used by the runs that follow
+    assert _git(repo, "add", "-A", "--dry-run").strip() == ""

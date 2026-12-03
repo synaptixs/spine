@@ -1040,7 +1040,8 @@ Gems come from the machine when `bundle check` is satisfied; otherwise `bundle i
 into the run's own worktree (`vendor/bundle`, set through the environment — no `.bundle/config`
 is written, and the bundle is kept out of the diff). A failed install stops the run with
 Bundler's output. A tracked `Gemfile.lock` that Bundler rewrote is restored unless the change
-edits the `Gemfile`.
+edits the `Gemfile`; one the repository neither tracks nor ignores is kept out of the diff
+through git's `info/exclude`, as the bundle is. (A greenfield run's lock is still committed.)
 
 Before testing, every changed `.rb` file passes `ruby -wc`; RuboCop runs on the changed files
 only when the repository has a `.rubocop.yml` **and** RuboCop in its bundle — read from

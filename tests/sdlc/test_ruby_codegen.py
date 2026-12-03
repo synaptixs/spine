@@ -802,6 +802,77 @@ async def test_an_existing_bundle_is_excluded_too(tmp_path: Path, monkeypatch: p
     assert "vendor/" not in _git(tmp_path, "status", "--porcelain")
 
 
+def _addable(root: Path) -> list[str]:
+    """What `git add -A` -- the commit paths' staging -- would put in the commit."""
+    return [line.split("'")[1] for line in _git(root, "add", "-A", "--dry-run").splitlines()]
+
+
+def _excludes(root: Path) -> str:
+    exclude = Path(_git(root, "rev-parse", "--git-path", "info/exclude").strip())
+    exclude = exclude if exclude.is_absolute() else root / exclude
+    return exclude.read_text() if exclude.is_file() else ""
+
+
+def test_an_untracked_lockfile_stays_out_of_a_brownfield_diff(tmp_path: Path) -> None:
+    """B217: a repository that tracks its Gemfile but not its lock chose not to ship one."""
+    _write(tmp_path, {"Gemfile": 'gem "minitest"\n', ".gitignore": "/pkg/\n", "lib/a.rb": ""})
+    _commit_all(tmp_path)
+    assert ruby.exclude_untracked_lockfile(tmp_path)
+    _write(tmp_path, {"Gemfile.lock": "GEM\n  specs:\n"})
+    assert "Gemfile.lock" not in _addable(tmp_path)
+    assert not ruby.exclude_untracked_lockfile(tmp_path)  # idempotent: excluded once
+    assert _excludes(tmp_path).splitlines().count("/Gemfile.lock") == 1
+    assert ".gitignore" not in _git(tmp_path, "status", "--porcelain")
+
+
+def test_a_greenfield_lockfile_is_still_committed(tmp_path: Path) -> None:
+    """B217's edge: the scaffold is not committed before `ensure`, so its Gemfile is untracked
+    and the lock it resolves offline ships with the change (USER_GUIDE)."""
+    _write(tmp_path, {"README.md": ""})
+    _commit_all(tmp_path)
+    _write(tmp_path, {"Gemfile": 'gem "minitest"\n', "Gemfile.lock": "GEM\n"})
+    assert not ruby.exclude_untracked_lockfile(tmp_path)
+    assert "Gemfile.lock" in _addable(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "files",
+    [
+        {"Gemfile": "", "Gemfile.lock": "GEM\n"},  # tracked: `restore_lockfile`'s case, not this one
+        {"Gemfile": "", ".gitignore": "/Gemfile.lock\n"},  # the repository ignores it already
+    ],
+)
+def test_a_tracked_or_ignored_lockfile_writes_no_exclude(tmp_path: Path, files: dict[str, str]) -> None:
+    _write(tmp_path, files)
+    _commit_all(tmp_path)
+    assert not ruby.exclude_untracked_lockfile(tmp_path)
+    assert "/Gemfile.lock" not in _excludes(tmp_path)
+
+
+async def test_ensure_keeps_the_lock_it_resolves_out_of_the_diff(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B217 through `ensure`: `bundle lock --local` writes the lock; nothing stages it."""
+    from orchestrator.sdlc.testenv import RubyToolEnvironment
+
+    _write(tmp_path, {"Gemfile": 'gem "minitest"\n', "lib/a.rb": ""})
+    _commit_all(tmp_path)
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
+
+    async def bundler(argv: tuple[str, ...], *, cwd: str, timeout: float) -> tuple[int, str]:
+        if "lock" in argv:
+            (tmp_path / "Gemfile.lock").write_text("GEM\n  specs:\n    minitest (5.25.1)\n")
+        return 0, "The Gemfile's dependencies are satisfied"
+
+    monkeypatch.setattr("orchestrator.sdlc.testrunner._exec_capture", bundler)
+    environment = RubyToolEnvironment()
+    await environment.ensure(tmp_path)
+    assert (tmp_path / "Gemfile.lock").is_file()
+    assert "Gemfile.lock" not in _addable(tmp_path)
+    assert "untracked Gemfile.lock" in environment.describe()
+
+
 def test_test_files_per_framework(tmp_path: Path) -> None:
     _write(tmp_path, _CLASSIC_GEM)
     assert [p.name for p in ruby.test_files(tmp_path, "minitest")] == ["test_printer.rb"]
