@@ -222,3 +222,58 @@ async def test_minitest_runs_a_suite_whose_helper_leaves_autorun_to_the_rakefile
     result = await RubyTestRunner().run(path=str(repo))
     assert result.passed, result.output
     assert result.output.count("1 runs, 1 assertions, 0 failures") == 2  # owning test, then the suite
+
+
+def _require_built_gem(repo: Path, home: Path) -> subprocess.CompletedProcess[str]:
+    """``gem build`` the checkout, install it into an empty ``GEM_HOME``, ``require`` it there."""
+    home.mkdir()
+    built = subprocess.run(
+        ["gem", "build", "parcel.gemspec", "-o", str(home / "parcel.gem")],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+    )
+    assert built.returncode == 0, built.stdout + built.stderr
+    env = {**os.environ, "GEM_HOME": str(home / "gems"), "GEM_PATH": str(home / "gems")}
+    subprocess.run(
+        ["gem", "install", "--local", "--no-document", str(home / "parcel.gem")],
+        env=env,
+        check=True,
+        capture_output=True,
+    )
+    return subprocess.run(
+        ["ruby", "-e", 'require "parcel"; puts Parcel::Box'],
+        env=env,
+        cwd=home,
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_a_gem_with_a_literal_file_list_still_loads_once_built(tmp_path: Path) -> None:
+    """B209, end to end: the built gem -- not the checkout -- is what users ``require``."""
+    repo = tmp_path / "gem"
+    _write(
+        repo,
+        {
+            "parcel.gemspec": (
+                'Gem::Specification.new do |s|\n  s.name = "parcel"\n  s.version = "0.1.0"\n'
+                '  s.summary = "parcel"\n  s.authors = ["T"]\n  s.license = "MIT"\n'
+                '  s.files = ["lib/parcel.rb".freeze, "lib/parcel/label.rb".freeze]\nend\n'
+            ),
+            "lib/parcel.rb": 'module Parcel\nend\n\nrequire "parcel/label"\n',
+            "lib/parcel/label.rb": "module Parcel\n  class Label\n  end\nend\n",
+        },
+    )
+    _commit(repo)
+    # The change a classic-loading run makes (D8): a new file, required from the entry file.
+    _write(repo, {"lib/parcel/box.rb": "module Parcel\n  class Box\n  end\nend\n"})
+    entry = repo / "lib/parcel.rb"
+    entry.write_text(entry.read_text() + 'require "parcel/box"\n')
+
+    before = _require_built_gem(repo, tmp_path / "before")
+    assert before.returncode != 0 and "cannot load such file -- parcel/box" in before.stderr
+
+    assert ruby.sync_file_lists(repo) == ["parcel.gemspec files: added lib/parcel/box.rb"]
+    after = _require_built_gem(repo, tmp_path / "after")
+    assert after.returncode == 0 and after.stdout.strip() == "Parcel::Box", after.stderr

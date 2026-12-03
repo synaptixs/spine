@@ -375,6 +375,123 @@ def restore_lockfile(root: Path) -> bool:
     return _git_out(root, "checkout", "HEAD", "--", "Gemfile.lock")[0] == 0
 
 
+# ---- a gem's explicit file list (B209) ------------------------------------------------------------
+#
+# A gem that names its files -- Hoe's ``Manifest.txt``, or a gemspec ``files = [ "..." ]`` -- ships
+# only what is listed. A new ``lib/`` file that is not listed is missing from the built gem, and
+# the classic-loading ``require`` added to the entry file (D8) then breaks ``require "<gem>"``
+# for every user: the checkout's tests pass, the released gem does not load. Spine adds the new
+# files itself, deterministically, the way it restores a churned lockfile.
+#
+# **Add-only, never a rebuild.** The proof stage stashes the production change and re-runs the
+# tests; a list recomputed then would drop the stashed file, and the commit after the pop would
+# ship without it. So a sync only ever adds the change's new files to what the list already holds.
+
+_FILES_ARRAY = re.compile(r"(\.files\s*=\s*\[)(?P<inner>[^\]]*)(\])")
+_LIST_ITEM = re.compile(r"""\s*(?P<q>["'])(?P<path>[^"'\\]+)(?P=q)(?P<freeze>\.freeze)?\s*""")
+
+
+def _added_files(root: Path) -> list[str]:
+    """Files this change adds: untracked and not ignored, or staged as new against ``HEAD``."""
+    found: set[str] = set()
+    for args in (
+        ("ls-files", "-z", "--others", "--exclude-standard"),
+        ("diff", "-z", "--name-only", "--diff-filter=A", "HEAD"),
+    ):
+        rc, out = _git_out(root, *args)
+        if not rc:
+            found.update(name for name in out.split("\0") if name)
+    return sorted(name for name in found if (root / name).is_file() and not (root / name).is_symlink())
+
+
+def _shipped(entries: list[str], added: list[str]) -> list[str]:
+    """The added files a list would carry: those under a top-level directory it already names."""
+    dirs = {entry.split("/", 1)[0] for entry in entries if "/" in entry}
+    return [name for name in added if "/" in name and name.split("/", 1)[0] in dirs]
+
+
+def _merged(entries: list[str], new: list[str]) -> list[str]:
+    fresh = [name for name in new if name not in entries]
+    return sorted([*entries, *fresh]) if entries == sorted(entries) else [*entries, *fresh]
+
+
+def _tracked(root: Path, rel: str) -> bool:
+    return _git_out(root, "ls-files", "--error-unmatch", "--", rel)[0] == 0
+
+
+def _sync_manifest(root: Path, added: list[str]) -> str | None:
+    path = root / "Manifest.txt"
+    if not path.is_file() or path.is_symlink() or not _tracked(root, "Manifest.txt"):
+        return None
+    text = path.read_text(encoding="utf-8")
+    entries = [line for line in text.splitlines() if line.strip()]
+    merged = _merged(entries, _shipped(entries, added))
+    if merged != entries:
+        path.write_text("\n".join(merged) + "\n", encoding="utf-8")
+    committed = _git_out(root, "show", "HEAD:Manifest.txt")
+    base = set(committed[1].splitlines()) if not committed[0] else set()
+    listed = [name for name in merged if name not in base]
+    return f"Manifest.txt: added {', '.join(listed)}" if listed else None
+
+
+def _sync_gemspec(root: Path, spec: Path, added: list[str]) -> str | None:
+    if spec.is_symlink() or not _tracked(root, spec.name):
+        return None
+    text = spec.read_text(encoding="utf-8")
+    arrays = list(_FILES_ARRAY.finditer(text))
+    if len(arrays) != 1:
+        return None
+    array = arrays[0]
+    inner = array.group("inner")
+    raw = inner.rstrip()
+    trailing = raw.endswith(",")
+    pieces = (raw[:-1] if trailing else raw).split(",")
+    found = [_LIST_ITEM.fullmatch(piece) for piece in pieces]
+    items = [m for m in found if m is not None]
+    paths = [m.group("path") for m in items]
+    if len(items) != len(found):
+        # Not a plain list of strings (a splat, a call, a comment): name what it would need.
+        missing = [name for name in _shipped(paths, added) if name not in paths]
+        if not missing:
+            return None
+        return f"{spec.name} files: Spine cannot edit this list -- add {', '.join(missing)} by hand"
+    first = items[0]
+    merged = _merged(paths, _shipped(paths, added))
+    if merged != paths:
+        quote, freeze = first.group("q"), first.group("freeze") or ""
+        lead = pieces[0][: len(pieces[0]) - len(pieces[0].lstrip())]
+        sep = "," + pieces[1][: len(pieces[1]) - len(pieces[1].lstrip())] if len(pieces) > 1 else ", "
+        if "\n" in inner and len(pieces) == 1:
+            sep = "," + lead
+        tail = ("," if trailing else "") + inner[len(raw) :]
+        body = lead + sep.join(f"{quote}{name}{quote}{freeze}" for name in merged) + tail
+        spec.write_text(text[: array.start("inner")] + body + text[array.end("inner") :], encoding="utf-8")
+    committed = _git_out(root, "show", f"HEAD:{spec.name}")
+    base_match = _FILES_ARRAY.search(committed[1]) if not committed[0] else None
+    base = {m.group("path") for m in _LIST_ITEM.finditer(base_match.group("inner"))} if base_match else set()
+    listed = [name for name in merged if name not in base]
+    return f"{spec.name} files: added {', '.join(listed)}" if listed else None
+
+
+def sync_file_lists(root: Path) -> list[str]:
+    """Add this change's new files to the gem's explicit file lists; one note per list touched.
+
+    ``Manifest.txt`` (tracked) and a gemspec's ``files = [ ... ]`` of plain strings get each new
+    file under a top-level directory they already name, in sorted position when the list is
+    sorted, in the list's own quoting and ``.freeze`` style. Globs and ``git ls-files`` already
+    see a committed file and are left alone; a literal array that is not plain strings is named,
+    not rewritten. The notes describe the list against ``HEAD``, so a repeated sync repeats them.
+    """
+    added = _added_files(root)
+    if not added:
+        return []
+    notes = [_sync_manifest(root, added)]
+    spec = gemspec(root)
+    if spec is not None:
+        notes.append(_sync_gemspec(root, spec, added))
+    return [note for note in notes if note]
+
+
 def rubocop_configured(root: Path) -> bool:
     """RuboCop runs only where the repository chose it (D7): a ``.rubocop.yml`` **and** the gem."""
     if not (root / ".rubocop.yml").is_file():
@@ -406,6 +523,7 @@ __all__ = [
     "ruby_files",
     "ruby_version",
     "summary_count",
+    "sync_file_lists",
     "test_files",
     "test_framework",
     "tests_dir",

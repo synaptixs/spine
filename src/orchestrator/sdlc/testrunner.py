@@ -695,6 +695,9 @@ class RubyTestRunner:
         captured: list[str] = []
         root = Path(path).resolve()
         try:
+            # B209: the gem's explicit file list carries the change's new files, before anything
+            # runs, so the tests, refine and the commit all see the list the built gem will ship.
+            captured.extend(f"# {note}" for note in ruby.sync_file_lists(root))
             if ruby.is_rails_app(root):
                 return TestRunResult(
                     False,

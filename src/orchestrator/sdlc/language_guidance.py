@@ -403,7 +403,8 @@ def ruby_guidance(layout: TargetLayout) -> str:
         loading = (
             f"- Classic loading: put new files under `{root_path}/`, nested in `module "
             f"{name.replace('::', '; module ')}`, and `require` each new file from the entry file "
-            f"`{root_path}.rb` the way its existing requires do.\n"
+            f"`{root_path}.rb` the way its existing requires do. A new file must not `require` the "
+            "entry file back -- the entry file is still loading, and Ruby warns of a circular require.\n"
         )
     if layout.test_library == "rspec":
         testing = (
@@ -422,7 +423,8 @@ def ruby_guidance(layout: TargetLayout) -> str:
         + loading
         + testing
         + "- Plain Ruby: no Rails, no native extensions. Declare a new gem in the Gemfile; preserve "
-        "the gemspec, Rakefile and Gemfile.lock.\n\n"
+        "the gemspec's metadata and dependencies, the Rakefile and Gemfile.lock. Do not edit "
+        "`Manifest.txt` or a gemspec's file list: Spine adds new files to them.\n\n"
     )
 
 

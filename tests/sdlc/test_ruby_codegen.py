@@ -233,6 +233,17 @@ def test_guidance_names_placement_per_loading_style(tmp_path: Path) -> None:
     _write(classic_root, _CLASSIC_GEM)
     classic = ruby_guidance(resolve_layout(classic_root, mode="existing", language="ruby"))
     assert "require" in classic and "Minitest" in classic and "PARCEL::Labels" in classic
+    # B209: Spine keeps a gem's file list; the model is told not to, and not to require back.
+    for text in (zeitwerk, classic):
+        assert "Manifest.txt" in text and "preserve the gemspec," not in text
+    assert "must not `require` the entry file" in classic
+
+
+def test_implement_prompt_leaves_file_lists_to_spine() -> None:
+    from orchestrator.sdlc.codegen import _IMPLEMENT_SYSTEM_RUBY
+
+    assert "Manifest.txt" in _IMPLEMENT_SYSTEM_RUBY and "preserve the gemspec," not in _IMPLEMENT_SYSTEM_RUBY
+    assert "must not require the entry file" in _IMPLEMENT_SYSTEM_RUBY
 
 
 def test_conventions_observe_the_repository(tmp_path: Path) -> None:
@@ -358,6 +369,137 @@ def test_vendored_gems_are_excluded_from_the_diff(tmp_path: Path) -> None:
     exclude = exclude if exclude.is_absolute() else tmp_path / exclude
     assert exclude.read_text().count("/vendor/bundle/") == 1
     assert ".gitignore" not in _git(tmp_path, "status", "--porcelain")
+
+
+# ---- a gem's explicit file list carries the new files (B209) --------------------------------------
+
+_HOE_GEM = {
+    "Manifest.txt": "Manifest.txt\nREADME.md\nlib/parcel.rb\nlib/parcel/label.rb\ntest/test_parcel.rb\n",
+    "README.md": "",
+    "lib/parcel.rb": 'module Parcel\nend\n\nrequire "parcel/label"\n',
+    "lib/parcel/label.rb": "module Parcel\n  class Label\n  end\nend\n",
+    "test/test_parcel.rb": "",
+}
+
+
+def _add_feature(root: Path) -> None:
+    _write(
+        root,
+        {
+            "lib/parcel/box.rb": "module Parcel\n  class Box\n  end\nend\n",
+            "test/test_parcel_box.rb": "",
+            "notes/scratch.md": "",  # a directory the list never names: not shipped
+        },
+    )
+
+
+def test_manifest_gets_each_new_file_in_sorted_order(tmp_path: Path) -> None:
+    _write(tmp_path, _HOE_GEM)
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    notes = ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "Manifest.txt").read_text() == (
+        "Manifest.txt\nREADME.md\nlib/parcel.rb\nlib/parcel/box.rb\nlib/parcel/label.rb\n"
+        "test/test_parcel.rb\ntest/test_parcel_box.rb\n"
+    )
+    assert notes == ["Manifest.txt: added lib/parcel/box.rb, test/test_parcel_box.rb"]
+
+
+def test_manifest_sync_is_idempotent_and_survives_the_proof_stash(tmp_path: Path) -> None:
+    """The proof stage stashes the production change and re-runs the tests: the list must keep
+    the stashed file, or the commit after the pop ships a gem without it."""
+    _write(tmp_path, _HOE_GEM)
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    ruby.sync_file_lists(tmp_path)
+    once = (tmp_path / "Manifest.txt").read_text()
+    ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "Manifest.txt").read_text() == once
+    _git(tmp_path, "stash", "push", "--include-untracked", "--quiet", "--", "lib/parcel/box.rb")
+    ruby.sync_file_lists(tmp_path)
+    _git(tmp_path, "stash", "pop", "--quiet")
+    assert (tmp_path / "Manifest.txt").read_text() == once
+
+
+def test_an_untracked_manifest_is_left_alone(tmp_path: Path) -> None:
+    gem = dict(_HOE_GEM, **{".gitignore": "/Manifest.txt\n"})
+    _write(tmp_path, gem)
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    assert ruby.sync_file_lists(tmp_path) == []
+    assert "box" not in (tmp_path / "Manifest.txt").read_text()
+
+
+def test_a_hand_kept_multiline_files_array_gets_the_new_files(tmp_path: Path) -> None:
+    spec = (
+        'Gem::Specification.new do |s|\n  s.name = "parcel"\n  s.files = [\n    "README.md",\n'
+        '    "lib/parcel.rb",\n    "lib/parcel/label.rb",\n  ]\nend\n'
+    )
+    _write(tmp_path, {k: v for k, v in _HOE_GEM.items() if k != "Manifest.txt"} | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    notes = ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "parcel.gemspec").read_text() == spec.replace(
+        '    "lib/parcel.rb",\n', '    "lib/parcel.rb",\n    "lib/parcel/box.rb",\n'
+    )  # test/ is not in this list, so the test file is not added to it
+    assert notes == ["parcel.gemspec files: added lib/parcel/box.rb"]
+
+
+def test_a_generated_one_line_files_array_keeps_its_style(tmp_path: Path) -> None:
+    spec = (
+        "Gem::Specification.new do |s|\n"
+        '  s.files = ["Manifest.txt".freeze, "lib/parcel.rb".freeze, "lib/parcel/label.rb".freeze, '
+        '"test/test_parcel.rb".freeze]\nend\n'
+    )
+    _write(tmp_path, _HOE_GEM | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "parcel.gemspec").read_text() == spec.replace(
+        '"lib/parcel.rb".freeze, ', '"lib/parcel.rb".freeze, "lib/parcel/box.rb".freeze, '
+    ).replace(
+        '"test/test_parcel.rb".freeze]', '"test/test_parcel.rb".freeze, "test/test_parcel_box.rb".freeze]'
+    )
+    assert ruby.sync_file_lists(tmp_path) == [
+        "Manifest.txt: added lib/parcel/box.rb, test/test_parcel_box.rb",
+        "parcel.gemspec files: added lib/parcel/box.rb, test/test_parcel_box.rb",
+    ]
+
+
+def test_a_globbing_gemspec_is_untouched(tmp_path: Path) -> None:
+    spec = 'Gem::Specification.new do |s|\n  s.files = Dir["lib/**/*.rb", "README.md"]\nend\n'
+    _write(tmp_path, {k: v for k, v in _HOE_GEM.items() if k != "Manifest.txt"} | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    assert ruby.sync_file_lists(tmp_path) == []
+    assert (tmp_path / "parcel.gemspec").read_text() == spec
+
+
+def test_a_files_array_spine_cannot_edit_is_named_not_rewritten(tmp_path: Path) -> None:
+    spec = 'Gem::Specification.new do |s|\n  s.files = ["README.md", "lib/parcel.rb", *extra]\nend\n'
+    _write(tmp_path, {k: v for k, v in _HOE_GEM.items() if k != "Manifest.txt"} | {"parcel.gemspec": spec})
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    notes = ruby.sync_file_lists(tmp_path)
+    assert (tmp_path / "parcel.gemspec").read_text() == spec
+    assert len(notes) == 1 and "add lib/parcel/box.rb by hand" in notes[0]
+
+
+async def test_runner_syncs_the_file_list_before_it_tests(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(tmp_path, _HOE_GEM)
+    _commit_all(tmp_path)
+    _add_feature(tmp_path)
+    monkeypatch.setattr(
+        "orchestrator.sdlc.testrunner._exec_capture",
+        _scripted({"-wc": (0, "Syntax OK\n"), "-e": (0, "2 runs, 2 assertions, 0 failures\n")}, []),
+    )
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert "lib/parcel/box.rb" in (tmp_path / "Manifest.txt").read_text()
+    assert "# Manifest.txt: added lib/parcel/box.rb" in result.output
 
 
 async def test_changed_files_skip_vendored_gems(tmp_path: Path) -> None:

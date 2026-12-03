@@ -1105,7 +1105,10 @@ _IMPLEMENT_SYSTEM_RUBY = (
     "In a Zeitwerk project add no require for project files; in a classic gem require each new file "
     "from the entry file the layout names. Match the observed frozen_string_literal magic comment, "
     "Sorbet/RBS signatures only where the project already has them, and existing public APIs. "
-    "Declare any new gem in the Gemfile; preserve the gemspec, Rakefile and lockfile. "
+    "A file the entry file requires must not require the entry file back. "
+    "Declare any new gem in the Gemfile; preserve the gemspec's metadata and dependencies, the "
+    "Rakefile and the lockfile. Do not edit Manifest.txt or a gemspec's file list: Spine adds new "
+    "files to them. "
     "No native extensions and no Rails. Implement every acceptance criterion without inventing "
     "unrelated paths."
 )
