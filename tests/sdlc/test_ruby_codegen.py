@@ -820,7 +820,7 @@ def test_an_untracked_lockfile_stays_out_of_a_brownfield_diff(tmp_path: Path) ->
     assert ruby.exclude_untracked_lockfile(tmp_path)
     _write(tmp_path, {"Gemfile.lock": "GEM\n  specs:\n"})
     assert "Gemfile.lock" not in _addable(tmp_path)
-    assert not ruby.exclude_untracked_lockfile(tmp_path)  # idempotent: excluded once
+    assert ruby.exclude_untracked_lockfile(tmp_path)  # B220: a repeat call still says it is excluded
     assert _excludes(tmp_path).splitlines().count("/Gemfile.lock") == 1
     assert ".gitignore" not in _git(tmp_path, "status", "--porcelain")
 
@@ -871,6 +871,257 @@ async def test_ensure_keeps_the_lock_it_resolves_out_of_the_diff(
     assert (tmp_path / "Gemfile.lock").is_file()
     assert "Gemfile.lock" not in _addable(tmp_path)
     assert "untracked Gemfile.lock" in environment.describe()
+
+
+def _base(root: Path) -> Path:
+    """A Spine-style base clone: ``main`` has no Gemfile, branch ``gem`` tracks one (B220)."""
+    base = root / "base"
+    _write(base, {"README.md": ""})
+    _git(base, "init", "-q", "-b", "main")  # named: stock git on Linux still starts on `master`
+    _commit_all(base)
+    _git(base, "switch", "-qc", "gem")
+    _write(base, {"Gemfile": 'gem "minitest"\n', "lib/a.rb": ""})
+    _git(base, "add", "-A")
+    _git(base, "commit", "-qm", "gem")
+    _git(base, "switch", "-q", "-")
+    return base
+
+
+def _run(base: Path, name: str, ref: str, parent: Path | None = None) -> Path:
+    """A run's worktree: a linked worktree of the base, as ``WorkspaceManager.create`` makes."""
+    path = (parent or base.parent) / name
+    _git(base, "worktree", "add", "-q", "-b", name, str(path), ref)
+    return path
+
+
+def test_a_lock_exclusion_stays_in_its_own_run_worktree(tmp_path: Path) -> None:
+    """B220: run worktrees share the base's ``info/exclude``; a brownfield run's exclusion
+    must not drop a later greenfield run's lock (USER_GUIDE: it is committed)."""
+    base = _base(tmp_path)
+    brownfield = _run(base, "run1", "gem")
+    assert ruby.exclude_untracked_lockfile(brownfield)
+    _write(brownfield, {"Gemfile.lock": "GEM\n"})
+    assert "Gemfile.lock" not in _addable(brownfield)
+    greenfield = _run(base, "run2", "main")
+    _write(greenfield, {"Gemfile": 'gem "minitest"\n', "Gemfile.lock": "GEM\n"})
+    assert not ruby.exclude_untracked_lockfile(greenfield)
+    assert "Gemfile.lock" in _addable(greenfield)
+    assert "/Gemfile.lock" not in _excludes(base)  # the shared file is untouched
+
+
+def test_every_brownfield_run_on_a_base_reports_its_own_exclusion(tmp_path: Path) -> None:
+    """B220 (a): the second run on a base used to get ``False`` from Spine's own leftover line."""
+    base = _base(tmp_path)
+    for name in ("run1", "run2"):
+        worktree = _run(base, name, "gem")
+        assert ruby.exclude_untracked_lockfile(worktree)
+        assert ruby.exclude_untracked_lockfile(worktree)  # and again within the run
+        _write(worktree, {"Gemfile.lock": "GEM\n"})
+        assert "Gemfile.lock" not in _addable(worktree)
+
+
+@pytest.mark.parametrize("where", ["global", "relative", "include", "local", "system", "XDG_CONFIG_HOME"])
+def test_a_run_worktree_keeps_the_users_global_ignores(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, where: str
+) -> None:
+    """B220/D2: a worktree's own ``core.excludesFile`` replaces the one git would read otherwise,
+    so that file's rules are carried over -- wherever it is configured, byte for byte."""
+    runs = tmp_path / "runs"  # deeper than the base, so "relative to which?" has one answer
+    home = runs / "home"
+    home.mkdir(parents=True)
+    rules = home / "ignore"
+    rules.write_bytes(b"*.swp\n# caf\xe9")  # no final newline, a Latin-1 byte
+    configs = {name: home / name for name in ("global", "system", "included")}
+    for config in configs.values():
+        config.write_text("")
+    setting = f"[core]\n\texcludesFile = {rules}\n"
+    if where in ("global", "system"):
+        configs[where].write_text(setting)
+    elif where == "relative":  # git reads a relative one from the worktree's top, not the base's
+        configs["global"].write_text("[core]\n\texcludesFile = ../home/ignore\n")
+    elif where == "include":
+        configs["included"].write_text(setting)
+        configs["global"].write_text(f"[include]\n\tpath = {configs['included']}\n")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(configs["global"]))
+    monkeypatch.setenv("GIT_CONFIG_SYSTEM", str(configs["system"]))
+    if where == "XDG_CONFIG_HOME":
+        (tmp_path / "xdg" / "git").mkdir(parents=True)
+        rules.rename(tmp_path / "xdg" / "git" / "ignore")
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
+    else:
+        monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "nowhere"))
+    base = _base(tmp_path)
+    if where == "local":  # the base clone's own config
+        _git(base, "config", "core.excludesFile", str(rules))
+    worktree = _run(base, "run1", "gem", runs)
+    _write(worktree, {"notes.swp": ""})
+    assert "notes.swp" not in _addable(worktree)
+    assert ruby.exclude_untracked_lockfile(worktree)
+    _write(worktree, {"Gemfile.lock": "GEM\n"})
+    assert _addable(worktree) == []
+    # a run's file that went missing is made again, global rules first -- never just the lock line
+    (Path(_git(worktree, "rev-parse", "--absolute-git-dir").strip()) / "spine-exclude").unlink()
+    assert ruby.exclude_untracked_lockfile(worktree)
+    assert _addable(worktree) == []
+
+
+def test_the_excludes_file_of_the_highest_scope_is_the_one_carried_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B220/D2: git reads one ``core.excludesFile`` -- the base clone's own beats the global one."""
+    (tmp_path / "local-ignore").write_text("*.swp\n")
+    (tmp_path / "global-ignore").write_text("*.tmp\n")
+    (tmp_path / "gitconfig").write_text(f"[core]\n\texcludesFile = {tmp_path / 'global-ignore'}\n")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
+    base = _base(tmp_path)
+    _git(base, "config", "core.excludesFile", str(tmp_path / "local-ignore"))
+    worktree = _run(base, "run1", "gem")
+    _write(worktree, {"notes.swp": "", "stray.tmp": ""})
+    assert _addable(worktree) == ["stray.tmp"]  # git's own answer before the change ...
+    assert ruby.exclude_untracked_lockfile(worktree)
+    _write(worktree, {"Gemfile.lock": "GEM\n"})
+    assert _addable(worktree) == ["stray.tmp"]  # ... and after it
+
+
+def _config_lock_held(monkeypatch: pytest.MonkeyPatch, times: int, key: str = "") -> None:
+    """Another run holds the base's config lock for the first ``times`` writes (git exits 255)
+    -- of every key, or of ``key`` alone."""
+    real, held = ruby._git_out, [times]
+
+    def contended(root: Path, *args: str) -> tuple[int, str]:
+        writes = args[:1] == ("config",) and "--get" not in args and (not key or key in args)
+        if writes and held[0] > 0:
+            held[0] -= 1
+            return 255, ""
+        return real(root, *args)
+
+    monkeypatch.setattr(ruby, "_git_out", contended)
+    monkeypatch.setattr("time.sleep", lambda seconds: None)
+
+
+def test_a_config_lock_held_by_a_concurrent_run_is_waited_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B220 review B2: two runs reaching ``ensure`` together collide on the base's config lock;
+    the loser used to fall back to the shared file and poison the base for every later run."""
+    base = _base(tmp_path)
+    worktree = _run(base, "run1", "gem")
+    _config_lock_held(monkeypatch, 2)
+    assert ruby.exclude_untracked_lockfile(worktree)
+    _write(worktree, {"Gemfile.lock": "GEM\n"})
+    assert "Gemfile.lock" not in _addable(worktree)
+    assert "/Gemfile.lock" not in _excludes(base)
+
+
+@pytest.mark.parametrize("key", ["extensions.worktreeConfig", "core.excludesFile"])
+def test_a_config_lock_never_released_leaves_the_base_clean(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, key: str
+) -> None:
+    """B220 review B2: when the lock never frees, the lock stays visible -- reviewable in the
+    diff -- rather than written where every later run on the base inherits it."""
+    base = _base(tmp_path)
+    worktree = _run(base, "run1", "gem")
+    _config_lock_held(monkeypatch, 99, key)
+    assert not ruby.exclude_untracked_lockfile(worktree)
+    _write(worktree, {"Gemfile.lock": "GEM\n"})
+    assert "Gemfile.lock" in _addable(worktree)
+    assert "/Gemfile.lock" not in _excludes(base)
+    git_dir = Path(_git(worktree, "rev-parse", "--absolute-git-dir").strip())
+    assert not (git_dir / "spine-exclude").exists()
+
+
+def test_a_base_with_per_worktree_config_on_is_not_written_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B220 review B2: the base's shared config is written once, by the first run; later runs
+    read it, so they cannot collide on it."""
+    base = _base(tmp_path)
+    assert ruby.exclude_untracked_lockfile(_run(base, "run1", "gem"))
+    _config_lock_held(monkeypatch, 99, "extensions.worktreeConfig")
+    second = _run(base, "run2", "gem")
+    assert ruby.exclude_untracked_lockfile(second)
+    _write(second, {"Gemfile.lock": "GEM\n"})
+    assert "Gemfile.lock" not in _addable(second)
+
+
+def test_a_command_line_excludes_file_is_reported_not_assumed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B220 review S2: a ``core.excludesFile`` on git's command line outranks the worktree's, so
+    the run's file is never read; the result says what git says, not what was written."""
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.excludesFile")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", str(tmp_path / "elsewhere"))
+    worktree = _run(_base(tmp_path), "run1", "gem")
+    assert not ruby.exclude_untracked_lockfile(worktree)
+    _write(worktree, {"Gemfile.lock": "GEM\n"})
+    assert "Gemfile.lock" in _addable(worktree)
+
+
+def test_a_plain_checkout_uses_its_own_info_exclude_and_keeps_its_config(tmp_path: Path) -> None:
+    """B220/D4: only a linked worktree gets a per-worktree file; a plain clone's
+    ``info/exclude`` is its own, and its config is never changed."""
+    _write(tmp_path, {"Gemfile": 'gem "minitest"\n'})
+    _commit_all(tmp_path)
+    config = (tmp_path / ".git" / "config").read_text()
+    assert ruby.exclude_untracked_lockfile(tmp_path)
+    assert "/Gemfile.lock" in _excludes(tmp_path).splitlines()
+    assert (tmp_path / ".git" / "config").read_text() == config
+
+
+def test_without_per_worktree_config_the_exclusion_falls_back_to_the_shared_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B220: git older than 2.20 has no ``config --worktree``; the lock is still kept out,
+    through the shared file, as before, and no half-made per-worktree file is left."""
+    base = _base(tmp_path)
+    worktree = _run(base, "run1", "gem")
+    real = ruby._git_out
+
+    def no_worktree_config(root: Path, *args: str) -> tuple[int, str]:
+        return (129, "") if args[:2] == ("config", "--worktree") else real(root, *args)
+
+    monkeypatch.setattr(ruby, "_git_out", no_worktree_config)
+    assert ruby.exclude_untracked_lockfile(worktree)
+    _write(worktree, {"Gemfile.lock": "GEM\n"})
+    assert "Gemfile.lock" not in _addable(worktree)
+    assert "/Gemfile.lock" in _excludes(base).splitlines()
+    git_dir = Path(_git(worktree, "rev-parse", "--absolute-git-dir").strip())
+    assert sorted(p.name for p in git_dir.iterdir() if "exclude" in p.name) == []
+
+
+def test_a_non_utf8_exclude_file_is_kept_byte_for_byte(tmp_path: Path) -> None:
+    """B220 (N4): a byte that is not UTF-8 in ``info/exclude`` raised from ``ensure``."""
+    _write(tmp_path, {"Gemfile": ""})
+    _commit_all(tmp_path)
+    exclude = tmp_path / ".git" / "info" / "exclude"
+    exclude.parent.mkdir(exist_ok=True)
+    exclude.write_bytes(b"# caf\xe9\n")
+    ruby.exclude_vendor_bundle(tmp_path)
+    assert exclude.read_bytes() == b"# caf\xe9\n/vendor/bundle/\n"
+
+
+async def test_ensure_in_a_run_worktree_reports_the_exclusion_every_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """B220 through ``ensure``: a second ``ensure`` in the run still says the lock is kept out."""
+    from orchestrator.sdlc.testenv import RubyToolEnvironment
+
+    worktree = _run(_base(tmp_path), "run1", "gem")
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
+
+    async def bundler(argv: tuple[str, ...], *, cwd: str, timeout: float) -> tuple[int, str]:
+        if "lock" in argv:
+            (worktree / "Gemfile.lock").write_text("GEM\n  specs:\n    minitest (5.25.1)\n")
+        return 0, "The Gemfile's dependencies are satisfied"
+
+    monkeypatch.setattr("orchestrator.sdlc.testrunner._exec_capture", bundler)
+    for _ in range(2):
+        environment = RubyToolEnvironment()
+        await environment.ensure(worktree)
+        assert "untracked Gemfile.lock" in environment.describe()
+    assert "Gemfile.lock" not in _addable(worktree)
 
 
 def test_test_files_per_framework(tmp_path: Path) -> None:

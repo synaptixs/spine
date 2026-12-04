@@ -20,9 +20,11 @@ Three facts decide everything here, and each is read from the repository, never 
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
+import time
 from collections.abc import Iterator
 from pathlib import Path, PurePosixPath
 
@@ -47,6 +49,7 @@ _MINITEST_SUMMARY = re.compile(
 _TEST_UNIT = re.compile(r"Test::Unit::TestCase|\brequire\s*\(?\s*[\"']test/unit[\"']")
 _VENDOR_EXCLUDE = "/vendor/bundle/"
 _LOCK_EXCLUDE = "/Gemfile.lock"
+_RUN_EXCLUDES = "spine-exclude"  # in a run worktree's own git directory (B220)
 
 
 def ruby_files(root: Path, suffixes: tuple[str, ...] = (".rb",)) -> Iterator[Path]:
@@ -208,9 +211,9 @@ def loading_style(root: Path) -> str:
     return "classic"
 
 
-#: Why a Rails application is refused (D2). One sentence for every place that refuses it: layout
-#: resolution, which must refuse before it detects or scaffolds anything (B213), the
-#: per-repository check, and the runner.
+#: Why a Rails application or engine is refused (D2, B218). One sentence for every place that
+#: refuses it: layout resolution, which must refuse before it detects or scaffolds anything
+#: (B213), the per-repository check, and the runner.
 RAILS_REFUSAL = (
     "Ruby codegen supports plain Ruby only: this is a Rails application or engine, and its test "
     "suite boots Rails, which needs a database Spine does not provision. Rails support "
@@ -378,28 +381,126 @@ def _git_out(root: Path, *args: str) -> tuple[int, str]:
     return done.returncode, done.stdout
 
 
-def _exclude(root: Path, pattern: str) -> bool:
-    """Add ``pattern`` to git's ``info/exclude``; ``True`` when it was not there yet.
+def _git_dir(root: Path, flag: str) -> Path | None:
+    rc, out = _git_out(root, "rev-parse", flag)
+    if rc or not out.strip():
+        return None
+    path = Path(out.strip())
+    return (path if path.is_absolute() else root / path).resolve()
 
-    git's ``info/exclude`` is never part of a diff; a ``.gitignore`` edit would be.
-    """
+
+def _info_exclude(root: Path) -> Path | None:
+    """git's ``info/exclude`` for ``root`` -- in a linked worktree, the one every worktree of
+    that repository shares (git keeps ``info/`` in the common directory)."""
     rc, out = _git_out(root, "rev-parse", "--git-path", "info/exclude")
     if rc:
-        return False
+        return None
     exclude = Path(out.strip())
-    exclude = exclude if exclude.is_absolute() else root / exclude
-    existing = exclude.read_text(encoding="utf-8") if exclude.is_file() else ""
-    if pattern in existing.splitlines():
+    return exclude if exclude.is_absolute() else root / exclude
+
+
+def _global_excludes(root: Path) -> bytes:
+    """The rules of the excludes file git reads for ``root`` apart from this run's own, as bytes.
+
+    Asked scope by scope, in git's order of precedence, never the worktree's: once the run's own
+    file is configured there, the effective value would name the run's file itself.
+    """
+    for scope in ("--local", "--global", "--system"):
+        rc, out = _git_out(root, "config", scope, "--includes", "--path", "--get", "core.excludesFile")
+        if rc == 0 and out.strip():
+            configured = Path(out.strip())
+            source = configured if configured.is_absolute() else root / configured
+            break
+    else:  # git's own default when none is configured
+        source = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "git" / "ignore"
+    return source.read_bytes() if source.is_file() else b""
+
+
+def _run_excludes(root: Path, *, create: bool) -> Path | None:
+    """The excludes file that only this run's checkout reads (B220).
+
+    A run works in a linked worktree of a Spine-owned base clone, and git keeps ``info/exclude``
+    in the base's common directory: a line written there outlives the run and applies to every
+    later run on that base. So a linked worktree gets its own file inside its own git directory,
+    named by a per-worktree ``core.excludesFile`` (``extensions.worktreeConfig``, git 2.20+), and
+    it goes away with the worktree. That setting *replaces* the global excludes file, so the
+    global rules are copied in first. A checkout that is not a linked worktree has an
+    ``info/exclude`` of its own, and its config is never touched. ``None`` when ``create`` is
+    false and this worktree has no file yet. Without per-worktree config (older git) it falls
+    back to the shared ``info/exclude``, as before.
+    """
+    git_dir, common = _git_dir(root, "--absolute-git-dir"), _git_dir(root, "--git-common-dir")
+    if git_dir is None or common is None:
+        return None
+    if git_dir == common:
+        return _info_exclude(root)
+    own = git_dir / _RUN_EXCLUDES
+    rc, current = _git_out(root, "config", "--get", "core.excludesFile")
+    if rc == 0 and current.strip() == str(own) and own.is_file():
+        return own
+    if not create:
+        return None
+    own.write_bytes(_global_excludes(root))
+    rc, enabled = _git_out(root, "config", "--bool", "--get", "extensions.worktreeConfig")
+    if (rc or enabled.strip() != "true") and _set_config(root, "extensions.worktreeConfig", "true"):
+        own.unlink(missing_ok=True)  # never the shared file: a line there outlives the run
+        return None
+    rc = _set_config(root, "--worktree", "core.excludesFile", str(own))
+    if rc:
+        own.unlink(missing_ok=True)
+        # 129 is git's "unknown option": no `config --worktree` before git 2.20, so the shared
+        # file, as before. Any other failure keeps the lock visible rather than poison the base.
+        return _info_exclude(root) if rc == 129 else None
+    return own
+
+
+def _set_config(root: Path, *args: str) -> int:
+    """``git config <args>``, retried while another run holds the config lock (exit 255).
+
+    Concurrent runs on one base share its ``.git/config``; git refuses a second writer outright
+    (``could not lock config file``) rather than wait.
+    """
+    rc = 0
+    for wait in (0.05, 0.1, 0.2, 0.4, 0.8):
+        rc, _ = _git_out(root, "config", *args)
+        if rc != 255:
+            return rc
+        time.sleep(wait)
+    return rc
+
+
+def _excluded(exclude: Path, pattern: str) -> bool:
+    return exclude.is_file() and pattern in _exclude_text(exclude).splitlines()
+
+
+def _exclude_text(exclude: Path) -> str:
+    # surrogateescape: a byte that is not UTF-8 is carried through unchanged, never raised on
+    return exclude.read_text(encoding="utf-8", errors="surrogateescape")
+
+
+def _add_exclude(exclude: Path, pattern: str) -> bool:
+    """Add ``pattern`` to the excludes file ``exclude``; ``True`` when it was not there yet.
+
+    An excludes file is never part of a diff; a ``.gitignore`` edit would be.
+    """
+    if _excluded(exclude, pattern):
         return False
+    existing = _exclude_text(exclude) if exclude.is_file() else ""
     exclude.parent.mkdir(parents=True, exist_ok=True)
     sep = "" if not existing or existing.endswith("\n") else "\n"
-    exclude.write_text(existing + sep + pattern + "\n", encoding="utf-8")
+    exclude.write_text(existing + sep + pattern + "\n", encoding="utf-8", errors="surrogateescape")
     return True
 
 
 def exclude_vendor_bundle(root: Path) -> None:
-    """Keep the worktree's bundle out of ``git add -A`` without touching a tracked file."""
-    _exclude(root, _VENDOR_EXCLUDE)
+    """Keep the worktree's bundle out of ``git add -A`` without touching a tracked file.
+
+    Written to the shared ``info/exclude`` on purpose: every Ruby run wants it, so a line that
+    outlives the run can never hide anything a later run should commit.
+    """
+    exclude = _info_exclude(root)
+    if exclude is not None:
+        _add_exclude(exclude, _VENDOR_EXCLUDE)
 
 
 def exclude_untracked_lockfile(root: Path) -> bool:
@@ -408,16 +509,26 @@ def exclude_untracked_lockfile(root: Path) -> bool:
     ``ensure`` resolves a lock when there is none (``bundle lock --local``, or ``bundle install``),
     and the runs after it need that lock. A repository that tracks its ``Gemfile`` but neither
     tracks nor ignores ``Gemfile.lock`` chose not to ship one -- the ``bundle gem`` template's
-    ``.gitignore`` does not list it -- so the lock must not reach the PR. ``True`` when the
-    exclusion was added. Greenfield is untouched: its scaffolded ``Gemfile`` is not committed
-    before ``ensure``, so it is not tracked, and its offline lock ships with the change. A
-    tracked lock is :func:`restore_lockfile`'s case.
+    ``.gitignore`` does not list it -- so the lock must not reach the PR. ``True`` when this run's
+    lock *is* kept out, however often it is asked (git 2.20 or later). Greenfield is untouched:
+    its scaffolded ``Gemfile`` is not committed before ``ensure``, so it is not tracked, and its
+    offline lock ships with the change. A tracked lock is :func:`restore_lockfile`'s case. The exclusion lives
+    in this run's own excludes file (:func:`_run_excludes`), so it never reaches another run on
+    the same base (B220).
     """
     if not _tracked(root, "Gemfile") or _tracked(root, "Gemfile.lock"):
         return False
     if _git_out(root, "check-ignore", "-q", "--", "Gemfile.lock")[0] == 0:
+        # ignored already: by this run's own line, or by the repository's rules
+        existing = _run_excludes(root, create=False)
+        return existing is not None and _excluded(existing, _LOCK_EXCLUDE)
+    exclude = _run_excludes(root, create=True)
+    if exclude is None:
         return False
-    return _exclude(root, _LOCK_EXCLUDE)
+    _add_exclude(exclude, _LOCK_EXCLUDE)
+    # git's own answer, not the write's: a ``core.excludesFile`` given on the command line
+    # (``GIT_CONFIG_COUNT``) outranks the worktree's, and then the run's file is never read
+    return _git_out(root, "check-ignore", "-q", "--", "Gemfile.lock")[0] == 0
 
 
 def restore_lockfile(root: Path) -> bool:

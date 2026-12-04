@@ -991,7 +991,7 @@ the toolchain listed below; the installed grammar fix remains a release gate.
 | Kotlin | a JDK + **Gradle** — a committed `./gradlew` is enough, since it downloads the version the project pins; no Kotlin install is needed, as `kotlin("jvm")` brings the compiler |
 | Kotlin (Android) | the above **plus an Android SDK** (`ANDROID_HOME`). Unit tests only — no emulator and no device, ever |
 | Perl | **perl** + **prove**; **cpanm** optional for `cpanfile` dependencies |
-| Ruby | **ruby** 3.1 or later first on PATH, plus **Bundler** when a `Gemfile` exists — missing gems install into the run's worktree, never the machine. Plain Ruby only: a Rails application is refused |
+| Ruby | **ruby** 3.1 or later first on PATH, plus **Bundler** when a `Gemfile` exists — missing gems install into the run's worktree, never the machine. Plain Ruby only: a Rails application or engine is refused |
 | SQL | nothing extra — schema, queries, stored procedures, ordered-migration folding |
 
 Comprehension front-ends beyond Python install as extras — one at a time

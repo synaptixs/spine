@@ -611,7 +611,7 @@ Ruby codegen requires `ruby` 3.1 or later first on PATH — the macOS system Rub
 refused with the version found — and `bundle` when the repository has a `Gemfile`. Missing
 gems install into the run's worktree (`vendor/bundle`); a failed `bundle install`, often a
 native extension's missing system library, stops the run with Bundler's output. RuboCop is
-needed only where the repository configures it. Rails applications are refused. See
+needed only where the repository configures it. Rails applications and engines are refused. See
 [Ruby code generation](USER_GUIDE.md#ruby-code-generation).
 
 PHP codegen requires PHP on PATH (including XML and mbstring extensions), plus Composer
