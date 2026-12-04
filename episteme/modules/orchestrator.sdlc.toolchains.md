@@ -5,42 +5,42 @@
 
 **Source:** [`src/orchestrator/sdlc/toolchains.py`](../../src/orchestrator/sdlc/toolchains.py)
 
-2 types · 30 functions · python
+2 types · 34 functions · python
 
 ## Changing this safely
 
-**Tested by** (9): `tests.plugin.test_manifests`, `tests.sdlc.test_android_codegen`, `tests.sdlc.test_conventions_target_python`, `tests.sdlc.test_kotlin_codegen`, `tests.sdlc.test_layout`, `tests.sdlc.test_rust_codegen`, `tests.sdlc.test_test_command`, `tests.sdlc.test_toolchains`, +1 more
+**Tested by** (11): `tests.plugin.test_manifests`, `tests.sdlc.test_android_codegen`, `tests.sdlc.test_conventions_target_python`, `tests.sdlc.test_feature_runner`, `tests.sdlc.test_kotlin_codegen`, `tests.sdlc.test_layout`, `tests.sdlc.test_ruby_codegen`, `tests.sdlc.test_rust_codegen`, +3 more
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`get_toolchain`](../../src/orchestrator/sdlc/toolchains.py#L503) — reaches **41** symbols
-- [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26) — reaches **23** symbols
-- [`detect_language`](../../src/orchestrator/sdlc/toolchains.py#L508) — reaches **14** symbols
-- [`resolve_language`](../../src/orchestrator/sdlc/toolchains.py#L538) — reaches **14** symbols
-- [`PromptSet`](../../src/orchestrator/sdlc/toolchains.py#L227) — reaches **1** symbol · **no test path visible**
-- [`_conventions`](../../src/orchestrator/sdlc/toolchains.py#L196) — reaches **1** symbol · **no test path visible**
+- [`get_toolchain`](../../src/orchestrator/sdlc/toolchains.py#L548) — reaches **42** symbols
+- [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26) — reaches **26** symbols
+- [`detect_language`](../../src/orchestrator/sdlc/toolchains.py#L553) — reaches **14** symbols
+- [`resolve_language`](../../src/orchestrator/sdlc/toolchains.py#L583) — reaches **14** symbols
+- [`PromptSet`](../../src/orchestrator/sdlc/toolchains.py#L244) — reaches **1** symbol · **no test path visible**
+- [`_conventions`](../../src/orchestrator/sdlc/toolchains.py#L201) — reaches **1** symbol · **no test path visible**
 - [`_probe`](../../src/orchestrator/sdlc/toolchains.py#L159) — reaches **1** symbol · **no test path visible**
 
 _3 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
 ## Documented in
 
-`CONTRIBUTING.md#development-setup`, `docs/reviewing/language-frontend-checklist.md#codegen-registration-and-runner-proof`, `docs/specs/perl-codegen-roadmap.md#51-sdlctoolchainspy-one-registry-instead-of-five-if-chains-perl-builds-it-c-1-first`
+`CONTRIBUTING.md#development-setup`, `docs/reviewing/docs-matrix.md#user-facing-documentation-matrix-what-a-change-obliges-you-to-update`, `docs/reviewing/language-frontend-checklist.md#codegen-registration-and-runner-proof`, `docs/specs/perl-codegen-roadmap.md#51-sdlctoolchainspy-one-registry-instead-of-five-if-chains-perl-builds-it-c-1-first`
 
 ## Types
 
 ### `PromptSet`
 
-[`src/orchestrator/sdlc/toolchains.py:227`](../../src/orchestrator/sdlc/toolchains.py#L227)
+[`src/orchestrator/sdlc/toolchains.py:244`](../../src/orchestrator/sdlc/toolchains.py#L244)
 
-- **Called by** (1): [`_prompts`](../../src/orchestrator/sdlc/toolchains.py#L238)
+- **Called by** (1): [`_prompts`](../../src/orchestrator/sdlc/toolchains.py#L255)
 - **Fields**: `implement`, `refine`, `tests`
 
 ### `Toolchain`
 
-[`src/orchestrator/sdlc/toolchains.py:247`](../../src/orchestrator/sdlc/toolchains.py#L247)
+[`src/orchestrator/sdlc/toolchains.py:264`](../../src/orchestrator/sdlc/toolchains.py#L264)
 
-- **Fields**: `author_tests`, `auto_priority`, `available`, `build_ignores`, `conventions`, `environment`, `existing_prompts`, `guidance`, `layout`, `missing_hint`, `module_name`, `native_label`, `preflight`, `prepare_layout`, `project_error`, `prompts`, `requires_pytest`, `runner`, `scaffold`, `source_ext`
+- **Fields**: `author_tests`, `auto_priority`, `available`, `build_ignores`, `conventions`, `environment`, `existing_prompts`, `forget_files`, `guidance`, `layout`, `missing_hint`, `module_name`, `native_label`, `preflight`, `prepare_layout`, `project_error`, `prompts`, `requires_pytest`, `runner`, `scaffold`, `source_ext`
 - **Documented in**: `docs/reviewing/language-frontend-checklist.md#codegen-registration-and-runner-proof`, `docs/specs/kotlin-support-roadmap.md#5-phases-the-living-table`, `docs/specs/perl-codegen-roadmap.md#51-sdlctoolchainspy-one-registry-instead-of-five-if-chains-perl-builds-it-c-1-first`, `docs/specs/rust-support-roadmap.md`
 
 ## Functions
@@ -59,20 +59,26 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ### `_conventions`
 
-[`src/orchestrator/sdlc/toolchains.py:196`](../../src/orchestrator/sdlc/toolchains.py#L196)
+[`src/orchestrator/sdlc/toolchains.py:201`](../../src/orchestrator/sdlc/toolchains.py#L201)
 
-- **Called by** (1): [`_php_conventions`](../../src/orchestrator/sdlc/toolchains.py#L206)
+- **Called by** (1): [`_php_conventions`](../../src/orchestrator/sdlc/toolchains.py#L211)
 - **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
 
 ### `_dotnet_layout`
 
-[`src/orchestrator/sdlc/toolchains.py:192`](../../src/orchestrator/sdlc/toolchains.py#L192)
+[`src/orchestrator/sdlc/toolchains.py:197`](../../src/orchestrator/sdlc/toolchains.py#L197)
 
 - **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `replace`
 
 ### `_environment`
 
 [`src/orchestrator/sdlc/toolchains.py:63`](../../src/orchestrator/sdlc/toolchains.py#L63)
+
+_No relationships extracted — nothing in the graph calls it or extends it._
+
+### `_forget_nothing`
+
+[`src/orchestrator/sdlc/toolchains.py:229`](../../src/orchestrator/sdlc/toolchains.py#L229)
 
 _No relationships extracted — nothing in the graph calls it or extends it._
 
@@ -110,7 +116,7 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 [`src/orchestrator/sdlc/toolchains.py:26`](../../src/orchestrator/sdlc/toolchains.py#L26)
 
-- **Called by** (23): [`_cargo_runner`](../../src/orchestrator/sdlc/toolchains.py#L134), [`_conventions`](../../src/orchestrator/sdlc/toolchains.py#L196), [`_dotnet_layout`](../../src/orchestrator/sdlc/toolchains.py#L192), [`_go_runner`](../../src/orchestrator/sdlc/toolchains.py#L128), [`_jvm_runner`](../../src/orchestrator/sdlc/toolchains.py#L111), [`_native_runner`](../../src/orchestrator/sdlc/toolchains.py#L123), [`_node_runner`](../../src/orchestrator/sdlc/toolchains.py#L101), [`_perl_conventions`](../../src/orchestrator/sdlc/toolchains.py#L212), [`_php_conventions`](../../src/orchestrator/sdlc/toolchains.py#L206), [`_php_runner`](../../src/orchestrator/sdlc/toolchains.py#L141), [`_python_conventions`](../../src/orchestrator/sdlc/toolchains.py#L202), [`_python_environment`](../../src/orchestrator/sdlc/toolchains.py#L74), [`_python_runner`](../../src/orchestrator/sdlc/toolchains.py#L94), [`_sql_runner`](../../src/orchestrator/sdlc/toolchains.py#L150), [`available`](../../src/orchestrator/sdlc/toolchains.py#L160), [`check`](../../src/orchestrator/sdlc/toolchains.py#L174), [`create`](../../src/orchestrator/sdlc/toolchains.py#L64), [`create`](../../src/orchestrator/sdlc/toolchains.py#L217), [`create`](../../src/orchestrator/sdlc/toolchains.py#L88), [`files`](../../src/orchestrator/sdlc/toolchains.py#L57), [`layout_guidance`](../../src/orchestrator/sdlc/toolchains.py#L287), [`resolve`](../../src/orchestrator/sdlc/toolchains.py#L32), [`text`](../../src/orchestrator/sdlc/toolchains.py#L234)
+- **Called by** (26): [`_cargo_runner`](../../src/orchestrator/sdlc/toolchains.py#L134), [`_conventions`](../../src/orchestrator/sdlc/toolchains.py#L201), [`_dotnet_layout`](../../src/orchestrator/sdlc/toolchains.py#L197), [`_go_runner`](../../src/orchestrator/sdlc/toolchains.py#L128), [`_jvm_runner`](../../src/orchestrator/sdlc/toolchains.py#L111), [`_native_runner`](../../src/orchestrator/sdlc/toolchains.py#L123), [`_node_runner`](../../src/orchestrator/sdlc/toolchains.py#L101), [`_perl_conventions`](../../src/orchestrator/sdlc/toolchains.py#L217), [`_php_conventions`](../../src/orchestrator/sdlc/toolchains.py#L211), [`_php_runner`](../../src/orchestrator/sdlc/toolchains.py#L141), [`_python_conventions`](../../src/orchestrator/sdlc/toolchains.py#L207), [`_python_environment`](../../src/orchestrator/sdlc/toolchains.py#L74), [`_python_runner`](../../src/orchestrator/sdlc/toolchains.py#L94), [`_ruby_conventions`](../../src/orchestrator/sdlc/toolchains.py#L221), [`_ruby_forget_files`](../../src/orchestrator/sdlc/toolchains.py#L225), [`_ruby_module_name`](../../src/orchestrator/sdlc/toolchains.py#L192), [`_sql_runner`](../../src/orchestrator/sdlc/toolchains.py#L150), [`available`](../../src/orchestrator/sdlc/toolchains.py#L160), [`check`](../../src/orchestrator/sdlc/toolchains.py#L174), [`create`](../../src/orchestrator/sdlc/toolchains.py#L64), [`create`](../../src/orchestrator/sdlc/toolchains.py#L234), [`create`](../../src/orchestrator/sdlc/toolchains.py#L88), [`files`](../../src/orchestrator/sdlc/toolchains.py#L57), [`layout_guidance`](../../src/orchestrator/sdlc/toolchains.py#L309), [`resolve`](../../src/orchestrator/sdlc/toolchains.py#L32), +1 more
 - **Calls** (1): `import_module`
 
 ### `_native_runner`
@@ -127,7 +133,7 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ### `_perl_conventions`
 
-[`src/orchestrator/sdlc/toolchains.py:212`](../../src/orchestrator/sdlc/toolchains.py#L212)
+[`src/orchestrator/sdlc/toolchains.py:217`](../../src/orchestrator/sdlc/toolchains.py#L217)
 
 - **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
 
@@ -139,9 +145,9 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ### `_php_conventions`
 
-[`src/orchestrator/sdlc/toolchains.py:206`](../../src/orchestrator/sdlc/toolchains.py#L206)
+[`src/orchestrator/sdlc/toolchains.py:211`](../../src/orchestrator/sdlc/toolchains.py#L211)
 
-- **Calls** (3): [`_conventions`](../../src/orchestrator/sdlc/toolchains.py#L196), [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
+- **Calls** (3): [`_conventions`](../../src/orchestrator/sdlc/toolchains.py#L201), [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
 
 ### `_php_runner`
 
@@ -151,7 +157,7 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ### `_preflight`
 
-[`src/orchestrator/sdlc/toolchains.py:216`](../../src/orchestrator/sdlc/toolchains.py#L216)
+[`src/orchestrator/sdlc/toolchains.py:233`](../../src/orchestrator/sdlc/toolchains.py#L233)
 
 _No relationships extracted — nothing in the graph calls it or extends it._
 
@@ -159,7 +165,7 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 [`src/orchestrator/sdlc/toolchains.py:159`](../../src/orchestrator/sdlc/toolchains.py#L159)
 
-- **Called by** (1): [`availability_error`](../../src/orchestrator/sdlc/toolchains.py#L290)
+- **Called by** (1): [`availability_error`](../../src/orchestrator/sdlc/toolchains.py#L312)
 
 ### `_project_probe`
 
@@ -169,13 +175,13 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ### `_prompts`
 
-[`src/orchestrator/sdlc/toolchains.py:238`](../../src/orchestrator/sdlc/toolchains.py#L238)
+[`src/orchestrator/sdlc/toolchains.py:255`](../../src/orchestrator/sdlc/toolchains.py#L255)
 
-- **Calls** (1): [`PromptSet`](../../src/orchestrator/sdlc/toolchains.py#L227)
+- **Calls** (1): [`PromptSet`](../../src/orchestrator/sdlc/toolchains.py#L244)
 
 ### `_python_conventions`
 
-[`src/orchestrator/sdlc/toolchains.py:202`](../../src/orchestrator/sdlc/toolchains.py#L202)
+[`src/orchestrator/sdlc/toolchains.py:207`](../../src/orchestrator/sdlc/toolchains.py#L207)
 
 - **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
 
@@ -191,6 +197,24 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 [`src/orchestrator/sdlc/toolchains.py:94`](../../src/orchestrator/sdlc/toolchains.py#L94)
 
 - **Called by** (0 production · 1 test): [`test_the_python_toolchain_uses_the_command_only_when_it_is_set`](../../tests/sdlc/test_test_command.py#L316)
+- **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
+
+### `_ruby_conventions`
+
+[`src/orchestrator/sdlc/toolchains.py:221`](../../src/orchestrator/sdlc/toolchains.py#L221)
+
+- **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
+
+### `_ruby_forget_files`
+
+[`src/orchestrator/sdlc/toolchains.py:225`](../../src/orchestrator/sdlc/toolchains.py#L225)
+
+- **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
+
+### `_ruby_module_name`
+
+[`src/orchestrator/sdlc/toolchains.py:192`](../../src/orchestrator/sdlc/toolchains.py#L192)
+
 - **Calls** (2): [`_load`](../../src/orchestrator/sdlc/toolchains.py#L26), `typing.cast`
 
 ### `_runner`
@@ -213,22 +237,22 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ### `detect_language`
 
-[`src/orchestrator/sdlc/toolchains.py:508`](../../src/orchestrator/sdlc/toolchains.py#L508)
+[`src/orchestrator/sdlc/toolchains.py:553`](../../src/orchestrator/sdlc/toolchains.py#L553)
 
-- **Called by** (1 production · 3 test): [`resolve_language`](../../src/orchestrator/sdlc/toolchains.py#L538), [`test_a_stray_python_file_does_not_make_a_typescript_app_python`](../../tests/sdlc/test_toolchains.py#L88), [`test_a_tie_between_two_toolchains_is_broken_by_name_not_by_walk_order`](../../tests/sdlc/test_toolchains.py#L135), [`test_ties_keep_the_old_order_python_then_priority`](../../tests/sdlc/test_toolchains.py#L100)
+- **Called by** (1 production · 3 test): [`resolve_language`](../../src/orchestrator/sdlc/toolchains.py#L583), [`test_a_stray_python_file_does_not_make_a_typescript_app_python`](../../tests/sdlc/test_toolchains.py#L90), [`test_a_tie_between_two_toolchains_is_broken_by_name_not_by_walk_order`](../../tests/sdlc/test_toolchains.py#L137), [`test_ties_keep_the_old_order_python_then_priority`](../../tests/sdlc/test_toolchains.py#L102)
 
 ### `get_toolchain`
 
-[`src/orchestrator/sdlc/toolchains.py:503`](../../src/orchestrator/sdlc/toolchains.py#L503)
+[`src/orchestrator/sdlc/toolchains.py:548`](../../src/orchestrator/sdlc/toolchains.py#L548)
 
-- **Called by** (12 production · 1 test): [`_convention_block`](../../src/orchestrator/sdlc/codegen.py#L1273), [`_impl_system`](../../src/orchestrator/sdlc/codegen.py#L1349), [`_layout_block`](../../src/orchestrator/sdlc/codegen.py#L1303), [`_refine_system`](../../src/orchestrator/sdlc/codegen.py#L1359), [`_tests_system`](../../src/orchestrator/sdlc/codegen.py#L1354), [`make_preflight_runner`](../../src/orchestrator/sdlc/preflight.py#L393), [`make_test_environment`](../../src/orchestrator/sdlc/testenv.py#L689), [`make_test_runner`](../../src/orchestrator/sdlc/testenv.py#L701), [`module_rel_path`](../../src/orchestrator/sdlc/layout.py#L164), [`resolve_layout`](../../src/orchestrator/sdlc/layout.py#L1714), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1328), [`scaffold`](../../src/orchestrator/sdlc/scaffold.py#L89), [`_guidance`](../../tests/sdlc/test_ts_test_facts.py#L308)
+- **Called by** (12 production · 6 test): [`_convention_block`](../../src/orchestrator/sdlc/codegen.py#L1314), [`_impl_system`](../../src/orchestrator/sdlc/codegen.py#L1390), [`_layout_block`](../../src/orchestrator/sdlc/codegen.py#L1344), [`_refine_system`](../../src/orchestrator/sdlc/codegen.py#L1400), [`_tests_system`](../../src/orchestrator/sdlc/codegen.py#L1395), [`make_preflight_runner`](../../src/orchestrator/sdlc/preflight.py#L434), [`make_test_environment`](../../src/orchestrator/sdlc/testenv.py#L794), [`make_test_runner`](../../src/orchestrator/sdlc/testenv.py#L806), [`module_rel_path`](../../src/orchestrator/sdlc/layout.py#L166), [`resolve_layout`](../../src/orchestrator/sdlc/layout.py#L1718), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`scaffold`](../../src/orchestrator/sdlc/scaffold.py#L136), [`_guidance`](../../tests/sdlc/test_ts_test_facts.py#L308), [`test_a_run_whose_gap_survives_the_cover_attempts_submits_what_is_proven`](../../tests/sdlc/test_feature_runner.py#L3654), [`test_a_withdrawn_file_leaves_the_gem_file_list`](../../tests/sdlc/test_ruby_codegen.py#L832), [`test_conventions_observe_the_repository`](../../tests/sdlc/test_ruby_codegen.py#L472), [`test_prompts_exist_for_every_phase`](../../tests/sdlc/test_ruby_codegen.py#L482), [`test_ruby_is_a_registered_codegen_language`](../../tests/sdlc/test_ruby_codegen.py#L80)
 
 ### `resolve_language`
 
-[`src/orchestrator/sdlc/toolchains.py:538`](../../src/orchestrator/sdlc/toolchains.py#L538)
+[`src/orchestrator/sdlc/toolchains.py:583`](../../src/orchestrator/sdlc/toolchains.py#L583)
 
-- **Called by** (3 production · 2 test): [`_require_plan`](../../src/orchestrator/sdlc/autorun.py#L701), [`_resolve_language`](../../src/orchestrator/sdlc/feature_runner.py#L1318), [`render`](../../src/orchestrator/sdlc/plan_source.py#L256), [`test_resolve_language_prefers_the_graph_when_one_is_in_hand`](../../tests/sdlc/test_toolchains.py#L107), [`test_the_react_native_shape_resolves_to_typescript_from_the_tree`](../../tests/sdlc/test_toolchains.py#L124)
-- **Calls** (2): [`detect_language`](../../src/orchestrator/sdlc/toolchains.py#L508), [`language_file_counts`](../../src/orchestrator/catalog/profile.py#L119)
+- **Called by** (3 production · 2 test): [`_require_plan`](../../src/orchestrator/sdlc/autorun.py#L701), [`_resolve_language`](../../src/orchestrator/sdlc/feature_runner.py#L1329), [`render`](../../src/orchestrator/sdlc/plan_source.py#L256), [`test_resolve_language_prefers_the_graph_when_one_is_in_hand`](../../tests/sdlc/test_toolchains.py#L109), [`test_the_react_native_shape_resolves_to_typescript_from_the_tree`](../../tests/sdlc/test_toolchains.py#L126)
+- **Calls** (2): [`detect_language`](../../src/orchestrator/sdlc/toolchains.py#L553), [`language_file_counts`](../../src/orchestrator/catalog/profile.py#L119)
 - **Documented in**: `CHANGELOG.md`
 
 ## Imports
@@ -237,4 +261,4 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 ## Imported by
 
-[`orchestrator.sdlc.autorun`](orchestrator.sdlc.autorun.md), [`orchestrator.sdlc.codegen`](orchestrator.sdlc.codegen.md), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`orchestrator.sdlc.layout`](orchestrator.sdlc.layout.md), [`orchestrator.sdlc.plan_source`](../../src/orchestrator/sdlc/plan_source.py#L1), [`orchestrator.sdlc.preflight`](../../src/orchestrator/sdlc/preflight.py#L1), [`orchestrator.sdlc.scaffold`](../../src/orchestrator/sdlc/scaffold.py#L1), [`orchestrator.sdlc.testenv`](orchestrator.sdlc.testenv.md), [`tests.plugin.test_manifests`](../../tests/plugin/test_manifests.py#L1), [`tests.sdlc.test_android_codegen`](../../tests/sdlc/test_android_codegen.py#L1), [`tests.sdlc.test_conventions_target_python`](../../tests/sdlc/test_conventions_target_python.py#L1), [`tests.sdlc.test_kotlin_codegen`](../../tests/sdlc/test_kotlin_codegen.py#L1), [`tests.sdlc.test_layout`](../../tests/sdlc/test_layout.py#L1), [`tests.sdlc.test_rust_codegen`](../../tests/sdlc/test_rust_codegen.py#L1), [`tests.sdlc.test_test_command`](../../tests/sdlc/test_test_command.py#L1), [`tests.sdlc.test_toolchains`](../../tests/sdlc/test_toolchains.py#L1), [`tests.sdlc.test_ts_test_facts`](../../tests/sdlc/test_ts_test_facts.py#L1)
+[`orchestrator.sdlc.autorun`](orchestrator.sdlc.autorun.md), [`orchestrator.sdlc.codegen`](orchestrator.sdlc.codegen.md), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`orchestrator.sdlc.layout`](orchestrator.sdlc.layout.md), [`orchestrator.sdlc.plan_source`](../../src/orchestrator/sdlc/plan_source.py#L1), [`orchestrator.sdlc.preflight`](../../src/orchestrator/sdlc/preflight.py#L1), [`orchestrator.sdlc.scaffold`](../../src/orchestrator/sdlc/scaffold.py#L1), [`orchestrator.sdlc.testenv`](orchestrator.sdlc.testenv.md), [`tests.plugin.test_manifests`](../../tests/plugin/test_manifests.py#L1), [`tests.sdlc.test_android_codegen`](../../tests/sdlc/test_android_codegen.py#L1), [`tests.sdlc.test_conventions_target_python`](../../tests/sdlc/test_conventions_target_python.py#L1), [`tests.sdlc.test_feature_runner`](../../tests/sdlc/test_feature_runner.py#L1), [`tests.sdlc.test_kotlin_codegen`](../../tests/sdlc/test_kotlin_codegen.py#L1), [`tests.sdlc.test_layout`](../../tests/sdlc/test_layout.py#L1), [`tests.sdlc.test_ruby_codegen`](../../tests/sdlc/test_ruby_codegen.py#L1), [`tests.sdlc.test_rust_codegen`](../../tests/sdlc/test_rust_codegen.py#L1), [`tests.sdlc.test_test_command`](../../tests/sdlc/test_test_command.py#L1), [`tests.sdlc.test_toolchains`](../../tests/sdlc/test_toolchains.py#L1), [`tests.sdlc.test_ts_test_facts`](../../tests/sdlc/test_ts_test_facts.py#L1)

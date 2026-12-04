@@ -19,6 +19,8 @@ from orchestrator.sdlc.toolchains import TOOLCHAINS
         (set(), "python"),
         ({"sql"}, "python"),
         ({"perl"}, "perl"),
+        ({"ruby"}, "ruby"),
+        ({"ruby", "perl"}, "perl"),
         ({"python", "java", "php"}, "python"),
         ({"java", "typescript"}, "java"),
         ({"typescript", "csharp"}, "typescript"),

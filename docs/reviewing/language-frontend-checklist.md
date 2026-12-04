@@ -71,7 +71,9 @@ Register a complete `Toolchain` row in `sdlc/toolchains.py`: source extension, l
 scaffold, environment, runner, availability guard, preflight, phase prompts, layout
 guidance and the existing conventions capability id (or `None`). Preserve the language's
 auto-detection priority, separate test-authoring policy, and any scaffold preparation or
-build-ignore rules. Factories
+build-ignore rules. A language whose build reads an explicit file list (a Ruby gem's
+`Manifest.txt` or literal `files`) also sets `forget_files`, so a file the coverage stage
+withdraws leaves that list too. Factories
 resolve implementations lazily; importing the registry must not require installed tools.
 `SUPPORTED_LANGUAGES` derives from this table, so register a language only when its whole
 runner set and prompts exist. A comprehension-only language must remain rejected.

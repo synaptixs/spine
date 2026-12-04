@@ -1,0 +1,14 @@
+{
+  "intent_id": "RUBY-CODEGEN-1",
+  "title": "Order totals in integer cents, with discount codes",
+  "summary": "In a new plain-Ruby library OrderTotals, add OrderTotals::Calculator. It is built from line items, each a Hash with :sku (String), :unit_price_cents (Integer) and :quantity (Integer), and totals them in integer cents. A discount code from a fixed table (SAVE10 = 10%, SAVE25 = 25%) can be applied; the discount rounds half up to the nearest cent and is subtracted from the subtotal. No floats in the arithmetic, no Rails, no gems beyond what the scaffold declares. Tests are Minitest.",
+  "acceptance_criteria": [
+    "OrderTotals::Calculator.new(items).subtotal_cents returns the sum of unit_price_cents * quantity over every item, as an Integer",
+    "OrderTotals::Calculator.new([]).subtotal_cents returns 0",
+    "total_cents(discount_code: 'SAVE10') on a 1999-cent subtotal returns 1799 (a 199.9-cent discount rounds half up to 200)",
+    "total_cents with no discount code returns the subtotal",
+    "An unknown discount code raises ArgumentError naming the code",
+    "A negative quantity or a negative unit price raises ArgumentError when the calculator is built",
+    "The library lives under lib/order_totals/ and lib/order_totals.rb requires it; the tests run green with ruby -Ilib -Itest"
+  ]
+}

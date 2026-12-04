@@ -111,7 +111,23 @@ class OptionMeasure:
 
 def _is_path(anchor: str) -> bool:
     return "/" in anchor or anchor.endswith(
-        (".py", ".ts", ".js", ".java", ".cs", ".go", ".rs", ".kt", ".php", ".pl", ".c", ".h", ".cpp", ".hpp")
+        (
+            ".py",
+            ".ts",
+            ".js",
+            ".java",
+            ".cs",
+            ".go",
+            ".rs",
+            ".kt",
+            ".php",
+            ".pl",
+            ".rb",
+            ".c",
+            ".h",
+            ".cpp",
+            ".hpp",
+        )
     )
 
 

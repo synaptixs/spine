@@ -5,22 +5,22 @@
 
 **Source:** [`src/orchestrator/sdlc/testenv.py`](../../src/orchestrator/sdlc/testenv.py)
 
-11 types · 29 functions · python
+12 types · 31 functions · python
 
 ## Changing this safely
 
-**Tested by** (13): `tests.pkg.test_kg_fix_forward`, `tests.sdlc.test_android_codegen`, `tests.sdlc.test_go_integration`, `tests.sdlc.test_java_integration`, `tests.sdlc.test_kotlin_codegen`, `tests.sdlc.test_perl_codegen`, `tests.sdlc.test_perl_integration`, `tests.sdlc.test_php_codegen`, +5 more
+**Tested by** (15): `tests.pkg.test_kg_fix_forward`, `tests.sdlc.test_android_codegen`, `tests.sdlc.test_go_integration`, `tests.sdlc.test_java_integration`, `tests.sdlc.test_kotlin_codegen`, `tests.sdlc.test_perl_codegen`, `tests.sdlc.test_perl_integration`, `tests.sdlc.test_php_codegen`, +7 more
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`make_test_environment`](../../src/orchestrator/sdlc/testenv.py#L689) — reaches **15** symbols
-- [`make_test_runner`](../../src/orchestrator/sdlc/testenv.py#L701) — reaches **15** symbols
-- [`_autoheal_allowed`](../../src/orchestrator/sdlc/testenv.py#L718) — reaches **12** symbols
-- [`parse_missing_module`](../../src/orchestrator/sdlc/testenv.py#L712) — reaches **12** symbols
-- [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L725) — reaches **12** symbols
-- [`_c_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L635) — reaches **2** symbols
-- [`_run`](../../src/orchestrator/sdlc/testenv.py#L767) — reaches **2** symbols · **no test path visible**
-- [`_test_group_deps`](../../src/orchestrator/sdlc/testenv.py#L810) — reaches **2** symbols
+- [`make_test_environment`](../../src/orchestrator/sdlc/testenv.py#L794) — reaches **15** symbols
+- [`make_test_runner`](../../src/orchestrator/sdlc/testenv.py#L806) — reaches **15** symbols
+- [`_autoheal_allowed`](../../src/orchestrator/sdlc/testenv.py#L823) — reaches **12** symbols
+- [`parse_missing_module`](../../src/orchestrator/sdlc/testenv.py#L817) — reaches **12** symbols
+- [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L830) — reaches **12** symbols
+- [`_c_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L740) — reaches **2** symbols
+- [`_run`](../../src/orchestrator/sdlc/testenv.py#L872) — reaches **2** symbols · **no test path visible**
+- [`_test_group_deps`](../../src/orchestrator/sdlc/testenv.py#L915) — reaches **2** symbols
 
 _3 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
@@ -48,7 +48,7 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 ### `GoToolEnvironment`
 
-[`src/orchestrator/sdlc/testenv.py:556`](../../src/orchestrator/sdlc/testenv.py#L556)
+[`src/orchestrator/sdlc/testenv.py:661`](../../src/orchestrator/sdlc/testenv.py#L661)
 
 - **Called by** (0 production · 2 test): [`test_go_env_install_is_noop_and_python_unavailable`](../../tests/sdlc/test_testenv.py#L587), [`test_make_test_environment_and_runner_for_go`](../../tests/sdlc/test_testenv.py#L579)
 - **Fields**: `declared`, `project_dir`
@@ -103,9 +103,16 @@ _3 of the symbols other code depends on here have no test path the graph can see
 - **Fields**: `declared`, `php`, `phpunit`, `setup_note`, `version`
 - **Documented in**: `docs/specs/php-codegen-roadmap.md#33-tool-environment-testenvpy-phptoolenvironment`, `docs/specs/php-codegen-roadmap.md#4-phases`, `docs/specs/php-codegen-roadmap.md#5-files-to-change`
 
+### `RubyToolEnvironment`
+
+[`src/orchestrator/sdlc/testenv.py:556`](../../src/orchestrator/sdlc/testenv.py#L556)
+
+- **Called by** (0 production · 7 test): [`test_an_existing_bundle_is_excluded_too`](../../tests/sdlc/test_ruby_codegen.py#L945), [`test_ensure_in_a_run_worktree_reports_the_exclusion_every_time`](../../tests/sdlc/test_ruby_codegen.py#L1264), [`test_ensure_keeps_the_lock_it_resolves_out_of_the_diff`](../../tests/sdlc/test_ruby_codegen.py#L1012), [`test_minitest_brownfield_keeps_an_untracked_lockfile_out_of_the_diff`](../../tests/sdlc/test_ruby_integration.py#L307), [`test_minitest_greenfield_green_red_and_idempotent`](../../tests/sdlc/test_ruby_integration.py#L64), [`test_missing_and_old_ruby_are_actionable`](../../tests/sdlc/test_ruby_integration.py#L125), [`test_rspec_brownfield_green_red_and_a_clean_diff`](../../tests/sdlc/test_ruby_integration.py#L159)
+- **Fields**: `declared`, `setup_note`
+
 ### `SqlToolEnvironment`
 
-[`src/orchestrator/sdlc/testenv.py:596`](../../src/orchestrator/sdlc/testenv.py#L596)
+[`src/orchestrator/sdlc/testenv.py:701`](../../src/orchestrator/sdlc/testenv.py#L701)
 
 - **Fields**: `declared`, `dialect`
 - **Documented in**: `docs/specs/sql-support-roadmap.md#phases`
@@ -121,28 +128,28 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 ### `_autoheal_allowed`
 
-[`src/orchestrator/sdlc/testenv.py:718`](../../src/orchestrator/sdlc/testenv.py#L718)
+[`src/orchestrator/sdlc/testenv.py:823`](../../src/orchestrator/sdlc/testenv.py#L823)
 
-- **Called by** (1): [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L725)
+- **Called by** (1): [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L830)
 - **Calls** (1): `getenv`
 
 ### `_c_compiler_available`
 
-[`src/orchestrator/sdlc/testenv.py:635`](../../src/orchestrator/sdlc/testenv.py#L635)
+[`src/orchestrator/sdlc/testenv.py:740`](../../src/orchestrator/sdlc/testenv.py#L740)
 
-- **Called by** (2): [`c_toolchain_available`](../../src/orchestrator/sdlc/testenv.py#L643), [`meson_toolchain_available`](../../src/orchestrator/sdlc/testenv.py#L653)
+- **Called by** (2): [`c_toolchain_available`](../../src/orchestrator/sdlc/testenv.py#L748), [`meson_toolchain_available`](../../src/orchestrator/sdlc/testenv.py#L758)
 - **Calls** (1): `which`
 
 ### `_cpp_compiler_available`
 
-[`src/orchestrator/sdlc/testenv.py:639`](../../src/orchestrator/sdlc/testenv.py#L639)
+[`src/orchestrator/sdlc/testenv.py:744`](../../src/orchestrator/sdlc/testenv.py#L744)
 
-- **Called by** (1): [`cpp_toolchain_available`](../../src/orchestrator/sdlc/testenv.py#L648)
+- **Called by** (1): [`cpp_toolchain_available`](../../src/orchestrator/sdlc/testenv.py#L753)
 - **Calls** (1): `which`
 
 ### `_dist_name`
 
-[`src/orchestrator/sdlc/testenv.py:783`](../../src/orchestrator/sdlc/testenv.py#L783)
+[`src/orchestrator/sdlc/testenv.py:888`](../../src/orchestrator/sdlc/testenv.py#L888)
 
 - **Called by** (1): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L124)
 - **Calls** (1): `split`
@@ -156,34 +163,34 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 ### `_project_dependencies`
 
-[`src/orchestrator/sdlc/testenv.py:823`](../../src/orchestrator/sdlc/testenv.py#L823)
+[`src/orchestrator/sdlc/testenv.py:928`](../../src/orchestrator/sdlc/testenv.py#L928)
 
 - **Called by** (1 production · 8 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L124), [`test_a_repo_without_a_sam_template_gets_no_boto3`](../../tests/sdlc/test_sam_layout.py#L116), [`test_dev_extra_is_installed_alongside_runtime_deps`](../../tests/sdlc/test_testenv.py#L687), [`test_function_requirements_and_the_runtime_boto3_are_declared`](../../tests/sdlc/test_sam_layout.py#L107), [`test_heavyweight_extras_are_not_installed`](../../tests/sdlc/test_testenv.py#L707), [`test_include_group_tables_are_skipped_not_crashed_on`](../../tests/sdlc/test_testenv.py#L740), [`test_pep_735_dependency_groups_are_read`](../../tests/sdlc/test_testenv.py#L724), [`test_project_dependencies_parsed_from_pyproject`](../../tests/sdlc/test_testenv.py#L143), [`test_unreadable_pyproject_yields_no_deps`](../../tests/sdlc/test_testenv.py#L757)
-- **Calls** (4): [`_test_group_deps`](../../src/orchestrator/sdlc/testenv.py#L810), [`function_requirements`](../../src/orchestrator/sdlc/sam.py#L66), `loads`, [`sam_template`](../../src/orchestrator/sdlc/sam.py#L29)
+- **Calls** (4): [`_test_group_deps`](../../src/orchestrator/sdlc/testenv.py#L915), [`function_requirements`](../../src/orchestrator/sdlc/sam.py#L66), `loads`, [`sam_template`](../../src/orchestrator/sdlc/sam.py#L29)
 
 ### `_run`
 
-[`src/orchestrator/sdlc/testenv.py:767`](../../src/orchestrator/sdlc/testenv.py#L767)
+[`src/orchestrator/sdlc/testenv.py:872`](../../src/orchestrator/sdlc/testenv.py#L872)
 
 - **Called by** (2): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L124), [`install`](../../src/orchestrator/sdlc/testenv.py#L146)
 - **Calls** (1): `create_subprocess_exec`
 
 ### `_run_in`
 
-[`src/orchestrator/sdlc/testenv.py:775`](../../src/orchestrator/sdlc/testenv.py#L775)
+[`src/orchestrator/sdlc/testenv.py:880`](../../src/orchestrator/sdlc/testenv.py#L880)
 
 - **Called by** (1): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L210)
 - **Calls** (1): `create_subprocess_exec`
 
 ### `_test_group_deps`
 
-[`src/orchestrator/sdlc/testenv.py:810`](../../src/orchestrator/sdlc/testenv.py#L810)
+[`src/orchestrator/sdlc/testenv.py:915`](../../src/orchestrator/sdlc/testenv.py#L915)
 
-- **Called by** (1): [`_project_dependencies`](../../src/orchestrator/sdlc/testenv.py#L823)
+- **Called by** (1): [`_project_dependencies`](../../src/orchestrator/sdlc/testenv.py#L928)
 
 ### `_tests_use_mocker`
 
-[`src/orchestrator/sdlc/testenv.py:788`](../../src/orchestrator/sdlc/testenv.py#L788)
+[`src/orchestrator/sdlc/testenv.py:893`](../../src/orchestrator/sdlc/testenv.py#L893)
 
 - **Called by** (1 production · 1 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L124), [`test_python_test_setup_survives_an_unreadable_tests_folder`](../../tests/pkg/test_kg_fix_forward.py#L331)
 - **Calls** (1): [`repo_files`](../../src/orchestrator/pkg/walk_rules.py#L588)
@@ -198,36 +205,36 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 ### `c_toolchain_available`
 
-[`src/orchestrator/sdlc/testenv.py:643`](../../src/orchestrator/sdlc/testenv.py#L643)
+[`src/orchestrator/sdlc/testenv.py:748`](../../src/orchestrator/sdlc/testenv.py#L748)
 
 - **Called by** (0 production · 1 test): [`test_c_toolchain_available`](../../tests/sdlc/test_testenv.py#L440)
-- **Calls** (2): [`_c_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L635), `which`
+- **Calls** (2): [`_c_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L740), `which`
 
 ### `cpp_toolchain_available`
 
-[`src/orchestrator/sdlc/testenv.py:648`](../../src/orchestrator/sdlc/testenv.py#L648)
+[`src/orchestrator/sdlc/testenv.py:753`](../../src/orchestrator/sdlc/testenv.py#L753)
 
 - **Called by** (0 production · 1 test): [`test_cpp_toolchain_available`](../../tests/sdlc/test_testenv.py#L564)
-- **Calls** (2): [`_cpp_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L639), `which`
+- **Calls** (2): [`_cpp_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L744), `which`
 - **Documented in**: `docs/specs/language-support-roadmap.md#track-3-c-cpp-cc-cxx-hpp-hh-hxx-do-third-builds-on-c`
 
 ### `detect_dotnet_tfm`
 
-[`src/orchestrator/sdlc/testenv.py:658`](../../src/orchestrator/sdlc/testenv.py#L658)
+[`src/orchestrator/sdlc/testenv.py:763`](../../src/orchestrator/sdlc/testenv.py#L763)
 
 - **Called by** (0 production · 2 test): [`test_detect_dotnet_tfm`](../../tests/sdlc/test_testenv.py#L336), [`test_detect_dotnet_tfm_falls_back_without_dotnet`](../../tests/sdlc/test_testenv.py#L347)
 - **Calls** (3): `match`, `run`, `which`
 
 ### `dotnet_toolchain_available`
 
-[`src/orchestrator/sdlc/testenv.py:630`](../../src/orchestrator/sdlc/testenv.py#L630)
+[`src/orchestrator/sdlc/testenv.py:735`](../../src/orchestrator/sdlc/testenv.py#L735)
 
 - **Called by** (0 production · 1 test): [`test_dotnet_toolchain_available`](../../tests/sdlc/test_testenv.py#L324)
 - **Calls** (1): `which`
 
 ### `go_toolchain_available`
 
-[`src/orchestrator/sdlc/testenv.py:684`](../../src/orchestrator/sdlc/testenv.py#L684)
+[`src/orchestrator/sdlc/testenv.py:789`](../../src/orchestrator/sdlc/testenv.py#L789)
 
 - **Called by** (0 production · 1 test): [`test_go_toolchain_available`](../../tests/sdlc/test_testenv.py#L598)
 - **Calls** (1): `which`
@@ -263,30 +270,30 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 ### `make_test_environment`
 
-[`src/orchestrator/sdlc/testenv.py:689`](../../src/orchestrator/sdlc/testenv.py#L689)
+[`src/orchestrator/sdlc/testenv.py:794`](../../src/orchestrator/sdlc/testenv.py#L794)
 
-- **Called by** (2 production · 16 test): [`_agentic_tools`](../../src/orchestrator/sdlc/codegen.py#L1473), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1328), [`test_a_nested_go_module_is_the_fallback_before_anything_changed`](../../tests/sdlc/test_testenv.py#L835), [`test_a_nested_native_project_builds_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L817), [`test_a_nested_node_project_installs_and_tests_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L789), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_engine_env_selects_postgres_runner`](../../tests/sdlc/test_sql_build.py#L118), [`test_factories_wire_sql_language`](../../tests/sdlc/test_sql_build.py#L88), [`test_make_test_environment_and_runner_for_cpp`](../../tests/sdlc/test_testenv.py#L555), [`test_make_test_environment_and_runner_for_go`](../../tests/sdlc/test_testenv.py#L579), [`test_make_test_environment_c`](../../tests/sdlc/test_testenv.py#L416), [`test_make_test_environment_c_carries_build_tool`](../../tests/sdlc/test_testenv.py#L490), [`test_make_test_environment_csharp`](../../tests/sdlc/test_testenv.py#L300), [`test_make_test_environment_default_is_venv`](../../tests/sdlc/test_testenv.py#L132), [`test_make_test_environment_java`](../../tests/sdlc/test_testenv.py#L155), [`test_make_test_environment_local`](../../tests/sdlc/test_testenv.py#L127), [`test_make_test_environment_typescript_threads_package_manager`](../../tests/sdlc/test_testenv.py#L220), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137)
-- **Calls** (1): [`get_toolchain`](../../src/orchestrator/sdlc/toolchains.py#L503)
+- **Called by** (2 production · 16 test): [`_agentic_tools`](../../src/orchestrator/sdlc/codegen.py#L1514), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_a_nested_go_module_is_the_fallback_before_anything_changed`](../../tests/sdlc/test_testenv.py#L835), [`test_a_nested_native_project_builds_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L817), [`test_a_nested_node_project_installs_and_tests_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L789), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_engine_env_selects_postgres_runner`](../../tests/sdlc/test_sql_build.py#L118), [`test_factories_wire_sql_language`](../../tests/sdlc/test_sql_build.py#L88), [`test_make_test_environment_and_runner_for_cpp`](../../tests/sdlc/test_testenv.py#L555), [`test_make_test_environment_and_runner_for_go`](../../tests/sdlc/test_testenv.py#L579), [`test_make_test_environment_c`](../../tests/sdlc/test_testenv.py#L416), [`test_make_test_environment_c_carries_build_tool`](../../tests/sdlc/test_testenv.py#L490), [`test_make_test_environment_csharp`](../../tests/sdlc/test_testenv.py#L300), [`test_make_test_environment_default_is_venv`](../../tests/sdlc/test_testenv.py#L132), [`test_make_test_environment_java`](../../tests/sdlc/test_testenv.py#L155), [`test_make_test_environment_local`](../../tests/sdlc/test_testenv.py#L127), [`test_make_test_environment_typescript_threads_package_manager`](../../tests/sdlc/test_testenv.py#L220), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137)
+- **Calls** (1): [`get_toolchain`](../../src/orchestrator/sdlc/toolchains.py#L548)
 - **Documented in**: `docs/specs/perl-codegen-roadmap.md#3-phases-the-living-table`, `docs/specs/sandboxed-test-execution.md#wiring-sdlcfeature-runnerpy`, `docs/specs/sql-support-roadmap.md#phases`, `docs/specs/typescript-codegen.md#design-multi-language-support-typescript`, `docs/specs/typescript-codegen.md#test-runner-env`
 
 ### `make_test_runner`
 
-[`src/orchestrator/sdlc/testenv.py:701`](../../src/orchestrator/sdlc/testenv.py#L701)
+[`src/orchestrator/sdlc/testenv.py:806`](../../src/orchestrator/sdlc/testenv.py#L806)
 
-- **Called by** (2 production · 15 test): [`_agentic_tools`](../../src/orchestrator/sdlc/codegen.py#L1473), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1328), [`test_a_nested_go_module_is_the_fallback_before_anything_changed`](../../tests/sdlc/test_testenv.py#L835), [`test_a_nested_native_project_builds_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L817), [`test_a_nested_node_project_installs_and_tests_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L789), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_engine_env_selects_postgres_runner`](../../tests/sdlc/test_sql_build.py#L118), [`test_factories_wire_sql_language`](../../tests/sdlc/test_sql_build.py#L88), [`test_make_test_environment_and_runner_for_cpp`](../../tests/sdlc/test_testenv.py#L555), [`test_make_test_environment_and_runner_for_go`](../../tests/sdlc/test_testenv.py#L579), [`test_make_test_runner_picks_ctest_for_c`](../../tests/sdlc/test_testenv.py#L422), [`test_make_test_runner_picks_dotnet_for_csharp`](../../tests/sdlc/test_testenv.py#L306), [`test_make_test_runner_picks_maven_for_java`](../../tests/sdlc/test_testenv.py#L161), [`test_make_test_runner_picks_meson_when_build_tool_is_meson`](../../tests/sdlc/test_testenv.py#L499), [`test_make_test_runner_picks_node_for_typescript`](../../tests/sdlc/test_testenv.py#L229), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137), [`test_real_composer_and_phar`](../../tests/sdlc/test_php_codegen.py#L280)
-- **Calls** (1): [`get_toolchain`](../../src/orchestrator/sdlc/toolchains.py#L503)
+- **Called by** (2 production · 15 test): [`_agentic_tools`](../../src/orchestrator/sdlc/codegen.py#L1514), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_a_nested_go_module_is_the_fallback_before_anything_changed`](../../tests/sdlc/test_testenv.py#L835), [`test_a_nested_native_project_builds_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L817), [`test_a_nested_node_project_installs_and_tests_in_its_own_directory`](../../tests/sdlc/test_testenv.py#L789), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_engine_env_selects_postgres_runner`](../../tests/sdlc/test_sql_build.py#L118), [`test_factories_wire_sql_language`](../../tests/sdlc/test_sql_build.py#L88), [`test_make_test_environment_and_runner_for_cpp`](../../tests/sdlc/test_testenv.py#L555), [`test_make_test_environment_and_runner_for_go`](../../tests/sdlc/test_testenv.py#L579), [`test_make_test_runner_picks_ctest_for_c`](../../tests/sdlc/test_testenv.py#L422), [`test_make_test_runner_picks_dotnet_for_csharp`](../../tests/sdlc/test_testenv.py#L306), [`test_make_test_runner_picks_maven_for_java`](../../tests/sdlc/test_testenv.py#L161), [`test_make_test_runner_picks_meson_when_build_tool_is_meson`](../../tests/sdlc/test_testenv.py#L499), [`test_make_test_runner_picks_node_for_typescript`](../../tests/sdlc/test_testenv.py#L229), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137), [`test_real_composer_and_phar`](../../tests/sdlc/test_php_codegen.py#L280)
+- **Calls** (1): [`get_toolchain`](../../src/orchestrator/sdlc/toolchains.py#L548)
 - **Documented in**: `docs/specs/java-codegen.md#build-spec-java-codegen-multi-language-slice-2`, `docs/specs/perl-codegen-roadmap.md#22-blast-radius-measured-from-the-pkg`, `docs/specs/php-codegen-roadmap.md#4-phases`, `docs/specs/sql-support-roadmap.md#phases`, `docs/specs/typescript-codegen.md#design-multi-language-support-typescript`, `docs/specs/typescript-codegen.md#test-runner-env`
 
 ### `meson_toolchain_available`
 
-[`src/orchestrator/sdlc/testenv.py:653`](../../src/orchestrator/sdlc/testenv.py#L653)
+[`src/orchestrator/sdlc/testenv.py:758`](../../src/orchestrator/sdlc/testenv.py#L758)
 
 - **Called by** (0 production · 1 test): [`test_meson_toolchain_available`](../../tests/sdlc/test_testenv.py#L507)
-- **Calls** (2): [`_c_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L635), `which`
+- **Calls** (2): [`_c_compiler_available`](../../src/orchestrator/sdlc/testenv.py#L740), `which`
 
 ### `node_toolchain_available`
 
-[`src/orchestrator/sdlc/testenv.py:679`](../../src/orchestrator/sdlc/testenv.py#L679)
+[`src/orchestrator/sdlc/testenv.py:784`](../../src/orchestrator/sdlc/testenv.py#L784)
 
 - **Called by** (0 production · 1 test): [`test_node_toolchain_available`](../../tests/sdlc/test_testenv.py#L248)
 - **Calls** (1): `which`
@@ -294,9 +301,9 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 ### `parse_missing_module`
 
-[`src/orchestrator/sdlc/testenv.py:712`](../../src/orchestrator/sdlc/testenv.py#L712)
+[`src/orchestrator/sdlc/testenv.py:817`](../../src/orchestrator/sdlc/testenv.py#L817)
 
-- **Called by** (1 production · 4 test): [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L725), [`test_dotted_takes_top_level`](../../tests/sdlc/test_testenv.py#L66), [`test_no_match`](../../tests/sdlc/test_testenv.py#L72), [`test_simple`](../../tests/sdlc/test_testenv.py#L63), [`test_underscore_module`](../../tests/sdlc/test_testenv.py#L69)
+- **Called by** (1 production · 4 test): [`run_with_autoheal`](../../src/orchestrator/sdlc/testenv.py#L830), [`test_dotted_takes_top_level`](../../tests/sdlc/test_testenv.py#L66), [`test_no_match`](../../tests/sdlc/test_testenv.py#L72), [`test_simple`](../../tests/sdlc/test_testenv.py#L63), [`test_underscore_module`](../../tests/sdlc/test_testenv.py#L69)
 - **Documented in**: `docs/specs/sandboxed-test-execution.md#auto-heal-loop-the-killer-fix`, `docs/specs/sandboxed-test-execution.md#file-level-change-list`, `docs/specs/sandboxed-test-execution.md#testing`
 
 ### `perl_toolchain_available`
@@ -314,24 +321,37 @@ _3 of the symbols other code depends on here have no test path the graph can see
 - **Calls** (1): `which`
 - **Documented in**: `docs/specs/perl-codegen-roadmap.md#22-blast-radius-measured-from-the-pkg`, `docs/specs/php-codegen-roadmap.md#33-tool-environment-testenvpy-phptoolenvironment`, `docs/specs/php-codegen-roadmap.md#4-phases`, `docs/specs/php-codegen-roadmap.md#5-files-to-change`
 
+### `ruby_project_error`
+
+[`src/orchestrator/sdlc/testenv.py:643`](../../src/orchestrator/sdlc/testenv.py#L643)
+
+- **Called by** (1 production · 6 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`test_a_rails_engine_is_refused_as_rails`](../../tests/sdlc/test_ruby_codegen.py#L251), [`test_an_engine_app_outside_the_dummy_paths_is_refused_as_rails`](../../tests/sdlc/test_ruby_codegen.py#L337), [`test_auto_resolves_a_rails_application_to_ruby_and_then_refuses_it`](../../tests/sdlc/test_ruby_codegen.py#L1564), [`test_missing_and_old_ruby_are_actionable`](../../tests/sdlc/test_ruby_integration.py#L125), [`test_project_error_needs_bundler_only_with_a_gemfile`](../../tests/sdlc/test_ruby_codegen.py#L551), [`test_project_error_refuses_a_rails_application`](../../tests/sdlc/test_ruby_codegen.py#L541)
+- **Calls** (4): [`is_rails_app`](../../src/orchestrator/sdlc/ruby.py#L312), `pathlib.Path`, [`version_error`](../../src/orchestrator/sdlc/ruby.py#L85), `which`
+
+### `ruby_toolchain_available`
+
+[`src/orchestrator/sdlc/testenv.py:638`](../../src/orchestrator/sdlc/testenv.py#L638)
+
+- **Calls** (1): `which`
+
 ### `run_with_autoheal`
 
-[`src/orchestrator/sdlc/testenv.py:725`](../../src/orchestrator/sdlc/testenv.py#L725)
+[`src/orchestrator/sdlc/testenv.py:830`](../../src/orchestrator/sdlc/testenv.py#L830)
 
-- **Called by** (4 production · 8 test): [`_repair_after_revision`](../../src/orchestrator/sdlc/feature_runner.py#L1167), [`_satisfy_the_ticket`](../../src/orchestrator/sdlc/feature_runner.py#L1066), [`_withdraw_untested_production`](../../src/orchestrator/sdlc/feature_runner.py#L797), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1328), [`test_a_command_runner_is_not_auto_healed_by_installing_into_the_host`](../../tests/sdlc/test_test_command.py#L402), [`test_autoheal_installs_safe_package_then_passes`](../../tests/sdlc/test_testenv.py#L76), [`test_autoheal_maps_module_to_package`](../../tests/sdlc/test_testenv.py#L84), [`test_declared_package_installs`](../../tests/sdlc/test_testenv.py#L113), [`test_real_failure_does_not_install`](../../tests/sdlc/test_testenv.py#L91), [`test_same_missing_module_installed_at_most_once`](../../tests/sdlc/test_testenv.py#L120), [`test_unlisted_allowed_with_optin`](../../tests/sdlc/test_testenv.py#L105), [`test_unlisted_package_blocked_without_optin`](../../tests/sdlc/test_testenv.py#L98)
-- **Calls** (4): [`_autoheal_allowed`](../../src/orchestrator/sdlc/testenv.py#L718), [`install`](../../src/orchestrator/sdlc/contracts.py#L64), [`parse_missing_module`](../../src/orchestrator/sdlc/testenv.py#L712), [`run`](../../src/orchestrator/sdlc/contracts.py#L54)
+- **Called by** (4 production · 8 test): [`_repair_after_revision`](../../src/orchestrator/sdlc/feature_runner.py#L1178), [`_satisfy_the_ticket`](../../src/orchestrator/sdlc/feature_runner.py#L1077), [`_withdraw_untested_production`](../../src/orchestrator/sdlc/feature_runner.py#L797), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_a_command_runner_is_not_auto_healed_by_installing_into_the_host`](../../tests/sdlc/test_test_command.py#L402), [`test_autoheal_installs_safe_package_then_passes`](../../tests/sdlc/test_testenv.py#L76), [`test_autoheal_maps_module_to_package`](../../tests/sdlc/test_testenv.py#L84), [`test_declared_package_installs`](../../tests/sdlc/test_testenv.py#L113), [`test_real_failure_does_not_install`](../../tests/sdlc/test_testenv.py#L91), [`test_same_missing_module_installed_at_most_once`](../../tests/sdlc/test_testenv.py#L120), [`test_unlisted_allowed_with_optin`](../../tests/sdlc/test_testenv.py#L105), [`test_unlisted_package_blocked_without_optin`](../../tests/sdlc/test_testenv.py#L98)
+- **Calls** (4): [`_autoheal_allowed`](../../src/orchestrator/sdlc/testenv.py#L823), [`install`](../../src/orchestrator/sdlc/contracts.py#L64), [`parse_missing_module`](../../src/orchestrator/sdlc/testenv.py#L817), [`run`](../../src/orchestrator/sdlc/contracts.py#L54)
 - **Documented in**: `docs/specs/sandboxed-test-execution.md#file-level-change-list`, `docs/specs/sandboxed-test-execution.md#wiring-sdlcfeature-runnerpy`
 
 ### `sql_toolchain_available`
 
-[`src/orchestrator/sdlc/testenv.py:625`](../../src/orchestrator/sdlc/testenv.py#L625)
+[`src/orchestrator/sdlc/testenv.py:730`](../../src/orchestrator/sdlc/testenv.py#L730)
 
 - **Called by** (0 production · 1 test): [`test_sql_toolchain_is_always_available`](../../tests/sdlc/test_sql_build.py#L82)
 
 ## Imports
 
-`__future__.annotations`, `asyncio`, `collections.abc.Callable`, `hashlib`, `httpx`, `logging`, [`orchestrator.pkg.walk_rules`](../../src/orchestrator/pkg/walk_rules.py#L1), [`orchestrator.sdlc.android`](../../src/orchestrator/sdlc/android.py#L1), [`orchestrator.sdlc.contracts`](../../src/orchestrator/sdlc/contracts.py#L1), [`orchestrator.sdlc.perl`](../../src/orchestrator/sdlc/perl.py#L1), [`orchestrator.sdlc.php`](../../src/orchestrator/sdlc/php.py#L1), [`orchestrator.sdlc.rust_codegen`](../../src/orchestrator/sdlc/rust_codegen.py#L1), [`orchestrator.sdlc.sam`](../../src/orchestrator/sdlc/sam.py#L1), [`orchestrator.sdlc.testrunner`](orchestrator.sdlc.testrunner.md), [`orchestrator.sdlc.toolchains`](orchestrator.sdlc.toolchains.md), `os`, `pathlib.Path`, `re`, `shutil`, `subprocess`, `sys`, `tempfile`, `tomllib`
+`__future__.annotations`, `asyncio`, `collections.abc.Callable`, `hashlib`, `httpx`, `logging`, [`orchestrator.pkg.walk_rules`](../../src/orchestrator/pkg/walk_rules.py#L1), [`orchestrator.sdlc.android`](../../src/orchestrator/sdlc/android.py#L1), [`orchestrator.sdlc.contracts`](../../src/orchestrator/sdlc/contracts.py#L1), [`orchestrator.sdlc.perl`](../../src/orchestrator/sdlc/perl.py#L1), [`orchestrator.sdlc.php`](../../src/orchestrator/sdlc/php.py#L1), [`orchestrator.sdlc.ruby`](orchestrator.sdlc.ruby.md), [`orchestrator.sdlc.rust_codegen`](../../src/orchestrator/sdlc/rust_codegen.py#L1), [`orchestrator.sdlc.sam`](../../src/orchestrator/sdlc/sam.py#L1), [`orchestrator.sdlc.testrunner`](orchestrator.sdlc.testrunner.md), [`orchestrator.sdlc.toolchains`](orchestrator.sdlc.toolchains.md), `os`, `pathlib.Path`, `re`, `shutil`, `subprocess`, `sys`, `tempfile`, `tomllib`
 
 ## Imported by
 
-[`orchestrator.sdlc.codegen`](orchestrator.sdlc.codegen.md), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`tests.pkg.test_kg_fix_forward`](../../tests/pkg/test_kg_fix_forward.py#L1), [`tests.sdlc.test_android_codegen`](../../tests/sdlc/test_android_codegen.py#L1), [`tests.sdlc.test_go_integration`](../../tests/sdlc/test_go_integration.py#L1), [`tests.sdlc.test_java_integration`](../../tests/sdlc/test_java_integration.py#L1), [`tests.sdlc.test_kotlin_codegen`](../../tests/sdlc/test_kotlin_codegen.py#L1), [`tests.sdlc.test_perl_codegen`](../../tests/sdlc/test_perl_codegen.py#L1), [`tests.sdlc.test_perl_integration`](../../tests/sdlc/test_perl_integration.py#L1), [`tests.sdlc.test_php_codegen`](../../tests/sdlc/test_php_codegen.py#L1), [`tests.sdlc.test_sam_layout`](../../tests/sdlc/test_sam_layout.py#L1), [`tests.sdlc.test_sql_build`](../../tests/sdlc/test_sql_build.py#L1), [`tests.sdlc.test_test_command`](../../tests/sdlc/test_test_command.py#L1), [`tests.sdlc.test_testenv`](../../tests/sdlc/test_testenv.py#L1), [`tests.sdlc.test_typescript_integration`](../../tests/sdlc/test_typescript_integration.py#L1)
+[`orchestrator.sdlc.codegen`](orchestrator.sdlc.codegen.md), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`tests.pkg.test_kg_fix_forward`](../../tests/pkg/test_kg_fix_forward.py#L1), [`tests.sdlc.test_android_codegen`](../../tests/sdlc/test_android_codegen.py#L1), [`tests.sdlc.test_go_integration`](../../tests/sdlc/test_go_integration.py#L1), [`tests.sdlc.test_java_integration`](../../tests/sdlc/test_java_integration.py#L1), [`tests.sdlc.test_kotlin_codegen`](../../tests/sdlc/test_kotlin_codegen.py#L1), [`tests.sdlc.test_perl_codegen`](../../tests/sdlc/test_perl_codegen.py#L1), [`tests.sdlc.test_perl_integration`](../../tests/sdlc/test_perl_integration.py#L1), [`tests.sdlc.test_php_codegen`](../../tests/sdlc/test_php_codegen.py#L1), [`tests.sdlc.test_ruby_codegen`](../../tests/sdlc/test_ruby_codegen.py#L1), [`tests.sdlc.test_ruby_integration`](../../tests/sdlc/test_ruby_integration.py#L1), [`tests.sdlc.test_sam_layout`](../../tests/sdlc/test_sam_layout.py#L1), [`tests.sdlc.test_sql_build`](../../tests/sdlc/test_sql_build.py#L1), [`tests.sdlc.test_test_command`](../../tests/sdlc/test_test_command.py#L1), [`tests.sdlc.test_testenv`](../../tests/sdlc/test_testenv.py#L1), [`tests.sdlc.test_typescript_integration`](../../tests/sdlc/test_typescript_integration.py#L1)

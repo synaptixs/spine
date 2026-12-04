@@ -2052,6 +2052,14 @@ async def test_perl_missing_toolchain_hint(monkeypatch: pytest.MonkeyPatch, tmp_
     assert exc.value.code == 2
 
 
+async def test_ruby_missing_toolchain_hint(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    _install_pipeline(monkeypatch, tmp_path, runner=_PassingRunner)
+    monkeypatch.setattr("orchestrator.sdlc.testenv.ruby_toolchain_available", lambda: False)
+    with pytest.raises(FeatureRunError, match="needs `ruby`") as exc:
+        await run_feature("file://./spec.md", language="ruby")
+    assert exc.value.code == 2
+
+
 # ---- what a test can exercise (CB-686 / CB-760: the scaffold files failed every greenfield run) --
 
 
@@ -3477,6 +3485,40 @@ async def test_a_withdrawal_that_reddens_the_suite_is_undone(
     assert any("withdrawal did not hold" in line for line in log), log
 
 
+async def test_the_toolchain_hook_forgets_a_withdrawn_file_only_when_the_withdrawal_holds(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """B211: a toolchain that lists files elsewhere (a gem's file list) is told what left, after
+    the drop -- and never when the withdrawal was undone, since then nothing left."""
+    from orchestrator.sdlc import feature_runner as fr
+
+    monkeypatch.setattr(fr, "_typecheck_the_change", lambda *a, **k: _aresult(""))
+    calls: list[tuple[Path, list[str], bool]] = []
+
+    def _forget(root: Path, files: list[str]) -> list[str]:
+        calls.append((root, list(files), (root / files[0]).read_text() == "Y = 1\n"))
+        return ["list.txt: removed src/extra.py"]
+
+    (tmp_path / "held").mkdir()
+    root, changed = _two_file_change(tmp_path / "held")
+    log: list[str] = []
+    await fr._withdraw_untested_production(
+        root, changed, ["src/extra.py"], _NeedsFiles({"src/fix.py": "X = 2\n"}), None, log.append,
+        forget=_forget,
+    )  # fmt: skip
+    assert calls == [(root, ["src/extra.py"], True)]  # after the drop: the file is back at HEAD
+    assert "[coverage] list.txt: removed src/extra.py" in log
+
+    calls.clear()
+    (tmp_path / "undone").mkdir()
+    root, changed = _two_file_change(tmp_path / "undone")
+    needs_both = _NeedsFiles({"src/fix.py": "X = 2\n", "src/extra.py": "Y = 2\n"})
+    await fr._withdraw_untested_production(
+        root, changed, ["src/extra.py"], needs_both, None, log.append, forget=_forget
+    )
+    assert calls == []
+
+
 async def test_a_withdrawal_that_breaks_the_type_check_is_undone(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -3622,9 +3664,17 @@ async def test_a_run_whose_gap_survives_the_cover_attempts_submits_what_is_prove
     seen: dict[str, Any] = {}
 
     async def _withdraw(
-        path: Path, changed: list[str], gaps: list[str], runner: Any, testenv: Any, emit: Any
+        path: Path,
+        changed: list[str],
+        gaps: list[str],
+        runner: Any,
+        testenv: Any,
+        emit: Any,
+        *,
+        forget: Any = None,
     ) -> list[str]:
         seen["gaps"] = list(gaps)
+        seen["forget"] = forget
         return list(gaps)
 
     monkeypatch.setattr(fr, "_withdraw_untested_production", _withdraw)
@@ -3635,6 +3685,9 @@ async def test_a_run_whose_gap_survives_the_cover_attempts_submits_what_is_prove
     assert result.coverage_withdrawn_production == ["src/x.py"]
     assert result.coverage_withdrawn == []  # that field still names tests only
     assert seen["gaps"] == ["src/x.py"]
+    from orchestrator.sdlc.toolchains import get_toolchain
+
+    assert seen["forget"] is get_toolchain("python").forget_files  # B211: the toolchain's own hook
 
 
 async def test_with_the_switch_off_a_surviving_gap_still_fails_the_run(

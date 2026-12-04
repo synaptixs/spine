@@ -52,6 +52,8 @@ _REVIEWABLE_SUFFIXES = frozenset(
         ".pm",
         ".pl",
         ".t",
+        ".rb",
+        ".rake",
         ".c",
         ".h",
         ".cc",
@@ -83,7 +85,20 @@ _REVIEWABLE_SUFFIXES = frozenset(
 )
 
 
-_REVIEWABLE_FILENAMES = frozenset({".gitignore", ".php-version", ".gitkeep", "cpanfile", "dist.ini"})
+_REVIEWABLE_FILENAMES = frozenset(
+    {
+        ".gitignore",
+        ".php-version",
+        ".gitkeep",
+        "cpanfile",
+        "dist.ini",
+        # Ruby's build and dependency files carry no suffix the table above can match.
+        "Gemfile",
+        "Rakefile",
+        ".rspec",
+        ".ruby-version",
+    }
+)
 
 
 @dataclass(frozen=True)

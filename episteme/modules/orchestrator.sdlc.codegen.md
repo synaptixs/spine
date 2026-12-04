@@ -9,18 +9,18 @@
 
 ## Changing this safely
 
-**Tested by** (32): `tests.catalog.test_skills`, `tests.intake.test_spec_reproduction`, `tests.pkg.test_nine_consumers`, `tests.sdlc.test_activities`, `tests.sdlc.test_attempt_record`, `tests.sdlc.test_codegen`, `tests.sdlc.test_codegen_agentic`, `tests.sdlc.test_codegen_concurrency`, +24 more
+**Tested by** (33): `tests.catalog.test_skills`, `tests.intake.test_spec_reproduction`, `tests.pkg.test_nine_consumers`, `tests.sdlc.test_activities`, `tests.sdlc.test_attempt_record`, `tests.sdlc.test_codegen`, `tests.sdlc.test_codegen_agentic`, `tests.sdlc.test_codegen_concurrency`, +25 more
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
 - [`resolve_codegen_model`](../../src/orchestrator/sdlc/codegen.py#L55) — reaches **41** symbols
 - [`CodeChange`](../../src/orchestrator/sdlc/codegen.py#L182) — reaches **29** symbols
 - [`CodegenError`](../../src/orchestrator/sdlc/codegen.py#L365) — reaches **26** symbols
-- [`_loads_json_object`](../../src/orchestrator/sdlc/codegen.py#L4256) — reaches **24** symbols
-- [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4250) — reaches **24** symbols
-- [`_design_sections`](../../src/orchestrator/sdlc/codegen.py#L3964) — reaches **23** symbols
-- [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3916) — reaches **21** symbols
-- [`LLMCodegenAdapter`](../../src/orchestrator/sdlc/codegen.py#L1139) — reaches **20** symbols
+- [`_loads_json_object`](../../src/orchestrator/sdlc/codegen.py#L4298) — reaches **24** symbols
+- [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4292) — reaches **24** symbols
+- [`_design_sections`](../../src/orchestrator/sdlc/codegen.py#L4006) — reaches **23** symbols
+- [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3958) — reaches **21** symbols
+- [`LLMCodegenAdapter`](../../src/orchestrator/sdlc/codegen.py#L1180) — reaches **20** symbols
 
 ## Documented in
 
@@ -32,14 +32,14 @@
 
 [`src/orchestrator/sdlc/codegen.py:182`](../../src/orchestrator/sdlc/codegen.py#L182)
 
-- **Called by** (9 production · 34 test): [`_agentic_implement`](../../src/orchestrator/sdlc/codegen.py#L1543), [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2306), [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935), [`_outcome`](../../src/orchestrator/sdlc/codegen.py#L1640), [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L307), [`implement`](../../src/orchestrator/sdlc/codegen.py#L288), [`repair_own_tests`](../../src/orchestrator/sdlc/codegen.py#L1777), [`revise`](../../src/orchestrator/sdlc/codegen.py#L329), [`_record`](../../tests/sdlc/test_codegen_concurrency.py#L40), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L4626), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L2278), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L2464), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L676), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L4367), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L5580), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L111), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L3604), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L1760), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L2521), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L1870), [`implement`](../../tests/sdlc/test_activities.py#L371), [`implement`](../../tests/sdlc/test_feature_runner.py#L4622), [`implement`](../../tests/sdlc/test_feature_runner.py#L2272), [`implement`](../../tests/sdlc/test_feature_runner.py#L4361), +18 more
+- **Called by** (9 production · 34 test): [`_agentic_implement`](../../src/orchestrator/sdlc/codegen.py#L1584), [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2347), [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976), [`_outcome`](../../src/orchestrator/sdlc/codegen.py#L1681), [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L307), [`implement`](../../src/orchestrator/sdlc/codegen.py#L288), [`repair_own_tests`](../../src/orchestrator/sdlc/codegen.py#L1818), [`revise`](../../src/orchestrator/sdlc/codegen.py#L329), [`_record`](../../tests/sdlc/test_codegen_concurrency.py#L40), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L4679), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L2286), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L2472), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L676), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L4420), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L5633), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L111), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L3646), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L1760), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L2529), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L1870), [`implement`](../../tests/sdlc/test_activities.py#L371), [`implement`](../../tests/sdlc/test_feature_runner.py#L4675), [`implement`](../../tests/sdlc/test_feature_runner.py#L2280), [`implement`](../../tests/sdlc/test_feature_runner.py#L4414), +18 more
 - **Fields**: `files`, `summary`
 
 ### `CodePlan`
 
 [`src/orchestrator/sdlc/codegen.py:175`](../../src/orchestrator/sdlc/codegen.py#L175)
 
-- **Called by** (2): [`plan`](../../src/orchestrator/sdlc/codegen.py#L1427), [`plan`](../../src/orchestrator/sdlc/codegen.py#L284)
+- **Called by** (2): [`plan`](../../src/orchestrator/sdlc/codegen.py#L1468), [`plan`](../../src/orchestrator/sdlc/codegen.py#L284)
 - **Fields**: `steps`
 
 ### `CodegenAdapter`
@@ -54,7 +54,7 @@
 [`src/orchestrator/sdlc/codegen.py:365`](../../src/orchestrator/sdlc/codegen.py#L365)
 
 - **Extends** (1): `RuntimeError`
-- **Called by** (7 production · 15 test): [`_agentic_implement`](../../src/orchestrator/sdlc/codegen.py#L1543), [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2306), [`_apply_edit_list`](../../src/orchestrator/sdlc/codegen.py#L3721), [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935), [`_outcome`](../../src/orchestrator/sdlc/codegen.py#L1640), [`_safe_target`](../../src/orchestrator/sdlc/codegen.py#L3834), [`_boom`](../../tests/sdlc/test_scope_guard.py#L469), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L1896), [`test_a_malformed_files_value_is_classified_apart_from_the_other_kinds`](../../tests/sdlc/test_codegen_files_shape.py#L133), [`test_a_refusal_is_its_own_kind_of_failure_with_one_correction`](../../tests/sdlc/test_generated_test_repair.py#L780), [`test_a_syntax_error_gets_syntax_advice_even_alongside_a_failed_edit`](../../tests/sdlc/test_codegen.py#L1779), [`test_an_engine_refusal_in_empty_summary_is_not_read_as_a_claim`](../../tests/sdlc/test_corrections_stack.py#L136), [`test_each_failure_kind_is_classified_apart`](../../tests/sdlc/test_codegen.py#L1713), [`test_every_failure_kind_has_advice_that_matches_it`](../../tests/sdlc/test_codegen.py#L1799), [`test_no_already_written_note_when_nothing_landed`](../../tests/sdlc/test_codegen.py#L1878), [`test_the_repair_block_never_promises_content_it_does_not_supply`](../../tests/sdlc/test_codegen.py#L1482), [`test_the_repair_names_what_landed_and_why_the_old_anchors_fail`](../../tests/sdlc/test_codegen.py#L1853), [`test_the_repair_permits_revising_a_file_that_landed`](../../tests/sdlc/test_codegen.py#L2189), [`test_the_repair_still_warns_against_stale_anchors`](../../tests/sdlc/test_codegen.py#L2209), [`test_the_shape_advice_quotes_the_summary`](../../tests/sdlc/test_codegen_files_shape.py#L253), [`test_the_shape_kind_has_advice_that_matches_it`](../../tests/sdlc/test_codegen_files_shape.py#L140)
+- **Called by** (7 production · 15 test): [`_agentic_implement`](../../src/orchestrator/sdlc/codegen.py#L1584), [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2347), [`_apply_edit_list`](../../src/orchestrator/sdlc/codegen.py#L3763), [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976), [`_outcome`](../../src/orchestrator/sdlc/codegen.py#L1681), [`_safe_target`](../../src/orchestrator/sdlc/codegen.py#L3876), [`_boom`](../../tests/sdlc/test_scope_guard.py#L469), [`author_tests`](../../tests/sdlc/test_feature_runner.py#L1896), [`test_a_malformed_files_value_is_classified_apart_from_the_other_kinds`](../../tests/sdlc/test_codegen_files_shape.py#L133), [`test_a_refusal_is_its_own_kind_of_failure_with_one_correction`](../../tests/sdlc/test_generated_test_repair.py#L780), [`test_a_syntax_error_gets_syntax_advice_even_alongside_a_failed_edit`](../../tests/sdlc/test_codegen.py#L1779), [`test_an_engine_refusal_in_empty_summary_is_not_read_as_a_claim`](../../tests/sdlc/test_corrections_stack.py#L136), [`test_each_failure_kind_is_classified_apart`](../../tests/sdlc/test_codegen.py#L1713), [`test_every_failure_kind_has_advice_that_matches_it`](../../tests/sdlc/test_codegen.py#L1799), [`test_no_already_written_note_when_nothing_landed`](../../tests/sdlc/test_codegen.py#L1878), [`test_the_repair_block_never_promises_content_it_does_not_supply`](../../tests/sdlc/test_codegen.py#L1482), [`test_the_repair_names_what_landed_and_why_the_old_anchors_fail`](../../tests/sdlc/test_codegen.py#L1853), [`test_the_repair_permits_revising_a_file_that_landed`](../../tests/sdlc/test_codegen.py#L2189), [`test_the_repair_still_warns_against_stale_anchors`](../../tests/sdlc/test_codegen.py#L2209), [`test_the_shape_advice_quotes_the_summary`](../../tests/sdlc/test_codegen_files_shape.py#L253), [`test_the_shape_kind_has_advice_that_matches_it`](../../tests/sdlc/test_codegen_files_shape.py#L140)
 - **Fields**: `applied_paths`, `claimed_paths`, `empty_summary`, `failed_anchors`, `failed_edit_paths`, `malformed_files`, `missing_edit_paths`, `parse_detail`, `refusal`, `reply_summary`, `syntax_errors`
 - **Documented in**: `BENCHMARK.md#end-to-end-a-random-sample-of-100-swe-bench-verified-issues`, `CHANGELOG.md`, `docs/specs/codegen-model-comparison-results.md#5-defects-found-by-running-this`
 
@@ -69,15 +69,15 @@
 
 [`src/orchestrator/sdlc/codegen.py:190`](../../src/orchestrator/sdlc/codegen.py#L190)
 
-- **Called by** (3 production · 1 test): [`_outcome`](../../src/orchestrator/sdlc/codegen.py#L1640), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L1580), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L336), [`implement_governed`](../../tests/sdlc/test_activities.py#L386)
+- **Called by** (3 production · 1 test): [`_outcome`](../../src/orchestrator/sdlc/codegen.py#L1681), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L1621), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L336), [`implement_governed`](../../tests/sdlc/test_activities.py#L386)
 - **Fields**: `change`, `checkpoint`, `needs_approval`, `pending`, `policy_blocks`, `summary`, `written`
 - **Documented in**: `docs/specs/bet2c-in-loop-approval.md#as-built-notes`
 
 ### `LLMCodegenAdapter`
 
-[`src/orchestrator/sdlc/codegen.py:1139`](../../src/orchestrator/sdlc/codegen.py#L1139)
+[`src/orchestrator/sdlc/codegen.py:1180`](../../src/orchestrator/sdlc/codegen.py#L1180)
 
-- **Called by** (5 production · 166 test): [`_build_codegen`](../../src/orchestrator/sdlc/worker.py#L86), [`main`](../../scripts/codegen_ab.py#L242), [`main`](../../scripts/live_sdlc_worker.py#L44), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1328), [`run_ticket`](../../scripts/codegen_benchmark.py#L1697), [`__init__`](../../tests/sdlc/test_codegen_concurrency.py#L33), [`_adapter`](../../tests/sdlc/test_codegen_memory.py#L51), [`_adapter`](../../tests/sdlc/test_import_fault_note.py#L172), [`_adapter`](../../tests/sdlc/test_own_test_repair.py#L133), [`_author_tests`](../../tests/sdlc/test_corrections_stack.py#L32), [`_implemented`](../../tests/sdlc/test_codegen_test_location.py#L82), [`_refine`](../../tests/sdlc/test_codegen_files_shape.py#L41), [`_refine`](../../tests/sdlc/test_codegen_native_schema.py#L35), [`_session_adapter`](../../tests/sdlc/test_generated_test_repair.py#L471), [`run`](../../tests/sdlc/test_attempt_record.py#L780), [`test_a_bad_anchor_is_recorded_as_a_dropped_file_with_its_reason`](../../tests/sdlc/test_attempt_record.py#L186), [`test_a_big_file_no_longer_hides_the_small_ones_from_refine`](../../tests/sdlc/test_codegen.py#L1722), [`test_a_broken_file_is_never_written`](../../tests/sdlc/test_codegen.py#L1666), [`test_a_claimed_but_unsent_change_is_named_in_refine`](../../tests/sdlc/test_corrections_stack.py#L71), [`test_a_deterministic_kind_still_gets_only_one_correction`](../../tests/sdlc/test_codegen.py#L2303), [`test_a_docs_only_change_may_submit_no_tests`](../../tests/sdlc/test_codegen.py#L2057), [`test_a_failure_naming_nothing_adds_no_definitions`](../../tests/sdlc/test_codegen.py#L1560), [`test_a_file_that_does_not_parse_is_recorded_as_dropped_for_syntax`](../../tests/sdlc/test_attempt_record.py#L204), [`test_a_files_object_next_to_something_else_is_not_merged`](../../tests/sdlc/test_codegen.py#L1332), [`test_a_long_reply_is_truncated_and_says_so`](../../tests/sdlc/test_attempt_record.py#L278), +146 more
+- **Called by** (5 production · 166 test): [`_build_codegen`](../../src/orchestrator/sdlc/worker.py#L86), [`main`](../../scripts/codegen_ab.py#L242), [`main`](../../scripts/live_sdlc_worker.py#L44), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`run_ticket`](../../scripts/codegen_benchmark.py#L1697), [`__init__`](../../tests/sdlc/test_codegen_concurrency.py#L33), [`_adapter`](../../tests/sdlc/test_codegen_memory.py#L51), [`_adapter`](../../tests/sdlc/test_import_fault_note.py#L172), [`_adapter`](../../tests/sdlc/test_own_test_repair.py#L133), [`_author_tests`](../../tests/sdlc/test_corrections_stack.py#L32), [`_implemented`](../../tests/sdlc/test_codegen_test_location.py#L82), [`_refine`](../../tests/sdlc/test_codegen_files_shape.py#L41), [`_refine`](../../tests/sdlc/test_codegen_native_schema.py#L35), [`_session_adapter`](../../tests/sdlc/test_generated_test_repair.py#L471), [`run`](../../tests/sdlc/test_attempt_record.py#L780), [`test_a_bad_anchor_is_recorded_as_a_dropped_file_with_its_reason`](../../tests/sdlc/test_attempt_record.py#L186), [`test_a_big_file_no_longer_hides_the_small_ones_from_refine`](../../tests/sdlc/test_codegen.py#L1722), [`test_a_broken_file_is_never_written`](../../tests/sdlc/test_codegen.py#L1666), [`test_a_claimed_but_unsent_change_is_named_in_refine`](../../tests/sdlc/test_corrections_stack.py#L71), [`test_a_deterministic_kind_still_gets_only_one_correction`](../../tests/sdlc/test_codegen.py#L2303), [`test_a_docs_only_change_may_submit_no_tests`](../../tests/sdlc/test_codegen.py#L2057), [`test_a_failure_naming_nothing_adds_no_definitions`](../../tests/sdlc/test_codegen.py#L1560), [`test_a_file_that_does_not_parse_is_recorded_as_dropped_for_syntax`](../../tests/sdlc/test_attempt_record.py#L204), [`test_a_files_object_next_to_something_else_is_not_merged`](../../tests/sdlc/test_codegen.py#L1332), [`test_a_long_reply_is_truncated_and_says_so`](../../tests/sdlc/test_attempt_record.py#L278), +146 more
 - **Fields**: `_agentic`, `_attempts`, `_conventions`, `_created`, `_design`, `_edit_scope`, `_grounder`, `_grounder_factory`, `_grounders`, `_layout`, `_llm`, `_mcp_configs`, `_mcp_registry`, `_memory_factory`, `_memory_repo_key`, `_memory_tenant_id`, `_model`, `_persona`, `_policy`, `_record_dir`, `_skill_scores`, `_skills`, `_written`
 - **Documented in**: `CHANGELOG.md`, `docs/evals/rust-codegen-validation.md#pinned-synaptreesitter-runs`, `docs/specs/cross-run-semantic-memory.md#design-cross-run-semantic-memory-the-experience-true-layer`, `docs/specs/cross-run-semantic-memory.md#phasing`, `docs/specs/design-promotion-ab-results.md#three-defects-the-pre-flight-found-for-about-250`, `docs/specs/sdlc-target-layout-scaffold.md#34-wiring-into-feature-runner`
 
@@ -90,241 +90,241 @@
 
 ### `_Reply`
 
-[`src/orchestrator/sdlc/codegen.py:1098`](../../src/orchestrator/sdlc/codegen.py#L1098)
+[`src/orchestrator/sdlc/codegen.py:1139`](../../src/orchestrator/sdlc/codegen.py#L1139)
 
 - **Extends** (1): `str`
-- **Called by** (1 production · 1 test): [`_complete_reply`](../../src/orchestrator/sdlc/codegen.py#L2278), [`test_r2_a_reply_can_be_copied_and_pickled_with_its_metadata`](../../tests/sdlc/test_attempt_record.py#L987)
+- **Called by** (1 production · 1 test): [`_complete_reply`](../../src/orchestrator/sdlc/codegen.py#L2319), [`test_r2_a_reply_can_be_copied_and_pickled_with_its_metadata`](../../tests/sdlc/test_attempt_record.py#L987)
 - **Fields**: `meta`
 
 ## Functions
 
 ### `_apply_edit_list`
 
-[`src/orchestrator/sdlc/codegen.py:3721`](../../src/orchestrator/sdlc/codegen.py#L3721)
+[`src/orchestrator/sdlc/codegen.py:3763`](../../src/orchestrator/sdlc/codegen.py#L3763)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 - **Calls** (1): [`CodegenError`](../../src/orchestrator/sdlc/codegen.py#L365)
 
 ### `_apply_files`
 
-[`src/orchestrator/sdlc/codegen.py:2690`](../../src/orchestrator/sdlc/codegen.py#L2690)
+[`src/orchestrator/sdlc/codegen.py:2732`](../../src/orchestrator/sdlc/codegen.py#L2732)
 
-- **Called by** (1): [`apply_files`](../../src/orchestrator/sdlc/codegen.py#L2626)
-- **Calls** (22): [`CodeChange`](../../src/orchestrator/sdlc/codegen.py#L182), [`CodegenError`](../../src/orchestrator/sdlc/codegen.py#L365), [`_apply_edit_list`](../../src/orchestrator/sdlc/codegen.py#L3721), [`_changes_frozen_dependencies`](../../src/orchestrator/sdlc/codegen.py#L153), [`_is_blank`](../../src/orchestrator/sdlc/codegen.py#L3547), [`_is_node_manifest`](../../src/orchestrator/sdlc/codegen.py#L147), [`_is_placeholder`](../../src/orchestrator/sdlc/codegen.py#L2401), [`_may_edit_existing`](../../src/orchestrator/sdlc/codegen.py#L3497), [`_note_drop`](../../src/orchestrator/sdlc/codegen.py#L2488), [`_refuse_out_of_scope`](../../src/orchestrator/sdlc/codegen.py#L3072), [`_refuse_weakened_test`](../../src/orchestrator/sdlc/codegen.py#L3092), [`_relative_paths`](../../src/orchestrator/sdlc/codegen.py#L2494), [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3583), [`_safe_target`](../../src/orchestrator/sdlc/codegen.py#L3834), [`_shadows_first_party`](../../src/orchestrator/sdlc/codegen.py#L3804), [`_shadows_stdlib`](../../src/orchestrator/sdlc/codegen.py#L3761), [`_syntax_error`](../../src/orchestrator/sdlc/codegen.py#L4075), [`allows`](../../src/orchestrator/sdlc/scope.py#L67), [`normalise`](../../src/orchestrator/sdlc/source_paths.py#L55), [`note_before`](../../src/orchestrator/sdlc/attempt_record.py#L130), `pathlib.Path`, `pathlib.PurePosixPath`
+- **Called by** (1): [`apply_files`](../../src/orchestrator/sdlc/codegen.py#L2668)
+- **Calls** (22): [`CodeChange`](../../src/orchestrator/sdlc/codegen.py#L182), [`CodegenError`](../../src/orchestrator/sdlc/codegen.py#L365), [`_apply_edit_list`](../../src/orchestrator/sdlc/codegen.py#L3763), [`_changes_frozen_dependencies`](../../src/orchestrator/sdlc/codegen.py#L153), [`_is_blank`](../../src/orchestrator/sdlc/codegen.py#L3589), [`_is_node_manifest`](../../src/orchestrator/sdlc/codegen.py#L147), [`_is_placeholder`](../../src/orchestrator/sdlc/codegen.py#L2442), [`_may_edit_existing`](../../src/orchestrator/sdlc/codegen.py#L3539), [`_note_drop`](../../src/orchestrator/sdlc/codegen.py#L2530), [`_refuse_out_of_scope`](../../src/orchestrator/sdlc/codegen.py#L3114), [`_refuse_weakened_test`](../../src/orchestrator/sdlc/codegen.py#L3134), [`_relative_paths`](../../src/orchestrator/sdlc/codegen.py#L2536), [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3625), [`_safe_target`](../../src/orchestrator/sdlc/codegen.py#L3876), [`_shadows_first_party`](../../src/orchestrator/sdlc/codegen.py#L3846), [`_shadows_stdlib`](../../src/orchestrator/sdlc/codegen.py#L3803), [`_syntax_error`](../../src/orchestrator/sdlc/codegen.py#L4117), [`allows`](../../src/orchestrator/sdlc/scope.py#L67), [`normalise`](../../src/orchestrator/sdlc/source_paths.py#L56), [`note_before`](../../src/orchestrator/sdlc/attempt_record.py#L130), `pathlib.Path`, `pathlib.PurePosixPath`
 
 ### `_assert_dumps`
 
-[`src/orchestrator/sdlc/codegen.py:3299`](../../src/orchestrator/sdlc/codegen.py#L3299)
+[`src/orchestrator/sdlc/codegen.py:3341`](../../src/orchestrator/sdlc/codegen.py#L3341)
 
-- **Called by** (1): [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3264)
-- **Calls** (3): [`_is_unittest_assertion`](../../src/orchestrator/sdlc/codegen.py#L3307), `dump`, `walk`
+- **Called by** (1): [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3306)
+- **Calls** (3): [`_is_unittest_assertion`](../../src/orchestrator/sdlc/codegen.py#L3349), `dump`, `walk`
 
 ### `_asserted_values`
 
-[`src/orchestrator/sdlc/codegen.py:3377`](../../src/orchestrator/sdlc/codegen.py#L3377)
+[`src/orchestrator/sdlc/codegen.py:3419`](../../src/orchestrator/sdlc/codegen.py#L3419)
 
-- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3402)
-- **Calls** (4): [`_is_unittest_assertion`](../../src/orchestrator/sdlc/codegen.py#L3307), `collections.Counter`, `dump`, `walk`
+- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3444)
+- **Calls** (4): [`_is_unittest_assertion`](../../src/orchestrator/sdlc/codegen.py#L3349), `collections.Counter`, `dump`, `walk`
 
 ### `_attempt_sequence`
 
-[`src/orchestrator/sdlc/codegen.py:2564`](../../src/orchestrator/sdlc/codegen.py#L2564)
+[`src/orchestrator/sdlc/codegen.py:2606`](../../src/orchestrator/sdlc/codegen.py#L2606)
 
-- **Called by** (2): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935), [`_note_sequence`](../../src/orchestrator/sdlc/codegen.py#L2568)
+- **Called by** (2): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976), [`_note_sequence`](../../src/orchestrator/sdlc/codegen.py#L2610)
 
 ### `_called_name`
 
-[`src/orchestrator/sdlc/codegen.py:3333`](../../src/orchestrator/sdlc/codegen.py#L3333)
+[`src/orchestrator/sdlc/codegen.py:3375`](../../src/orchestrator/sdlc/codegen.py#L3375)
 
-- **Called by** (2): [`_raises_profile`](../../src/orchestrator/sdlc/codegen.py#L3358), [`skips`](../../src/orchestrator/sdlc/codegen.py#L3432)
+- **Called by** (2): [`_raises_profile`](../../src/orchestrator/sdlc/codegen.py#L3400), [`skips`](../../src/orchestrator/sdlc/codegen.py#L3474)
 
 ### `_carried_correction`
 
-[`src/orchestrator/sdlc/codegen.py:2545`](../../src/orchestrator/sdlc/codegen.py#L2545)
+[`src/orchestrator/sdlc/codegen.py:2587`](../../src/orchestrator/sdlc/codegen.py#L2587)
 
-- **Called by** (1 production · 1 test): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935), [`test_a_long_earlier_correction_is_carried_as_one_line`](../../tests/sdlc/test_corrections_stack.py#L104)
+- **Called by** (1 production · 1 test): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976), [`test_a_long_earlier_correction_is_carried_as_one_line`](../../tests/sdlc/test_corrections_stack.py#L104)
 
 ### `_changes_frozen_dependencies`
 
 [`src/orchestrator/sdlc/codegen.py:153`](../../src/orchestrator/sdlc/codegen.py#L153)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 - **Calls** (2): [`_node_dependency_sections`](../../src/orchestrator/sdlc/codegen.py#L135), `pathlib.PurePosixPath`
 
 ### `_changes_no_code`
 
-[`src/orchestrator/sdlc/codegen.py:3123`](../../src/orchestrator/sdlc/codegen.py#L3123)
+[`src/orchestrator/sdlc/codegen.py:3165`](../../src/orchestrator/sdlc/codegen.py#L3165)
 
-- **Called by** (1 production · 1 test): [`_refuse_out_of_scope`](../../src/orchestrator/sdlc/codegen.py#L3072), [`test_a_non_python_edit_is_never_judged_as_no_code`](../../tests/sdlc/test_scope_guard.py#L378)
-- **Calls** (3): [`_without_docstrings`](../../src/orchestrator/sdlc/codegen.py#L3484), `dump`, `parse`
+- **Called by** (1 production · 1 test): [`_refuse_out_of_scope`](../../src/orchestrator/sdlc/codegen.py#L3114), [`test_a_non_python_edit_is_never_judged_as_no_code`](../../tests/sdlc/test_scope_guard.py#L378)
+- **Calls** (3): [`_without_docstrings`](../../src/orchestrator/sdlc/codegen.py#L3526), `dump`, `parse`
 
 ### `_claimed_paths`
 
-[`src/orchestrator/sdlc/codegen.py:2525`](../../src/orchestrator/sdlc/codegen.py#L2525)
+[`src/orchestrator/sdlc/codegen.py:2567`](../../src/orchestrator/sdlc/codegen.py#L2567)
 
-- **Called by** (1): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2306)
-- **Calls** (2): [`_claims_a_change`](../../src/orchestrator/sdlc/codegen.py#L2578), [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L76)
+- **Called by** (1): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2347)
+- **Calls** (2): [`_claims_a_change`](../../src/orchestrator/sdlc/codegen.py#L2620), [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L77)
 
 ### `_claims_a_change`
 
-[`src/orchestrator/sdlc/codegen.py:2578`](../../src/orchestrator/sdlc/codegen.py#L2578)
+[`src/orchestrator/sdlc/codegen.py:2620`](../../src/orchestrator/sdlc/codegen.py#L2620)
 
-- **Called by** (3 production · 2 test): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2306), [`_claimed_paths`](../../src/orchestrator/sdlc/codegen.py#L2525), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935), [`test_a_change_claim_naming_a_non_python_file_counts`](../../tests/sdlc/test_codegen_named_paths.py#L10), [`test_a_claim_needs_a_verb_and_a_path`](../../tests/sdlc/test_codegen.py#L2237)
-- **Calls** (1): [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L76)
+- **Called by** (3 production · 2 test): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2347), [`_claimed_paths`](../../src/orchestrator/sdlc/codegen.py#L2567), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976), [`test_a_change_claim_naming_a_non_python_file_counts`](../../tests/sdlc/test_codegen_named_paths.py#L10), [`test_a_claim_needs_a_verb_and_a_path`](../../tests/sdlc/test_codegen.py#L2237)
+- **Calls** (1): [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L77)
 - **Documented in**: `CHANGELOG.md`
 
 ### `_coverage_gap_block`
 
-[`src/orchestrator/sdlc/codegen.py:4023`](../../src/orchestrator/sdlc/codegen.py#L4023)
+[`src/orchestrator/sdlc/codegen.py:4065`](../../src/orchestrator/sdlc/codegen.py#L4065)
 
-- **Called by** (1): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1704)
+- **Called by** (1): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1745)
 
 ### `_design_read_paths`
 
-[`src/orchestrator/sdlc/codegen.py:4163`](../../src/orchestrator/sdlc/codegen.py#L4163)
+[`src/orchestrator/sdlc/codegen.py:4205`](../../src/orchestrator/sdlc/codegen.py#L4205)
 
-- **Called by** (2 production · 1 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3855), [`_reference_files`](../../src/orchestrator/sdlc/codegen.py#L4178), [`test_b159_the_design_read_list_resolves_from_one_walk`](../../tests/sdlc/test_source_paths.py#L215)
-- **Calls** (4): [`_design_sections`](../../src/orchestrator/sdlc/codegen.py#L3964), [`basename_index`](../../src/orchestrator/sdlc/source_paths.py#L105), [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L76), [`resolve`](../../src/orchestrator/sdlc/source_paths.py#L127)
+- **Called by** (2 production · 1 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3897), [`_reference_files`](../../src/orchestrator/sdlc/codegen.py#L4220), [`test_b159_the_design_read_list_resolves_from_one_walk`](../../tests/sdlc/test_source_paths.py#L215)
+- **Calls** (4): [`_design_sections`](../../src/orchestrator/sdlc/codegen.py#L4006), [`basename_index`](../../src/orchestrator/sdlc/source_paths.py#L106), [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L77), [`resolve`](../../src/orchestrator/sdlc/source_paths.py#L128)
 
 ### `_design_sections`
 
-[`src/orchestrator/sdlc/codegen.py:3964`](../../src/orchestrator/sdlc/codegen.py#L3964)
+[`src/orchestrator/sdlc/codegen.py:4006`](../../src/orchestrator/sdlc/codegen.py#L4006)
 
-- **Called by** (2): [`_design_read_paths`](../../src/orchestrator/sdlc/codegen.py#L4163), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3916)
+- **Called by** (2): [`_design_read_paths`](../../src/orchestrator/sdlc/codegen.py#L4205), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3958)
 
 ### `_exercises_module`
 
-[`src/orchestrator/sdlc/codegen.py:3989`](../../src/orchestrator/sdlc/codegen.py#L3989)
+[`src/orchestrator/sdlc/codegen.py:4031`](../../src/orchestrator/sdlc/codegen.py#L4031)
 
-- **Called by** (1 production · 1 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3855), [`test_a_file_that_only_mentions_the_module_does_not_count`](../../tests/sdlc/test_codegen.py#L1584)
+- **Called by** (1 production · 1 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3897), [`test_a_file_that_only_mentions_the_module_does_not_count`](../../tests/sdlc/test_codegen.py#L1584)
 - **Calls** (2): `escape`, `findall`
 
 ### `_existing_test_examples`
 
-[`src/orchestrator/sdlc/codegen.py:3855`](../../src/orchestrator/sdlc/codegen.py#L3855)
+[`src/orchestrator/sdlc/codegen.py:3897`](../../src/orchestrator/sdlc/codegen.py#L3897)
 
-- **Called by** (1 production · 3 test): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1704), [`test_a_create_ticket_still_gets_example_tests_from_the_modules_it_reads`](../../tests/sdlc/test_scope_guard.py#L491), [`test_author_tests_is_shown_how_this_repo_tests_the_module`](../../tests/sdlc/test_codegen.py#L1565), [`test_no_existing_tests_is_not_an_error`](../../tests/sdlc/test_codegen.py#L1608)
-- **Calls** (6): [`_design_read_paths`](../../src/orchestrator/sdlc/codegen.py#L4163), [`_excerpt_files`](../../src/orchestrator/sdlc/excerpt.py#L139), [`_exercises_module`](../../src/orchestrator/sdlc/codegen.py#L3989), [`_module_path_of`](../../src/orchestrator/sdlc/codegen.py#L4007), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3916), [`repo_files`](../../src/orchestrator/pkg/walk_rules.py#L588)
+- **Called by** (1 production · 3 test): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1745), [`test_a_create_ticket_still_gets_example_tests_from_the_modules_it_reads`](../../tests/sdlc/test_scope_guard.py#L491), [`test_author_tests_is_shown_how_this_repo_tests_the_module`](../../tests/sdlc/test_codegen.py#L1565), [`test_no_existing_tests_is_not_an_error`](../../tests/sdlc/test_codegen.py#L1608)
+- **Calls** (6): [`_design_read_paths`](../../src/orchestrator/sdlc/codegen.py#L4205), [`_excerpt_files`](../../src/orchestrator/sdlc/excerpt.py#L139), [`_exercises_module`](../../src/orchestrator/sdlc/codegen.py#L4031), [`_module_path_of`](../../src/orchestrator/sdlc/codegen.py#L4049), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3958), [`repo_files`](../../src/orchestrator/pkg/walk_rules.py#L588)
 
 ### `_failure_kind`
 
-[`src/orchestrator/sdlc/codegen.py:4058`](../../src/orchestrator/sdlc/codegen.py#L4058)
+[`src/orchestrator/sdlc/codegen.py:4100`](../../src/orchestrator/sdlc/codegen.py#L4100)
 
-- **Called by** (1 production · 5 test): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935), [`test_a_malformed_files_value_is_classified_apart_from_the_other_kinds`](../../tests/sdlc/test_codegen_files_shape.py#L133), [`test_a_refusal_is_its_own_kind_of_failure_with_one_correction`](../../tests/sdlc/test_generated_test_repair.py#L780), [`test_a_syntax_error_gets_syntax_advice_even_alongside_a_failed_edit`](../../tests/sdlc/test_codegen.py#L1779), [`test_each_failure_kind_is_classified_apart`](../../tests/sdlc/test_codegen.py#L1713), [`test_every_failure_kind_has_advice_that_matches_it`](../../tests/sdlc/test_codegen.py#L1799)
+- **Called by** (1 production · 5 test): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976), [`test_a_malformed_files_value_is_classified_apart_from_the_other_kinds`](../../tests/sdlc/test_codegen_files_shape.py#L133), [`test_a_refusal_is_its_own_kind_of_failure_with_one_correction`](../../tests/sdlc/test_generated_test_repair.py#L780), [`test_a_syntax_error_gets_syntax_advice_even_alongside_a_failed_edit`](../../tests/sdlc/test_codegen.py#L1779), [`test_each_failure_kind_is_classified_apart`](../../tests/sdlc/test_codegen.py#L1713), [`test_every_failure_kind_has_advice_that_matches_it`](../../tests/sdlc/test_codegen.py#L1799)
 - **Documented in**: `CHANGELOG.md`
 
 ### `_has_testable_source`
 
-[`src/orchestrator/sdlc/codegen.py:2475`](../../src/orchestrator/sdlc/codegen.py#L2475)
+[`src/orchestrator/sdlc/codegen.py:2517`](../../src/orchestrator/sdlc/codegen.py#L2517)
 
-- **Called by** (1 production · 6 test): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1704), [`test_a_test_file_alone_is_not_testable_source`](../../tests/sdlc/test_codegen.py#L2050), [`test_codegen_does_not_count_a_jest_spec_as_testable_source`](../../tests/pkg/test_nine_consumers.py#L438), [`test_codegen_reads_a_written_file_relative_to_its_checkout`](../../tests/pkg/test_nine_consumers.py#L468), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137), [`test_testable_source_is_recognised`](../../tests/sdlc/test_codegen.py#L2044)
-- **Calls** (2): [`_repo_relative`](../../src/orchestrator/sdlc/codegen.py#L2461), [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65)
+- **Called by** (1 production · 6 test): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1745), [`test_a_test_file_alone_is_not_testable_source`](../../tests/sdlc/test_codegen.py#L2050), [`test_codegen_does_not_count_a_jest_spec_as_testable_source`](../../tests/pkg/test_nine_consumers.py#L438), [`test_codegen_reads_a_written_file_relative_to_its_checkout`](../../tests/pkg/test_nine_consumers.py#L468), [`test_dispatch_and_php_source_recognition`](../../tests/sdlc/test_php_codegen.py#L124), [`test_perl_full_registration_and_source_test_classification`](../../tests/sdlc/test_perl_codegen.py#L137), [`test_testable_source_is_recognised`](../../tests/sdlc/test_codegen.py#L2044)
+- **Calls** (2): [`_repo_relative`](../../src/orchestrator/sdlc/codegen.py#L2503), [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65)
 
 ### `_hoist_future_docstring`
 
-[`src/orchestrator/sdlc/codegen.py:3671`](../../src/orchestrator/sdlc/codegen.py#L3671)
+[`src/orchestrator/sdlc/codegen.py:3713`](../../src/orchestrator/sdlc/codegen.py#L3713)
 
-- **Called by** (1 production · 5 test): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3583), [`test_a_docstring_after_future_is_moved_to_the_top`](../../tests/sdlc/test_generated_test_repair.py#L41), [`test_a_line_ending_is_kept`](../../tests/sdlc/test_generated_test_repair.py#L49), [`test_anything_else_is_left_alone`](../../tests/sdlc/test_generated_test_repair.py#L97), [`test_several_future_imports_and_a_leading_comment_are_kept`](../../tests/sdlc/test_generated_test_repair.py#L65), [`test_the_rewrite_changes_no_code`](../../tests/sdlc/test_generated_test_repair.py#L56)
+- **Called by** (1 production · 5 test): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3625), [`test_a_docstring_after_future_is_moved_to_the_top`](../../tests/sdlc/test_generated_test_repair.py#L41), [`test_a_line_ending_is_kept`](../../tests/sdlc/test_generated_test_repair.py#L49), [`test_anything_else_is_left_alone`](../../tests/sdlc/test_generated_test_repair.py#L97), [`test_several_future_imports_and_a_leading_comment_are_kept`](../../tests/sdlc/test_generated_test_repair.py#L65), [`test_the_rewrite_changes_no_code`](../../tests/sdlc/test_generated_test_repair.py#L56)
 - **Calls** (2): `dump`, `parse`
 
 ### `_import_fault_note`
 
-[`src/orchestrator/sdlc/codegen.py:3223`](../../src/orchestrator/sdlc/codegen.py#L3223)
+[`src/orchestrator/sdlc/codegen.py:3265`](../../src/orchestrator/sdlc/codegen.py#L3265)
 
-- **Called by** (1 production · 3 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`test_no_fault_no_note`](../../tests/sdlc/test_import_fault_note.py#L124), [`test_the_note_names_the_file_and_the_module_and_opens_only_that_door`](../../tests/sdlc/test_import_fault_note.py#L115), [`test_the_refine_prompt_carries_the_note_when_the_run_wrote_the_faulty_import`](../../tests/sdlc/test_import_fault_note.py#L181)
+- **Called by** (1 production · 3 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`test_no_fault_no_note`](../../tests/sdlc/test_import_fault_note.py#L124), [`test_the_note_names_the_file_and_the_module_and_opens_only_that_door`](../../tests/sdlc/test_import_fault_note.py#L115), [`test_the_refine_prompt_carries_the_note_when_the_run_wrote_the_faulty_import`](../../tests/sdlc/test_import_fault_note.py#L181)
 
 ### `_import_faulty_session_tests`
 
-[`src/orchestrator/sdlc/codegen.py:3190`](../../src/orchestrator/sdlc/codegen.py#L3190)
+[`src/orchestrator/sdlc/codegen.py:3232`](../../src/orchestrator/sdlc/codegen.py#L3232)
 
-- **Called by** (1 production · 9 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`test_a_created_file_that_does_not_import_the_module_is_not_named`](../../tests/sdlc/test_import_fault_note.py#L73), [`test_a_module_in_src_counts_as_the_repository_having_it`](../../tests/sdlc/test_import_fault_note.py#L92), [`test_a_module_the_repository_itself_contains_is_a_code_problem_not_an_environment_one`](../../tests/sdlc/test_import_fault_note.py#L79), [`test_a_non_python_file_is_never_named`](../../tests/sdlc/test_import_fault_note.py#L99), [`test_a_session_test_that_imports_the_missing_module_is_named`](../../tests/sdlc/test_import_fault_note.py#L39), [`test_a_submodule_failure_names_the_top_level_module`](../../tests/sdlc/test_import_fault_note.py#L58), [`test_a_test_the_session_did_not_create_is_never_named`](../../tests/sdlc/test_import_fault_note.py#L67), [`test_each_pair_comes_back_once`](../../tests/sdlc/test_import_fault_note.py#L107), [`test_the_other_import_spellings_count`](../../tests/sdlc/test_import_fault_note.py#L47)
-- **Calls** (5): [`_repo_contains_module`](../../src/orchestrator/sdlc/codegen.py#L3186), `escape`, [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65), [`missing_modules`](../../src/orchestrator/sdlc/diagnostics.py#L408), `search`
+- **Called by** (1 production · 9 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`test_a_created_file_that_does_not_import_the_module_is_not_named`](../../tests/sdlc/test_import_fault_note.py#L73), [`test_a_module_in_src_counts_as_the_repository_having_it`](../../tests/sdlc/test_import_fault_note.py#L92), [`test_a_module_the_repository_itself_contains_is_a_code_problem_not_an_environment_one`](../../tests/sdlc/test_import_fault_note.py#L79), [`test_a_non_python_file_is_never_named`](../../tests/sdlc/test_import_fault_note.py#L99), [`test_a_session_test_that_imports_the_missing_module_is_named`](../../tests/sdlc/test_import_fault_note.py#L39), [`test_a_submodule_failure_names_the_top_level_module`](../../tests/sdlc/test_import_fault_note.py#L58), [`test_a_test_the_session_did_not_create_is_never_named`](../../tests/sdlc/test_import_fault_note.py#L67), [`test_each_pair_comes_back_once`](../../tests/sdlc/test_import_fault_note.py#L107), [`test_the_other_import_spellings_count`](../../tests/sdlc/test_import_fault_note.py#L47)
+- **Calls** (5): [`_repo_contains_module`](../../src/orchestrator/sdlc/codegen.py#L3228), `escape`, [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65), [`missing_modules`](../../src/orchestrator/sdlc/diagnostics.py#L408), `search`
 
 ### `_imported_type_names`
 
-[`src/orchestrator/sdlc/codegen.py:2598`](../../src/orchestrator/sdlc/codegen.py#L2598)
+[`src/orchestrator/sdlc/codegen.py:2640`](../../src/orchestrator/sdlc/codegen.py#L2640)
 
-- **Called by** (1 production · 4 test): [`_definitions_for_tests`](../../src/orchestrator/sdlc/codegen.py#L1870), [`test_aliased_imports_use_the_local_name`](../../tests/sdlc/test_codegen.py#L2004), [`test_an_unparseable_source_does_not_break_the_stage`](../../tests/sdlc/test_codegen.py#L1992), [`test_imported_type_names_finds_what_a_fixture_would_build`](../../tests/sdlc/test_codegen.py#L1958), [`test_lowercase_imports_are_left_out`](../../tests/sdlc/test_codegen.py#L1982)
+- **Called by** (1 production · 4 test): [`_definitions_for_tests`](../../src/orchestrator/sdlc/codegen.py#L1911), [`test_aliased_imports_use_the_local_name`](../../tests/sdlc/test_codegen.py#L2004), [`test_an_unparseable_source_does_not_break_the_stage`](../../tests/sdlc/test_codegen.py#L1992), [`test_imported_type_names_finds_what_a_fixture_would_build`](../../tests/sdlc/test_codegen.py#L1958), [`test_lowercase_imports_are_left_out`](../../tests/sdlc/test_codegen.py#L1982)
 - **Calls** (2): `parse`, `walk`
 
 ### `_is_blank`
 
-[`src/orchestrator/sdlc/codegen.py:3547`](../../src/orchestrator/sdlc/codegen.py#L3547)
+[`src/orchestrator/sdlc/codegen.py:3589`](../../src/orchestrator/sdlc/codegen.py#L3589)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 
 ### `_is_node_manifest`
 
 [`src/orchestrator/sdlc/codegen.py:147`](../../src/orchestrator/sdlc/codegen.py#L147)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 - **Calls** (1): `pathlib.PurePosixPath`
 
 ### `_is_placeholder`
 
-[`src/orchestrator/sdlc/codegen.py:2401`](../../src/orchestrator/sdlc/codegen.py#L2401)
+[`src/orchestrator/sdlc/codegen.py:2442`](../../src/orchestrator/sdlc/codegen.py#L2442)
 
-- **Called by** (1 production · 3 test): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690), [`test_a_trivially_short_body_is_a_placeholder`](../../tests/sdlc/test_codegen.py#L1930), [`test_legitimately_empty_files_are_kept`](../../tests/sdlc/test_codegen.py#L1923), [`test_placeholder_names_are_rejected_whatever_they_contain`](../../tests/sdlc/test_codegen.py#L1916)
+- **Called by** (1 production · 3 test): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732), [`test_a_trivially_short_body_is_a_placeholder`](../../tests/sdlc/test_codegen.py#L1930), [`test_legitimately_empty_files_are_kept`](../../tests/sdlc/test_codegen.py#L1923), [`test_placeholder_names_are_rejected_whatever_they_contain`](../../tests/sdlc/test_codegen.py#L1916)
 - **Calls** (1): `pathlib.Path`
 
 ### `_is_unittest_assertion`
 
-[`src/orchestrator/sdlc/codegen.py:3307`](../../src/orchestrator/sdlc/codegen.py#L3307)
+[`src/orchestrator/sdlc/codegen.py:3349`](../../src/orchestrator/sdlc/codegen.py#L3349)
 
-- **Called by** (2): [`_assert_dumps`](../../src/orchestrator/sdlc/codegen.py#L3299), [`_asserted_values`](../../src/orchestrator/sdlc/codegen.py#L3377)
+- **Called by** (2): [`_assert_dumps`](../../src/orchestrator/sdlc/codegen.py#L3341), [`_asserted_values`](../../src/orchestrator/sdlc/codegen.py#L3419)
 
 ### `_lint_named_session_tests`
 
-[`src/orchestrator/sdlc/codegen.py:3163`](../../src/orchestrator/sdlc/codegen.py#L3163)
+[`src/orchestrator/sdlc/codegen.py:3205`](../../src/orchestrator/sdlc/codegen.py#L3205)
 
-- **Called by** (1 production · 8 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`test_a_lint_line_on_implementation_code_unlocks_no_test`](../../tests/sdlc/test_generated_test_repair.py#L205), [`test_a_lint_or_type_line_unlocks_a_session_test`](../../tests/sdlc/test_generated_test_repair.py#L154), [`test_a_non_python_test_is_never_unlocked`](../../tests/sdlc/test_generated_test_repair.py#L240), [`test_a_pre_existing_test_is_never_unlocked`](../../tests/sdlc/test_generated_test_repair.py#L197), [`test_a_pytest_failure_never_unlocks_a_test`](../../tests/sdlc/test_generated_test_repair.py#L191), [`test_a_stub_file_is_never_unlocked`](../../tests/sdlc/test_generated_test_repair.py#L228), [`test_an_absolute_path_on_a_lint_line_still_counts`](../../tests/sdlc/test_generated_test_repair.py#L160), [`test_findings_come_back_once_each_in_first_mention_order`](../../tests/sdlc/test_generated_test_repair.py#L212)
+- **Called by** (1 production · 8 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`test_a_lint_line_on_implementation_code_unlocks_no_test`](../../tests/sdlc/test_generated_test_repair.py#L205), [`test_a_lint_or_type_line_unlocks_a_session_test`](../../tests/sdlc/test_generated_test_repair.py#L154), [`test_a_non_python_test_is_never_unlocked`](../../tests/sdlc/test_generated_test_repair.py#L240), [`test_a_pre_existing_test_is_never_unlocked`](../../tests/sdlc/test_generated_test_repair.py#L197), [`test_a_pytest_failure_never_unlocks_a_test`](../../tests/sdlc/test_generated_test_repair.py#L191), [`test_a_stub_file_is_never_unlocked`](../../tests/sdlc/test_generated_test_repair.py#L228), [`test_an_absolute_path_on_a_lint_line_still_counts`](../../tests/sdlc/test_generated_test_repair.py#L160), [`test_findings_come_back_once_each_in_first_mention_order`](../../tests/sdlc/test_generated_test_repair.py#L212)
 - **Calls** (1): [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65)
 
 ### `_lint_test_allowance`
 
-[`src/orchestrator/sdlc/codegen.py:3240`](../../src/orchestrator/sdlc/codegen.py#L3240)
+[`src/orchestrator/sdlc/codegen.py:3282`](../../src/orchestrator/sdlc/codegen.py#L3282)
 
-- **Called by** (1 production · 3 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`test_a_lint_named_session_test_is_offered_to_refine`](../../tests/sdlc/test_generated_test_repair.py#L478), [`test_a_pytest_failure_offers_no_test_to_refine`](../../tests/sdlc/test_generated_test_repair.py#L493), [`test_a_test_the_session_only_edited_is_never_offered`](../../tests/sdlc/test_generated_test_repair.py#L506)
+- **Called by** (1 production · 3 test): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`test_a_lint_named_session_test_is_offered_to_refine`](../../tests/sdlc/test_generated_test_repair.py#L478), [`test_a_pytest_failure_offers_no_test_to_refine`](../../tests/sdlc/test_generated_test_repair.py#L493), [`test_a_test_the_session_only_edited_is_never_offered`](../../tests/sdlc/test_generated_test_repair.py#L506)
 
 ### `_loads_json_object`
 
-[`src/orchestrator/sdlc/codegen.py:4256`](../../src/orchestrator/sdlc/codegen.py#L4256)
+[`src/orchestrator/sdlc/codegen.py:4298`](../../src/orchestrator/sdlc/codegen.py#L4298)
 
-- **Called by** (2): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2306), [`_llm_design`](../../src/orchestrator/sdlc/design.py#L459)
-- **Calls** (3): [`_log_json_failure`](../../src/orchestrator/sdlc/codegen.py#L4334), [`_merge_json_documents`](../../src/orchestrator/sdlc/codegen.py#L4297), `loads`
+- **Called by** (2): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2347), [`_llm_design`](../../src/orchestrator/sdlc/design.py#L459)
+- **Calls** (3): [`_log_json_failure`](../../src/orchestrator/sdlc/codegen.py#L4376), [`_merge_json_documents`](../../src/orchestrator/sdlc/codegen.py#L4339), `loads`
 
 ### `_log_json_failure`
 
-[`src/orchestrator/sdlc/codegen.py:4334`](../../src/orchestrator/sdlc/codegen.py#L4334)
+[`src/orchestrator/sdlc/codegen.py:4376`](../../src/orchestrator/sdlc/codegen.py#L4376)
 
-- **Called by** (1): [`_loads_json_object`](../../src/orchestrator/sdlc/codegen.py#L4256)
+- **Called by** (1): [`_loads_json_object`](../../src/orchestrator/sdlc/codegen.py#L4298)
 
 ### `_may_edit_existing`
 
-[`src/orchestrator/sdlc/codegen.py:3497`](../../src/orchestrator/sdlc/codegen.py#L3497)
+[`src/orchestrator/sdlc/codegen.py:3539`](../../src/orchestrator/sdlc/codegen.py#L3539)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 
 ### `_merge_json_documents`
 
-[`src/orchestrator/sdlc/codegen.py:4297`](../../src/orchestrator/sdlc/codegen.py#L4297)
+[`src/orchestrator/sdlc/codegen.py:4339`](../../src/orchestrator/sdlc/codegen.py#L4339)
 
-- **Called by** (1): [`_loads_json_object`](../../src/orchestrator/sdlc/codegen.py#L4256)
+- **Called by** (1): [`_loads_json_object`](../../src/orchestrator/sdlc/codegen.py#L4298)
 - **Calls** (1): `JSONDecoder`
 
 ### `_module_path_of`
 
-[`src/orchestrator/sdlc/codegen.py:4007`](../../src/orchestrator/sdlc/codegen.py#L4007)
+[`src/orchestrator/sdlc/codegen.py:4049`](../../src/orchestrator/sdlc/codegen.py#L4049)
 
-- **Called by** (1 production · 1 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3855), [`test_module_path_of_reads_any_front_end_suffix`](../../tests/sdlc/test_codegen.py#L1594)
+- **Called by** (1 production · 1 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3897), [`test_module_path_of_reads_any_front_end_suffix`](../../tests/sdlc/test_codegen.py#L1594)
 - **Calls** (1): `pathlib.Path`
 
 ### `_named_existing_files`
 
-[`src/orchestrator/sdlc/codegen.py:4110`](../../src/orchestrator/sdlc/codegen.py#L4110)
+[`src/orchestrator/sdlc/codegen.py:4152`](../../src/orchestrator/sdlc/codegen.py#L4152)
 
-- **Called by** (4 production · 7 test): [`implement`](../../src/orchestrator/sdlc/codegen.py#L1442), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L1580), [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`revise`](../../src/orchestrator/sdlc/codegen.py#L1914), [`test_a_create_design_rendered_for_codegen_keeps_its_reuse_module_read_only`](../../tests/sdlc/test_scope_guard.py#L416), [`test_a_spec_that_names_its_files_still_wins`](../../tests/sdlc/test_codegen.py#L1519), [`test_codegen_is_shown_the_files_the_design_names`](../../tests/sdlc/test_codegen.py#L1502), [`test_named_existing_files_empty_when_none_named`](../../tests/sdlc/test_codegen.py#L1118), [`test_named_existing_files_ignores_nonexistent_and_escapes`](../../tests/sdlc/test_codegen.py#L1124), [`test_named_existing_files_included_for_edit`](../../tests/sdlc/test_codegen.py#L1098), [`test_read_files_are_shown_as_reference_not_as_files_to_change`](../../tests/sdlc/test_scope_guard.py#L203)
-- **Calls** (5): [`_excerpt_files`](../../src/orchestrator/sdlc/excerpt.py#L139), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3916), [`_reference_files`](../../src/orchestrator/sdlc/codegen.py#L4178), [`_spec_anchors`](../../src/orchestrator/sdlc/excerpt.py#L185), [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4250)
+- **Called by** (4 production · 7 test): [`implement`](../../src/orchestrator/sdlc/codegen.py#L1483), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L1621), [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`revise`](../../src/orchestrator/sdlc/codegen.py#L1955), [`test_a_create_design_rendered_for_codegen_keeps_its_reuse_module_read_only`](../../tests/sdlc/test_scope_guard.py#L416), [`test_a_spec_that_names_its_files_still_wins`](../../tests/sdlc/test_codegen.py#L1519), [`test_codegen_is_shown_the_files_the_design_names`](../../tests/sdlc/test_codegen.py#L1502), [`test_named_existing_files_empty_when_none_named`](../../tests/sdlc/test_codegen.py#L1118), [`test_named_existing_files_ignores_nonexistent_and_escapes`](../../tests/sdlc/test_codegen.py#L1124), [`test_named_existing_files_included_for_edit`](../../tests/sdlc/test_codegen.py#L1098), [`test_read_files_are_shown_as_reference_not_as_files_to_change`](../../tests/sdlc/test_scope_guard.py#L203)
+- **Calls** (5): [`_excerpt_files`](../../src/orchestrator/sdlc/excerpt.py#L139), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3958), [`_reference_files`](../../src/orchestrator/sdlc/codegen.py#L4220), [`_spec_anchors`](../../src/orchestrator/sdlc/excerpt.py#L185), [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4292)
 
 ### `_node_dependency_sections`
 
@@ -335,252 +335,252 @@
 
 ### `_note_drop`
 
-[`src/orchestrator/sdlc/codegen.py:2488`](../../src/orchestrator/sdlc/codegen.py#L2488)
+[`src/orchestrator/sdlc/codegen.py:2530`](../../src/orchestrator/sdlc/codegen.py#L2530)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 - **Calls** (1): [`drop`](../../src/orchestrator/sdlc/attempt_record.py#L127)
 
 ### `_note_sequence`
 
-[`src/orchestrator/sdlc/codegen.py:2568`](../../src/orchestrator/sdlc/codegen.py#L2568)
+[`src/orchestrator/sdlc/codegen.py:2610`](../../src/orchestrator/sdlc/codegen.py#L2610)
 
-- **Called by** (1): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935)
-- **Calls** (1): [`_attempt_sequence`](../../src/orchestrator/sdlc/codegen.py#L2564)
+- **Called by** (1): [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976)
+- **Calls** (1): [`_attempt_sequence`](../../src/orchestrator/sdlc/codegen.py#L2606)
 
 ### `_parse_detail`
 
-[`src/orchestrator/sdlc/codegen.py:3775`](../../src/orchestrator/sdlc/codegen.py#L3775)
+[`src/orchestrator/sdlc/codegen.py:3817`](../../src/orchestrator/sdlc/codegen.py#L3817)
 
-- **Called by** (1): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2306)
+- **Called by** (1): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2347)
 - **Calls** (1): `loads`
 
 ### `_parse_repair_block`
 
-[`src/orchestrator/sdlc/codegen.py:3793`](../../src/orchestrator/sdlc/codegen.py#L3793)
+[`src/orchestrator/sdlc/codegen.py:3835`](../../src/orchestrator/sdlc/codegen.py#L3835)
 
-- **Called by** (2): [`_corrective_suffix`](../../src/orchestrator/sdlc/codegen.py#L2113), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1935)
+- **Called by** (2): [`_corrective_suffix`](../../src/orchestrator/sdlc/codegen.py#L2154), [`_generate`](../../src/orchestrator/sdlc/codegen.py#L1976)
 
 ### `_paths_from`
 
-[`src/orchestrator/sdlc/codegen.py:3916`](../../src/orchestrator/sdlc/codegen.py#L3916)
+[`src/orchestrator/sdlc/codegen.py:3958`](../../src/orchestrator/sdlc/codegen.py#L3958)
 
-- **Called by** (5 production · 6 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3855), [`_named_existing_files`](../../src/orchestrator/sdlc/codegen.py#L4110), [`_test_location_block`](../../src/orchestrator/sdlc/codegen.py#L1311), [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1328), [`test_a_create_design_rendered_for_codegen_keeps_its_reuse_module_read_only`](../../tests/sdlc/test_scope_guard.py#L416), [`test_b159_a_file_to_create_at_the_root_stays_a_file_to_create`](../../tests/sdlc/test_source_paths.py#L199), [`test_b159_every_consumer_sees_the_partial_path`](../../tests/sdlc/test_source_paths.py#L156), [`test_codegen_takes_edit_paths_only_from_the_edit_sections`](../../tests/sdlc/test_scope_guard.py#L187), [`test_paths_come_from_every_field_the_identifiers_survive_in`](../../tests/sdlc/test_codegen_named_paths.py#L20), [`test_the_design_s_paths_follow_the_spec_s`](../../tests/sdlc/test_codegen_named_paths.py#L32)
-- **Calls** (5): [`_design_sections`](../../src/orchestrator/sdlc/codegen.py#L3964), [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4250), [`basename_index`](../../src/orchestrator/sdlc/source_paths.py#L105), [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L76), [`resolve`](../../src/orchestrator/sdlc/source_paths.py#L127)
+- **Called by** (5 production · 6 test): [`_existing_test_examples`](../../src/orchestrator/sdlc/codegen.py#L3897), [`_named_existing_files`](../../src/orchestrator/sdlc/codegen.py#L4152), [`_test_location_block`](../../src/orchestrator/sdlc/codegen.py#L1352), [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_a_create_design_rendered_for_codegen_keeps_its_reuse_module_read_only`](../../tests/sdlc/test_scope_guard.py#L416), [`test_b159_a_file_to_create_at_the_root_stays_a_file_to_create`](../../tests/sdlc/test_source_paths.py#L199), [`test_b159_every_consumer_sees_the_partial_path`](../../tests/sdlc/test_source_paths.py#L156), [`test_codegen_takes_edit_paths_only_from_the_edit_sections`](../../tests/sdlc/test_scope_guard.py#L187), [`test_paths_come_from_every_field_the_identifiers_survive_in`](../../tests/sdlc/test_codegen_named_paths.py#L20), [`test_the_design_s_paths_follow_the_spec_s`](../../tests/sdlc/test_codegen_named_paths.py#L32)
+- **Calls** (5): [`_design_sections`](../../src/orchestrator/sdlc/codegen.py#L4006), [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4292), [`basename_index`](../../src/orchestrator/sdlc/source_paths.py#L106), [`named_paths`](../../src/orchestrator/sdlc/source_paths.py#L77), [`resolve`](../../src/orchestrator/sdlc/source_paths.py#L128)
 - **Documented in**: `CHANGELOG.md`
 
 ### `_python_syntax_error`
 
-[`src/orchestrator/sdlc/codegen.py:4085`](../../src/orchestrator/sdlc/codegen.py#L4085)
+[`src/orchestrator/sdlc/codegen.py:4127`](../../src/orchestrator/sdlc/codegen.py#L4127)
 
-- **Called by** (1 production · 1 test): [`_syntax_error`](../../src/orchestrator/sdlc/codegen.py#L4075), [`test_the_repair_names_the_line`](../../tests/sdlc/test_codegen.py#L1658)
+- **Called by** (1 production · 1 test): [`_syntax_error`](../../src/orchestrator/sdlc/codegen.py#L4117), [`test_the_repair_names_the_line`](../../tests/sdlc/test_codegen.py#L1658)
 - **Calls** (1): `parse`
 
 ### `_raises_profile`
 
-[`src/orchestrator/sdlc/codegen.py:3358`](../../src/orchestrator/sdlc/codegen.py#L3358)
+[`src/orchestrator/sdlc/codegen.py:3400`](../../src/orchestrator/sdlc/codegen.py#L3400)
 
-- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3402)
-- **Calls** (2): [`_called_name`](../../src/orchestrator/sdlc/codegen.py#L3333), `walk`
+- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3444)
+- **Calls** (2): [`_called_name`](../../src/orchestrator/sdlc/codegen.py#L3375), `walk`
 
 ### `_read_bytes`
 
-[`src/orchestrator/sdlc/codegen.py:3664`](../../src/orchestrator/sdlc/codegen.py#L3664)
+[`src/orchestrator/sdlc/codegen.py:3706`](../../src/orchestrator/sdlc/codegen.py#L3706)
 
-- **Called by** (1): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3583)
+- **Called by** (1): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3625)
 
 ### `_read_worktree`
 
-[`src/orchestrator/sdlc/codegen.py:4215`](../../src/orchestrator/sdlc/codegen.py#L4215)
+[`src/orchestrator/sdlc/codegen.py:4257`](../../src/orchestrator/sdlc/codegen.py#L4257)
 
-- **Called by** (1): [`_session_files`](../../src/orchestrator/sdlc/codegen.py#L2245)
+- **Called by** (1): [`_session_files`](../../src/orchestrator/sdlc/codegen.py#L2286)
 - **Calls** (1): [`repo_files`](../../src/orchestrator/pkg/walk_rules.py#L588)
 
 ### `_reference_files`
 
-[`src/orchestrator/sdlc/codegen.py:4178`](../../src/orchestrator/sdlc/codegen.py#L4178)
+[`src/orchestrator/sdlc/codegen.py:4220`](../../src/orchestrator/sdlc/codegen.py#L4220)
 
-- **Called by** (1): [`_named_existing_files`](../../src/orchestrator/sdlc/codegen.py#L4110)
-- **Calls** (2): [`_design_read_paths`](../../src/orchestrator/sdlc/codegen.py#L4163), [`_excerpt_files`](../../src/orchestrator/sdlc/excerpt.py#L139)
+- **Called by** (1): [`_named_existing_files`](../../src/orchestrator/sdlc/codegen.py#L4152)
+- **Calls** (2): [`_design_read_paths`](../../src/orchestrator/sdlc/codegen.py#L4205), [`_excerpt_files`](../../src/orchestrator/sdlc/excerpt.py#L139)
 
 ### `_refuse_out_of_scope`
 
-[`src/orchestrator/sdlc/codegen.py:3072`](../../src/orchestrator/sdlc/codegen.py#L3072)
+[`src/orchestrator/sdlc/codegen.py:3114`](../../src/orchestrator/sdlc/codegen.py#L3114)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
-- **Calls** (1): [`_changes_no_code`](../../src/orchestrator/sdlc/codegen.py#L3123)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
+- **Calls** (1): [`_changes_no_code`](../../src/orchestrator/sdlc/codegen.py#L3165)
 
 ### `_refuse_weakened_test`
 
-[`src/orchestrator/sdlc/codegen.py:3092`](../../src/orchestrator/sdlc/codegen.py#L3092)
+[`src/orchestrator/sdlc/codegen.py:3134`](../../src/orchestrator/sdlc/codegen.py#L3134)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
-- **Calls** (2): [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3264), [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
+- **Calls** (2): [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3306), [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65)
 
 ### `_relative_paths`
 
-[`src/orchestrator/sdlc/codegen.py:2494`](../../src/orchestrator/sdlc/codegen.py#L2494)
+[`src/orchestrator/sdlc/codegen.py:2536`](../../src/orchestrator/sdlc/codegen.py#L2536)
 
-- **Called by** (1 production · 3 test): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690), [`test_a_path_outside_the_root_is_reported_not_raised`](../../tests/sdlc/test_codegen.py#L2109), [`test_ordinary_paths_are_relative`](../../tests/sdlc/test_codegen.py#L2120), [`test_written_paths_survive_a_symlinked_root`](../../tests/sdlc/test_codegen.py#L2095)
+- **Called by** (1 production · 3 test): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732), [`test_a_path_outside_the_root_is_reported_not_raised`](../../tests/sdlc/test_codegen.py#L2109), [`test_ordinary_paths_are_relative`](../../tests/sdlc/test_codegen.py#L2120), [`test_written_paths_survive_a_symlinked_root`](../../tests/sdlc/test_codegen.py#L2095)
 - **Calls** (1): `pathlib.Path`
 - **Documented in**: `docs/specs/php-codegen-roadmap.md#6-risks-and-gotchas`
 
 ### `_relative_posix`
 
-[`src/orchestrator/sdlc/codegen.py:2453`](../../src/orchestrator/sdlc/codegen.py#L2453)
+[`src/orchestrator/sdlc/codegen.py:2495`](../../src/orchestrator/sdlc/codegen.py#L2495)
 
-- **Called by** (1): [`_test_location_block`](../../src/orchestrator/sdlc/codegen.py#L1311)
+- **Called by** (1): [`_test_location_block`](../../src/orchestrator/sdlc/codegen.py#L1352)
 
 ### `_relative_to`
 
-[`src/orchestrator/sdlc/codegen.py:3656`](../../src/orchestrator/sdlc/codegen.py#L3656)
+[`src/orchestrator/sdlc/codegen.py:3698`](../../src/orchestrator/sdlc/codegen.py#L3698)
 
-- **Called by** (1): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3583)
+- **Called by** (1): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3625)
 
 ### `_reply_meta`
 
-[`src/orchestrator/sdlc/codegen.py:1118`](../../src/orchestrator/sdlc/codegen.py#L1118)
+[`src/orchestrator/sdlc/codegen.py:1159`](../../src/orchestrator/sdlc/codegen.py#L1159)
 
-- **Called by** (1 production · 1 test): [`_complete_reply`](../../src/orchestrator/sdlc/codegen.py#L2278), [`test_r2_reply_metadata_never_raises_for_a_result_of_an_unexpected_shape`](../../tests/sdlc/test_attempt_record.py#L996)
+- **Called by** (1 production · 1 test): [`_complete_reply`](../../src/orchestrator/sdlc/codegen.py#L2319), [`test_r2_reply_metadata_never_raises_for_a_result_of_an_unexpected_shape`](../../tests/sdlc/test_attempt_record.py#L996)
 
 ### `_repo_configures_ruff`
 
-[`src/orchestrator/sdlc/codegen.py:3513`](../../src/orchestrator/sdlc/codegen.py#L3513)
+[`src/orchestrator/sdlc/codegen.py:3555`](../../src/orchestrator/sdlc/codegen.py#L3555)
 
-- **Called by** (1 production · 3 test): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3583), [`test_a_file_outside_the_repository_is_not_in_a_configured_repository`](../../tests/sdlc/test_codegen_ruff_scope.py#L332), [`test_a_pyproject_whose_tool_is_not_a_table_is_neither_a_crash_nor_a_config`](../../tests/sdlc/test_codegen_ruff_scope.py#L321), [`test_the_detector_agrees_with_ruffs_own_choice_of_config`](../../tests/sdlc/test_codegen_ruff_scope.py#L216)
+- **Called by** (1 production · 3 test): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3625), [`test_a_file_outside_the_repository_is_not_in_a_configured_repository`](../../tests/sdlc/test_codegen_ruff_scope.py#L332), [`test_a_pyproject_whose_tool_is_not_a_table_is_neither_a_crash_nor_a_config`](../../tests/sdlc/test_codegen_ruff_scope.py#L321), [`test_the_detector_agrees_with_ruffs_own_choice_of_config`](../../tests/sdlc/test_codegen_ruff_scope.py#L216)
 - **Calls** (1): `loads`
 
 ### `_repo_contains_module`
 
-[`src/orchestrator/sdlc/codegen.py:3186`](../../src/orchestrator/sdlc/codegen.py#L3186)
+[`src/orchestrator/sdlc/codegen.py:3228`](../../src/orchestrator/sdlc/codegen.py#L3228)
 
-- **Called by** (1): [`_import_faulty_session_tests`](../../src/orchestrator/sdlc/codegen.py#L3190)
+- **Called by** (1): [`_import_faulty_session_tests`](../../src/orchestrator/sdlc/codegen.py#L3232)
 
 ### `_repo_relative`
 
-[`src/orchestrator/sdlc/codegen.py:2461`](../../src/orchestrator/sdlc/codegen.py#L2461)
+[`src/orchestrator/sdlc/codegen.py:2503`](../../src/orchestrator/sdlc/codegen.py#L2503)
 
-- **Called by** (2): [`_definitions_for_tests`](../../src/orchestrator/sdlc/codegen.py#L1870), [`_has_testable_source`](../../src/orchestrator/sdlc/codegen.py#L2475)
+- **Called by** (2): [`_definitions_for_tests`](../../src/orchestrator/sdlc/codegen.py#L1911), [`_has_testable_source`](../../src/orchestrator/sdlc/codegen.py#L2517)
 
 ### `_ruff_fix`
 
-[`src/orchestrator/sdlc/codegen.py:3583`](../../src/orchestrator/sdlc/codegen.py#L3583)
+[`src/orchestrator/sdlc/codegen.py:3625`](../../src/orchestrator/sdlc/codegen.py#L3625)
 
-- **Called by** (1 production · 7 test): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690), [`_fix`](../../tests/sdlc/test_codegen_ruff_target.py#L44), [`test_a_file_named_as_created_is_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L170), [`test_a_file_named_twice_is_tidied_and_counted_once`](../../tests/sdlc/test_codegen_ruff_target.py#L296), [`test_a_large_pass_lists_a_few_names_and_counts_them_all`](../../tests/sdlc/test_codegen_ruff_target.py#L263), [`test_a_mixed_batch_gets_the_flag_only_where_there_is_no_config`](../../tests/sdlc/test_codegen_ruff_target.py#L137), [`test_the_docstring_hoist_follows_the_same_targets`](../../tests/sdlc/test_codegen_ruff_scope.py#L186), [`test_with_no_answer_about_what_was_created_nothing_is_reformatted`](../../tests/sdlc/test_codegen_ruff_scope.py#L161)
-- **Calls** (8): [`_hoist_future_docstring`](../../src/orchestrator/sdlc/codegen.py#L3671), [`_read_bytes`](../../src/orchestrator/sdlc/codegen.py#L3664), [`_relative_to`](../../src/orchestrator/sdlc/codegen.py#L3656), [`_repo_configures_ruff`](../../src/orchestrator/sdlc/codegen.py#L3513), [`_ruff_target_version`](../../src/orchestrator/sdlc/codegen.py#L3559), [`declared_min_python`](../../src/orchestrator/sdlc/conventions.py#L190), `pathlib.Path`, `run`
+- **Called by** (1 production · 7 test): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732), [`_fix`](../../tests/sdlc/test_codegen_ruff_target.py#L44), [`test_a_file_named_as_created_is_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L170), [`test_a_file_named_twice_is_tidied_and_counted_once`](../../tests/sdlc/test_codegen_ruff_target.py#L296), [`test_a_large_pass_lists_a_few_names_and_counts_them_all`](../../tests/sdlc/test_codegen_ruff_target.py#L263), [`test_a_mixed_batch_gets_the_flag_only_where_there_is_no_config`](../../tests/sdlc/test_codegen_ruff_target.py#L137), [`test_the_docstring_hoist_follows_the_same_targets`](../../tests/sdlc/test_codegen_ruff_scope.py#L186), [`test_with_no_answer_about_what_was_created_nothing_is_reformatted`](../../tests/sdlc/test_codegen_ruff_scope.py#L161)
+- **Calls** (8): [`_hoist_future_docstring`](../../src/orchestrator/sdlc/codegen.py#L3713), [`_read_bytes`](../../src/orchestrator/sdlc/codegen.py#L3706), [`_relative_to`](../../src/orchestrator/sdlc/codegen.py#L3698), [`_repo_configures_ruff`](../../src/orchestrator/sdlc/codegen.py#L3555), [`_ruff_target_version`](../../src/orchestrator/sdlc/codegen.py#L3601), [`declared_min_python`](../../src/orchestrator/sdlc/conventions.py#L190), `pathlib.Path`, `run`
 - **Documented in**: `docs/specs/capability-matrix.md#footnotes`
 
 ### `_ruff_target_version`
 
-[`src/orchestrator/sdlc/codegen.py:3559`](../../src/orchestrator/sdlc/codegen.py#L3559)
+[`src/orchestrator/sdlc/codegen.py:3601`](../../src/orchestrator/sdlc/codegen.py#L3601)
 
-- **Called by** (1 production · 2 test): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3583), [`test_every_mapped_target_is_one_ruff_accepts`](../../tests/sdlc/test_codegen_ruff_target.py#L186), [`test_the_floor_maps_to_a_target_ruff_accepts`](../../tests/sdlc/test_codegen_ruff_target.py#L182)
+- **Called by** (1 production · 2 test): [`_ruff_fix`](../../src/orchestrator/sdlc/codegen.py#L3625), [`test_every_mapped_target_is_one_ruff_accepts`](../../tests/sdlc/test_codegen_ruff_target.py#L186), [`test_the_floor_maps_to_a_target_ruff_accepts`](../../tests/sdlc/test_codegen_ruff_target.py#L182)
 
 ### `_safe_target`
 
-[`src/orchestrator/sdlc/codegen.py:3834`](../../src/orchestrator/sdlc/codegen.py#L3834)
+[`src/orchestrator/sdlc/codegen.py:3876`](../../src/orchestrator/sdlc/codegen.py#L3876)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 - **Calls** (1): [`CodegenError`](../../src/orchestrator/sdlc/codegen.py#L365)
 - **Documented in**: `docs/specs/phase5-agentic-codegen-loop.md#governance-inside-the-loop`
 
 ### `_scope_block`
 
-[`src/orchestrator/sdlc/codegen.py:3952`](../../src/orchestrator/sdlc/codegen.py#L3952)
+[`src/orchestrator/sdlc/codegen.py:3994`](../../src/orchestrator/sdlc/codegen.py#L3994)
 
-- **Called by** (1 production · 1 test): [`implement`](../../src/orchestrator/sdlc/codegen.py#L1442), [`test_the_model_is_told_the_scope_up_front_only_when_it_is_enforced`](../../tests/sdlc/test_scope_guard.py#L408)
+- **Called by** (1 production · 1 test): [`implement`](../../src/orchestrator/sdlc/codegen.py#L1483), [`test_the_model_is_told_the_scope_up_front_only_when_it_is_enforced`](../../tests/sdlc/test_scope_guard.py#L408)
 
 ### `_shadows_first_party`
 
-[`src/orchestrator/sdlc/codegen.py:3804`](../../src/orchestrator/sdlc/codegen.py#L3804)
+[`src/orchestrator/sdlc/codegen.py:3846`](../../src/orchestrator/sdlc/codegen.py#L3846)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 
 ### `_shadows_stdlib`
 
-[`src/orchestrator/sdlc/codegen.py:3761`](../../src/orchestrator/sdlc/codegen.py#L3761)
+[`src/orchestrator/sdlc/codegen.py:3803`](../../src/orchestrator/sdlc/codegen.py#L3803)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
 
 ### `_spec_text`
 
-[`src/orchestrator/sdlc/codegen.py:4192`](../../src/orchestrator/sdlc/codegen.py#L4192)
+[`src/orchestrator/sdlc/codegen.py:4234`](../../src/orchestrator/sdlc/codegen.py#L4234)
 
-- **Called by** (6 production · 2 test): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1704), [`implement`](../../src/orchestrator/sdlc/codegen.py#L1442), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L1580), [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`repair_own_tests`](../../src/orchestrator/sdlc/codegen.py#L1777), [`revise`](../../src/orchestrator/sdlc/codegen.py#L1914), [`test_codegen_is_shown_the_reproduction_as_examples_not_requirements`](../../tests/intake/test_spec_reproduction.py#L66), [`test_codegen_prompt_has_no_reproduction_block_when_there_is_none`](../../tests/intake/test_spec_reproduction.py#L73)
-- **Calls** (1): [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4250)
+- **Called by** (6 production · 2 test): [`author_tests`](../../src/orchestrator/sdlc/codegen.py#L1745), [`implement`](../../src/orchestrator/sdlc/codegen.py#L1483), [`implement_governed`](../../src/orchestrator/sdlc/codegen.py#L1621), [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`repair_own_tests`](../../src/orchestrator/sdlc/codegen.py#L1818), [`revise`](../../src/orchestrator/sdlc/codegen.py#L1955), [`test_codegen_is_shown_the_reproduction_as_examples_not_requirements`](../../tests/intake/test_spec_reproduction.py#L66), [`test_codegen_prompt_has_no_reproduction_block_when_there_is_none`](../../tests/intake/test_spec_reproduction.py#L73)
+- **Calls** (1): [`_str_list`](../../src/orchestrator/sdlc/codegen.py#L4292)
 
 ### `_str_list`
 
-[`src/orchestrator/sdlc/codegen.py:4250`](../../src/orchestrator/sdlc/codegen.py#L4250)
+[`src/orchestrator/sdlc/codegen.py:4292`](../../src/orchestrator/sdlc/codegen.py#L4292)
 
-- **Called by** (4): [`_named_existing_files`](../../src/orchestrator/sdlc/codegen.py#L4110), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3916), [`_spec_text`](../../src/orchestrator/sdlc/codegen.py#L4192), [`plan`](../../src/orchestrator/sdlc/codegen.py#L1427)
+- **Called by** (4): [`_named_existing_files`](../../src/orchestrator/sdlc/codegen.py#L4152), [`_paths_from`](../../src/orchestrator/sdlc/codegen.py#L3958), [`_spec_text`](../../src/orchestrator/sdlc/codegen.py#L4234), [`plan`](../../src/orchestrator/sdlc/codegen.py#L1468)
 
 ### `_switched_off`
 
-[`src/orchestrator/sdlc/codegen.py:3402`](../../src/orchestrator/sdlc/codegen.py#L3402)
+[`src/orchestrator/sdlc/codegen.py:3444`](../../src/orchestrator/sdlc/codegen.py#L3444)
 
-- **Called by** (1): [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3264)
-- **Calls** (7): [`_asserted_values`](../../src/orchestrator/sdlc/codegen.py#L3377), [`_raises_profile`](../../src/orchestrator/sdlc/codegen.py#L3358), [`_test_functions`](../../src/orchestrator/sdlc/codegen.py#L3318), [`_test_names`](../../src/orchestrator/sdlc/codegen.py#L3469), [`_under_a_disabling_construct`](../../src/orchestrator/sdlc/codegen.py#L3338), `collections.Counter`, `dump`
+- **Called by** (1): [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3306)
+- **Calls** (7): [`_asserted_values`](../../src/orchestrator/sdlc/codegen.py#L3419), [`_raises_profile`](../../src/orchestrator/sdlc/codegen.py#L3400), [`_test_functions`](../../src/orchestrator/sdlc/codegen.py#L3360), [`_test_names`](../../src/orchestrator/sdlc/codegen.py#L3511), [`_under_a_disabling_construct`](../../src/orchestrator/sdlc/codegen.py#L3380), `collections.Counter`, `dump`
 
 ### `_syntax_error`
 
-[`src/orchestrator/sdlc/codegen.py:4075`](../../src/orchestrator/sdlc/codegen.py#L4075)
+[`src/orchestrator/sdlc/codegen.py:4117`](../../src/orchestrator/sdlc/codegen.py#L4117)
 
-- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690)
-- **Calls** (2): [`_python_syntax_error`](../../src/orchestrator/sdlc/codegen.py#L4085), [`directive_error`](../../src/orchestrator/sdlc/csharp_names.py#L195)
+- **Called by** (1): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732)
+- **Calls** (2): [`_python_syntax_error`](../../src/orchestrator/sdlc/codegen.py#L4127), [`directive_error`](../../src/orchestrator/sdlc/csharp_names.py#L195)
 
 ### `_test_functions`
 
-[`src/orchestrator/sdlc/codegen.py:3318`](../../src/orchestrator/sdlc/codegen.py#L3318)
+[`src/orchestrator/sdlc/codegen.py:3360`](../../src/orchestrator/sdlc/codegen.py#L3360)
 
-- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3402)
+- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3444)
 
 ### `_test_names`
 
-[`src/orchestrator/sdlc/codegen.py:3469`](../../src/orchestrator/sdlc/codegen.py#L3469)
+[`src/orchestrator/sdlc/codegen.py:3511`](../../src/orchestrator/sdlc/codegen.py#L3511)
 
-- **Called by** (2): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3402), [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3264)
+- **Called by** (2): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3444), [`_weakens_test`](../../src/orchestrator/sdlc/codegen.py#L3306)
 
 ### `_truncate`
 
-[`src/orchestrator/sdlc/codegen.py:4246`](../../src/orchestrator/sdlc/codegen.py#L4246)
+[`src/orchestrator/sdlc/codegen.py:4288`](../../src/orchestrator/sdlc/codegen.py#L4288)
 
-- **Called by** (2): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1726), [`repair_own_tests`](../../src/orchestrator/sdlc/codegen.py#L1777)
+- **Called by** (2): [`refine`](../../src/orchestrator/sdlc/codegen.py#L1767), [`repair_own_tests`](../../src/orchestrator/sdlc/codegen.py#L1818)
 
 ### `_under_a_disabling_construct`
 
-[`src/orchestrator/sdlc/codegen.py:3338`](../../src/orchestrator/sdlc/codegen.py#L3338)
+[`src/orchestrator/sdlc/codegen.py:3380`](../../src/orchestrator/sdlc/codegen.py#L3380)
 
-- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3402)
+- **Called by** (1): [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3444)
 - **Calls** (1): `walk`
 
 ### `_weakens_test`
 
-[`src/orchestrator/sdlc/codegen.py:3264`](../../src/orchestrator/sdlc/codegen.py#L3264)
+[`src/orchestrator/sdlc/codegen.py:3306`](../../src/orchestrator/sdlc/codegen.py#L3306)
 
-- **Called by** (1 production · 17 test): [`_refuse_weakened_test`](../../src/orchestrator/sdlc/codegen.py#L3092), [`test_a_duplicated_assert_removed_once_weakens`](../../tests/sdlc/test_generated_test_repair.py#L315), [`test_a_unittest_assertion_is_counted_like_an_assert`](../../tests/sdlc/test_generated_test_repair.py#L685), [`test_a_unittest_skip_is_refused`](../../tests/sdlc/test_generated_test_repair.py#L691), [`test_adding_an_assert_does_not_weaken`](../../tests/sdlc/test_generated_test_repair.py#L265), [`test_an_old_file_that_does_not_parse_cannot_be_judged`](../../tests/sdlc/test_generated_test_repair.py#L311), [`test_changing_an_assert_weakens`](../../tests/sdlc/test_generated_test_repair.py#L285), [`test_every_reason_is_reported_not_only_the_first`](../../tests/sdlc/test_generated_test_repair.py#L762), [`test_other_ways_to_switch_a_test_off_are_refused`](../../tests/sdlc/test_generated_test_repair.py#L669), [`test_reformatting_does_not_weaken`](../../tests/sdlc/test_generated_test_repair.py#L274), [`test_removing_a_test_function_weakens`](../../tests/sdlc/test_generated_test_repair.py#L289), [`test_removing_an_assert_weakens`](../../tests/sdlc/test_generated_test_repair.py#L278), [`test_removing_an_async_test_weakens`](../../tests/sdlc/test_generated_test_repair.py#L302), [`test_removing_an_unused_local_or_import_is_a_repair_not_a_weakening`](../../tests/sdlc/test_generated_test_repair.py#L737), [`test_renaming_a_test_function_weakens`](../../tests/sdlc/test_generated_test_repair.py#L298), [`test_renaming_the_exception_a_test_expects_is_not_widening_it`](../../tests/sdlc/test_generated_test_repair.py#L757), [`test_the_module_level_expectation_a_test_asserts_against_is_held_too`](../../tests/sdlc/test_generated_test_repair.py#L697), [`test_what_a_lint_or_type_repair_does_stays_allowed`](../../tests/sdlc/test_generated_test_repair.py#L733)
-- **Calls** (5): [`_assert_dumps`](../../src/orchestrator/sdlc/codegen.py#L3299), [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3402), [`_test_names`](../../src/orchestrator/sdlc/codegen.py#L3469), `collections.Counter`, `parse`
+- **Called by** (1 production · 17 test): [`_refuse_weakened_test`](../../src/orchestrator/sdlc/codegen.py#L3134), [`test_a_duplicated_assert_removed_once_weakens`](../../tests/sdlc/test_generated_test_repair.py#L315), [`test_a_unittest_assertion_is_counted_like_an_assert`](../../tests/sdlc/test_generated_test_repair.py#L685), [`test_a_unittest_skip_is_refused`](../../tests/sdlc/test_generated_test_repair.py#L691), [`test_adding_an_assert_does_not_weaken`](../../tests/sdlc/test_generated_test_repair.py#L265), [`test_an_old_file_that_does_not_parse_cannot_be_judged`](../../tests/sdlc/test_generated_test_repair.py#L311), [`test_changing_an_assert_weakens`](../../tests/sdlc/test_generated_test_repair.py#L285), [`test_every_reason_is_reported_not_only_the_first`](../../tests/sdlc/test_generated_test_repair.py#L762), [`test_other_ways_to_switch_a_test_off_are_refused`](../../tests/sdlc/test_generated_test_repair.py#L669), [`test_reformatting_does_not_weaken`](../../tests/sdlc/test_generated_test_repair.py#L274), [`test_removing_a_test_function_weakens`](../../tests/sdlc/test_generated_test_repair.py#L289), [`test_removing_an_assert_weakens`](../../tests/sdlc/test_generated_test_repair.py#L278), [`test_removing_an_async_test_weakens`](../../tests/sdlc/test_generated_test_repair.py#L302), [`test_removing_an_unused_local_or_import_is_a_repair_not_a_weakening`](../../tests/sdlc/test_generated_test_repair.py#L737), [`test_renaming_a_test_function_weakens`](../../tests/sdlc/test_generated_test_repair.py#L298), [`test_renaming_the_exception_a_test_expects_is_not_widening_it`](../../tests/sdlc/test_generated_test_repair.py#L757), [`test_the_module_level_expectation_a_test_asserts_against_is_held_too`](../../tests/sdlc/test_generated_test_repair.py#L697), [`test_what_a_lint_or_type_repair_does_stays_allowed`](../../tests/sdlc/test_generated_test_repair.py#L733)
+- **Calls** (5): [`_assert_dumps`](../../src/orchestrator/sdlc/codegen.py#L3341), [`_switched_off`](../../src/orchestrator/sdlc/codegen.py#L3444), [`_test_names`](../../src/orchestrator/sdlc/codegen.py#L3511), `collections.Counter`, `parse`
 - **Documented in**: `CHANGELOG.md`
 
 ### `_without_docstrings`
 
-[`src/orchestrator/sdlc/codegen.py:3484`](../../src/orchestrator/sdlc/codegen.py#L3484)
+[`src/orchestrator/sdlc/codegen.py:3526`](../../src/orchestrator/sdlc/codegen.py#L3526)
 
-- **Called by** (1): [`_changes_no_code`](../../src/orchestrator/sdlc/codegen.py#L3123)
+- **Called by** (1): [`_changes_no_code`](../../src/orchestrator/sdlc/codegen.py#L3165)
 - **Calls** (2): `Pass`, `walk`
 
 ### `apply_files`
 
-[`src/orchestrator/sdlc/codegen.py:2626`](../../src/orchestrator/sdlc/codegen.py#L2626)
+[`src/orchestrator/sdlc/codegen.py:2668`](../../src/orchestrator/sdlc/codegen.py#L2668)
 
-- **Called by** (2 production · 39 test): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2306), [`_write_files`](../../src/orchestrator/agentic/codegen_tools.py#L66), [`_apply`](../../tests/sdlc/test_frozen_dependencies.py#L37), [`_trace`](../../tests/sdlc/test_attempt_record.py#L382), [`test_a_blank_file_the_model_fills_is_the_runs_own_content_and_is_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L277), [`test_a_change_that_only_comments_other_files_asks_for_one_corrective_retry`](../../tests/sdlc/test_scope_guard.py#L267), [`test_a_confident_scope_refuses_an_out_of_scope_edit_and_keeps_the_new_module`](../../tests/sdlc/test_scope_guard.py#L245), [`test_a_config_above_the_repository_root_is_not_the_repositorys`](../../tests/sdlc/test_codegen_ruff_scope.py#L125), [`test_a_docstring_only_edit_outside_scope_is_refused`](../../tests/sdlc/test_scope_guard.py#L353), [`test_a_failure_reports_which_files_already_landed`](../../tests/sdlc/test_codegen.py#L1830), [`test_a_file_created_in_one_pass_is_still_fixed_when_a_later_pass_edits_it`](../../tests/sdlc/test_codegen_ruff_scope.py#L136), [`test_a_file_the_run_creates_in_a_repo_without_ruff_config_is_still_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L72), [`test_a_guessed_scope_reports_but_never_refuses`](../../tests/sdlc/test_scope_guard.py#L300), [`test_a_nested_config_applies_to_its_own_subtree_only`](../../tests/sdlc/test_codegen_ruff_scope.py#L108), [`test_a_non_utf8_file_resent_in_full_is_still_a_recoverable_skip`](../../tests/sdlc/test_frozen_dependencies.py#L160), [`test_a_placeholder_file_is_not_written`](../../tests/sdlc/test_codegen.py#L1898), [`test_a_pyproject_without_a_ruff_table_is_not_a_ruff_config`](../../tests/sdlc/test_codegen_ruff_scope.py#L98), [`test_a_real_code_change_outside_a_confident_scope_is_applied_and_reported`](../../tests/sdlc/test_scope_guard.py#L335), [`test_a_refused_test_edit_is_named_when_a_repair_pass_follows`](../../tests/sdlc/test_generated_test_repair.py#L397), [`test_a_repo_that_configures_ruff_still_has_its_edited_files_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L87), [`test_a_whitespace_only_file_counts_as_blank_but_a_file_with_content_does_not`](../../tests/sdlc/test_codegen_ruff_scope.py#L305), [`test_a_written_file_is_rewritten_before_ruff_runs`](../../tests/sdlc/test_generated_test_repair.py#L101), [`test_an_edit_that_breaks_imports_razor_is_refused`](../../tests/sdlc/test_csharp_names.py#L243), [`test_an_edit_tickets_named_file_is_always_writable`](../../tests/sdlc/test_scope_guard.py#L285), [`test_an_illegal_using_is_never_written_and_the_retry_says_why`](../../tests/sdlc/test_csharp_names.py#L223), +16 more
-- **Calls** (2): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2690), [`settle`](../../src/orchestrator/sdlc/attempt_record.py#L138)
+- **Called by** (2 production · 39 test): [`_apply`](../../src/orchestrator/sdlc/codegen.py#L2347), [`_write_files`](../../src/orchestrator/agentic/codegen_tools.py#L66), [`_apply`](../../tests/sdlc/test_frozen_dependencies.py#L37), [`_trace`](../../tests/sdlc/test_attempt_record.py#L382), [`test_a_blank_file_the_model_fills_is_the_runs_own_content_and_is_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L277), [`test_a_change_that_only_comments_other_files_asks_for_one_corrective_retry`](../../tests/sdlc/test_scope_guard.py#L267), [`test_a_confident_scope_refuses_an_out_of_scope_edit_and_keeps_the_new_module`](../../tests/sdlc/test_scope_guard.py#L245), [`test_a_config_above_the_repository_root_is_not_the_repositorys`](../../tests/sdlc/test_codegen_ruff_scope.py#L125), [`test_a_docstring_only_edit_outside_scope_is_refused`](../../tests/sdlc/test_scope_guard.py#L353), [`test_a_failure_reports_which_files_already_landed`](../../tests/sdlc/test_codegen.py#L1830), [`test_a_file_created_in_one_pass_is_still_fixed_when_a_later_pass_edits_it`](../../tests/sdlc/test_codegen_ruff_scope.py#L136), [`test_a_file_the_run_creates_in_a_repo_without_ruff_config_is_still_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L72), [`test_a_guessed_scope_reports_but_never_refuses`](../../tests/sdlc/test_scope_guard.py#L300), [`test_a_nested_config_applies_to_its_own_subtree_only`](../../tests/sdlc/test_codegen_ruff_scope.py#L108), [`test_a_non_utf8_file_resent_in_full_is_still_a_recoverable_skip`](../../tests/sdlc/test_frozen_dependencies.py#L160), [`test_a_placeholder_file_is_not_written`](../../tests/sdlc/test_codegen.py#L1898), [`test_a_pyproject_without_a_ruff_table_is_not_a_ruff_config`](../../tests/sdlc/test_codegen_ruff_scope.py#L98), [`test_a_real_code_change_outside_a_confident_scope_is_applied_and_reported`](../../tests/sdlc/test_scope_guard.py#L335), [`test_a_refused_test_edit_is_named_when_a_repair_pass_follows`](../../tests/sdlc/test_generated_test_repair.py#L397), [`test_a_repo_that_configures_ruff_still_has_its_edited_files_fixed`](../../tests/sdlc/test_codegen_ruff_scope.py#L87), [`test_a_whitespace_only_file_counts_as_blank_but_a_file_with_content_does_not`](../../tests/sdlc/test_codegen_ruff_scope.py#L305), [`test_a_written_file_is_rewritten_before_ruff_runs`](../../tests/sdlc/test_generated_test_repair.py#L101), [`test_an_edit_that_breaks_imports_razor_is_refused`](../../tests/sdlc/test_csharp_names.py#L243), [`test_an_edit_tickets_named_file_is_always_writable`](../../tests/sdlc/test_scope_guard.py#L285), [`test_an_illegal_using_is_never_written_and_the_retry_says_why`](../../tests/sdlc/test_csharp_names.py#L223), +16 more
+- **Calls** (2): [`_apply_files`](../../src/orchestrator/sdlc/codegen.py#L2732), [`settle`](../../src/orchestrator/sdlc/attempt_record.py#L138)
 - **Documented in**: `CHANGELOG.md`, `docs/specs/capability-matrix.md#footnotes`
 
 ### `resolve_codegen_model`
 
 [`src/orchestrator/sdlc/codegen.py:55`](../../src/orchestrator/sdlc/codegen.py#L55)
 
-- **Called by** (12 production · 4 test): [`_build_codegen`](../../src/orchestrator/sdlc/worker.py#L86), [`_llm_design`](../../src/orchestrator/sdlc/design.py#L459), [`_llm_enrich`](../../src/orchestrator/sdlc/rca.py#L523), [`audit`](../../src/orchestrator/cli/understand.py#L17), [`audit_repo`](../../src/orchestrator/plugin/server.py#L2947), [`consolidate_memory`](../../src/orchestrator/sdlc/activities.py#L373), [`design`](../../src/orchestrator/cli/change.py#L16), [`design_change`](../../src/orchestrator/plugin/server.py#L2647), [`main`](../../scripts/audit_eval.py#L54), [`rca`](../../src/orchestrator/cli/change.py#L396), [`root_cause`](../../src/orchestrator/plugin/server.py#L1524), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1328), [`test_codegen_env_beats_intake_env`](../../tests/sdlc/test_codegen.py#L99), [`test_explicit_override_wins`](../../tests/sdlc/test_codegen.py#L94), [`test_falls_back_to_intake_model`](../../tests/sdlc/test_codegen.py#L104), [`test_falls_back_to_the_catalog_default`](../../tests/sdlc/test_codegen.py#L111)
+- **Called by** (12 production · 4 test): [`_build_codegen`](../../src/orchestrator/sdlc/worker.py#L86), [`_llm_design`](../../src/orchestrator/sdlc/design.py#L459), [`_llm_enrich`](../../src/orchestrator/sdlc/rca.py#L523), [`audit`](../../src/orchestrator/cli/understand.py#L17), [`audit_repo`](../../src/orchestrator/plugin/server.py#L2947), [`consolidate_memory`](../../src/orchestrator/sdlc/activities.py#L373), [`design`](../../src/orchestrator/cli/change.py#L16), [`design_change`](../../src/orchestrator/plugin/server.py#L2647), [`main`](../../scripts/audit_eval.py#L54), [`rca`](../../src/orchestrator/cli/change.py#L396), [`root_cause`](../../src/orchestrator/plugin/server.py#L1524), [`run_feature`](../../src/orchestrator/sdlc/feature_runner.py#L1339), [`test_codegen_env_beats_intake_env`](../../tests/sdlc/test_codegen.py#L99), [`test_explicit_override_wins`](../../tests/sdlc/test_codegen.py#L94), [`test_falls_back_to_intake_model`](../../tests/sdlc/test_codegen.py#L104), [`test_falls_back_to_the_catalog_default`](../../tests/sdlc/test_codegen.py#L111)
 - **Calls** (1): [`resolve`](../../src/orchestrator/core/llm/catalog.py#L60)
 - **Documented in**: `CLI_REFERENCE.md`
 
@@ -590,4 +590,4 @@
 
 ## Imported by
 
-[`orchestrator.agentic.codegen_tools`](../../src/orchestrator/agentic/codegen_tools.py#L1), [`orchestrator.cli.change`](../../src/orchestrator/cli/change.py#L1), [`orchestrator.cli.understand`](../../src/orchestrator/cli/understand.py#L1), [`orchestrator.plugin.server`](orchestrator.plugin.server.md), [`orchestrator.sdlc.activities`](../../src/orchestrator/sdlc/activities.py#L1), [`orchestrator.sdlc.autorun`](orchestrator.sdlc.autorun.md), [`orchestrator.sdlc.builddoc`](orchestrator.sdlc.builddoc.md), [`orchestrator.sdlc.deps`](../../src/orchestrator/sdlc/deps.py#L1), [`orchestrator.sdlc.design`](../../src/orchestrator/sdlc/design.py#L1), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`orchestrator.sdlc.rca`](orchestrator.sdlc.rca.md), [`orchestrator.sdlc.worker`](../../src/orchestrator/sdlc/worker.py#L1), [`scripts.audit_eval`](../../scripts/audit_eval.py#L1), [`scripts.codegen_ab`](../../scripts/codegen_ab.py#L1), [`scripts.codegen_benchmark`](../../scripts/codegen_benchmark.py#L1), [`scripts.live_sdlc_worker`](../../scripts/live_sdlc_worker.py#L1), [`tests.catalog.test_skills`](../../tests/catalog/test_skills.py#L1), [`tests.intake.test_spec_reproduction`](../../tests/intake/test_spec_reproduction.py#L1), [`tests.pkg.test_nine_consumers`](../../tests/pkg/test_nine_consumers.py#L1), [`tests.sdlc.test_activities`](../../tests/sdlc/test_activities.py#L1), [`tests.sdlc.test_attempt_record`](../../tests/sdlc/test_attempt_record.py#L1), [`tests.sdlc.test_codegen`](../../tests/sdlc/test_codegen.py#L1), [`tests.sdlc.test_codegen_agentic`](../../tests/sdlc/test_codegen_agentic.py#L1), [`tests.sdlc.test_codegen_concurrency`](../../tests/sdlc/test_codegen_concurrency.py#L1), [`tests.sdlc.test_codegen_files_shape`](../../tests/sdlc/test_codegen_files_shape.py#L1), [`tests.sdlc.test_codegen_memory`](../../tests/sdlc/test_codegen_memory.py#L1), [`tests.sdlc.test_codegen_named_paths`](../../tests/sdlc/test_codegen_named_paths.py#L1), [`tests.sdlc.test_codegen_native_schema`](../../tests/sdlc/test_codegen_native_schema.py#L1), [`tests.sdlc.test_codegen_output_cap`](../../tests/sdlc/test_codegen_output_cap.py#L1), [`tests.sdlc.test_codegen_ruff_scope`](../../tests/sdlc/test_codegen_ruff_scope.py#L1), [`tests.sdlc.test_codegen_ruff_target`](../../tests/sdlc/test_codegen_ruff_target.py#L1), [`tests.sdlc.test_codegen_session`](../../tests/sdlc/test_codegen_session.py#L1), [`tests.sdlc.test_codegen_test_location`](../../tests/sdlc/test_codegen_test_location.py#L1), [`tests.sdlc.test_conventions_target_python`](../../tests/sdlc/test_conventions_target_python.py#L1), [`tests.sdlc.test_corrections_stack`](../../tests/sdlc/test_corrections_stack.py#L1), [`tests.sdlc.test_csharp_names`](../../tests/sdlc/test_csharp_names.py#L1), [`tests.sdlc.test_diagnostics`](../../tests/sdlc/test_diagnostics.py#L1), [`tests.sdlc.test_feature_runner`](../../tests/sdlc/test_feature_runner.py#L1), [`tests.sdlc.test_frozen_dependencies`](../../tests/sdlc/test_frozen_dependencies.py#L1), [`tests.sdlc.test_generated_test_repair`](../../tests/sdlc/test_generated_test_repair.py#L1), [`tests.sdlc.test_grounding`](../../tests/sdlc/test_grounding.py#L1), [`tests.sdlc.test_import_fault_note`](../../tests/sdlc/test_import_fault_note.py#L1), [`tests.sdlc.test_own_test_repair`](../../tests/sdlc/test_own_test_repair.py#L1), [`tests.sdlc.test_perl_codegen`](../../tests/sdlc/test_perl_codegen.py#L1), [`tests.sdlc.test_php_codegen`](../../tests/sdlc/test_php_codegen.py#L1), [`tests.sdlc.test_rust_integration`](../../tests/sdlc/test_rust_integration.py#L1), [`tests.sdlc.test_scope_guard`](../../tests/sdlc/test_scope_guard.py#L1), [`tests.sdlc.test_source_paths`](../../tests/sdlc/test_source_paths.py#L1)
+[`orchestrator.agentic.codegen_tools`](../../src/orchestrator/agentic/codegen_tools.py#L1), [`orchestrator.cli.change`](../../src/orchestrator/cli/change.py#L1), [`orchestrator.cli.understand`](../../src/orchestrator/cli/understand.py#L1), [`orchestrator.plugin.server`](orchestrator.plugin.server.md), [`orchestrator.sdlc.activities`](../../src/orchestrator/sdlc/activities.py#L1), [`orchestrator.sdlc.autorun`](orchestrator.sdlc.autorun.md), [`orchestrator.sdlc.builddoc`](orchestrator.sdlc.builddoc.md), [`orchestrator.sdlc.deps`](../../src/orchestrator/sdlc/deps.py#L1), [`orchestrator.sdlc.design`](../../src/orchestrator/sdlc/design.py#L1), [`orchestrator.sdlc.feature_runner`](orchestrator.sdlc.feature_runner.md), [`orchestrator.sdlc.rca`](orchestrator.sdlc.rca.md), [`orchestrator.sdlc.worker`](../../src/orchestrator/sdlc/worker.py#L1), [`scripts.audit_eval`](../../scripts/audit_eval.py#L1), [`scripts.codegen_ab`](../../scripts/codegen_ab.py#L1), [`scripts.codegen_benchmark`](../../scripts/codegen_benchmark.py#L1), [`scripts.live_sdlc_worker`](../../scripts/live_sdlc_worker.py#L1), [`tests.catalog.test_skills`](../../tests/catalog/test_skills.py#L1), [`tests.intake.test_spec_reproduction`](../../tests/intake/test_spec_reproduction.py#L1), [`tests.pkg.test_nine_consumers`](../../tests/pkg/test_nine_consumers.py#L1), [`tests.sdlc.test_activities`](../../tests/sdlc/test_activities.py#L1), [`tests.sdlc.test_attempt_record`](../../tests/sdlc/test_attempt_record.py#L1), [`tests.sdlc.test_codegen`](../../tests/sdlc/test_codegen.py#L1), [`tests.sdlc.test_codegen_agentic`](../../tests/sdlc/test_codegen_agentic.py#L1), [`tests.sdlc.test_codegen_concurrency`](../../tests/sdlc/test_codegen_concurrency.py#L1), [`tests.sdlc.test_codegen_files_shape`](../../tests/sdlc/test_codegen_files_shape.py#L1), [`tests.sdlc.test_codegen_memory`](../../tests/sdlc/test_codegen_memory.py#L1), [`tests.sdlc.test_codegen_named_paths`](../../tests/sdlc/test_codegen_named_paths.py#L1), [`tests.sdlc.test_codegen_native_schema`](../../tests/sdlc/test_codegen_native_schema.py#L1), [`tests.sdlc.test_codegen_output_cap`](../../tests/sdlc/test_codegen_output_cap.py#L1), [`tests.sdlc.test_codegen_ruff_scope`](../../tests/sdlc/test_codegen_ruff_scope.py#L1), [`tests.sdlc.test_codegen_ruff_target`](../../tests/sdlc/test_codegen_ruff_target.py#L1), [`tests.sdlc.test_codegen_session`](../../tests/sdlc/test_codegen_session.py#L1), [`tests.sdlc.test_codegen_test_location`](../../tests/sdlc/test_codegen_test_location.py#L1), [`tests.sdlc.test_conventions_target_python`](../../tests/sdlc/test_conventions_target_python.py#L1), [`tests.sdlc.test_corrections_stack`](../../tests/sdlc/test_corrections_stack.py#L1), [`tests.sdlc.test_csharp_names`](../../tests/sdlc/test_csharp_names.py#L1), [`tests.sdlc.test_diagnostics`](../../tests/sdlc/test_diagnostics.py#L1), [`tests.sdlc.test_feature_runner`](../../tests/sdlc/test_feature_runner.py#L1), [`tests.sdlc.test_frozen_dependencies`](../../tests/sdlc/test_frozen_dependencies.py#L1), [`tests.sdlc.test_generated_test_repair`](../../tests/sdlc/test_generated_test_repair.py#L1), [`tests.sdlc.test_grounding`](../../tests/sdlc/test_grounding.py#L1), [`tests.sdlc.test_import_fault_note`](../../tests/sdlc/test_import_fault_note.py#L1), [`tests.sdlc.test_own_test_repair`](../../tests/sdlc/test_own_test_repair.py#L1), [`tests.sdlc.test_perl_codegen`](../../tests/sdlc/test_perl_codegen.py#L1), [`tests.sdlc.test_php_codegen`](../../tests/sdlc/test_php_codegen.py#L1), [`tests.sdlc.test_ruby_codegen`](../../tests/sdlc/test_ruby_codegen.py#L1), [`tests.sdlc.test_rust_integration`](../../tests/sdlc/test_rust_integration.py#L1), [`tests.sdlc.test_scope_guard`](../../tests/sdlc/test_scope_guard.py#L1), [`tests.sdlc.test_source_paths`](../../tests/sdlc/test_source_paths.py#L1)

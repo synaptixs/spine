@@ -96,7 +96,8 @@ Optional extras, added when you need them:
   and codegen: install `perl` and `prove` on PATH; `cpanm` is optional for dependencies.
   `[ruby]` adds `.rb`/`.rake`/`.gemspec`/`.ru` comprehension (classes and modules — a class reopened
   in several files is one type — methods as `User#save`/`User.find`, attributes, mixins, `require`s;
-  Rails migrations are skipped by name). Comprehension only: no Ruby toolchain is needed or used.
+  Rails migrations are skipped by name). Comprehension needs no Ruby toolchain; codegen
+  (`--language ruby`, plain Ruby) needs `ruby` 3.1 or later on PATH, plus `bundle` with a `Gemfile`.
   `[kotlin]` adds `.kt` comprehension + a call graph (classes and objects in every flavour,
   companions folded onto their class, extension and top-level functions, constructor
   properties, and typed-receiver `CALLS` — Kotlin declares every property and parameter
@@ -605,6 +606,13 @@ Perl codegen requires `perl` and `prove` on PATH. `cpanm` is optional for instal
 `cpanfile` dependencies; missing or failed installation is logged and tests still run.
 A repository with `.perlcriticrc` also needs `Perl::Critic`; configured critic failures
 stop preflight. XS builds are unsupported. See [Perl code generation](USER_GUIDE.md#perl-code-generation).
+
+Ruby codegen requires `ruby` 3.1 or later first on PATH — the macOS system Ruby (2.6) is
+refused with the version found — and `bundle` when the repository has a `Gemfile`. Missing
+gems install into the run's worktree (`vendor/bundle`); a failed `bundle install`, often a
+native extension's missing system library, stops the run with Bundler's output. RuboCop is
+needed only where the repository configures it. Rails applications and engines are refused. See
+[Ruby code generation](USER_GUIDE.md#ruby-code-generation).
 
 PHP codegen requires PHP on PATH (including XML and mbstring extensions), plus Composer
 for repositories with `composer.json`. See [PHP code generation](USER_GUIDE.md#php-code-generation)

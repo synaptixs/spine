@@ -296,3 +296,39 @@ jobs:
 
       - name: Real Cargo codegen gates
         run: uv run pytest -q tests/sdlc/test_rust_integration.py
+
+  # The real-Ruby codegen proofs (test_ruby_integration.py) are opt-in: the Ubuntu image ships a
+  # Ruby of its own, so a PATH probe alone would run them in the main job, unplanned, on whatever
+  # Ruby that image carries. Here they run on a pinned Ruby at the 3.1+ floor. The RSpec proofs
+  # also need SPINE_RUBY_NETWORK=1 (they install RSpec into vendor/bundle) and stay local.
+  ruby-codegen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Set up Ruby 3.3
+        uses: ruby/setup-ruby@13841a643d859a0b8166ebb0211afbf488121be4 # v1.346.0
+        with:
+          ruby-version: "3.3"
+
+      - name: Show the Ruby the proofs run on
+        run: |
+          ruby --version
+          bundle --version
+          gem --version
+
+      - name: Install project
+        run: uv sync --extra dev
+
+      - name: Real Ruby codegen gates
+        env:
+          SPINE_RUBY_INTEGRATION: "1"
+        run: uv run pytest -q tests/sdlc/test_ruby_integration.py

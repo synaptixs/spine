@@ -44,7 +44,7 @@ Set up your environment and run the platform.
 Prints the installed version **and the path it is running from**:
 
 ```
-Spine 3.75.0  (synaptixs-spine)
+Spine 3.76.0  (synaptixs-spine)
   running from /path/to/site-packages/orchestrator
 ```
 
@@ -613,7 +613,7 @@ orchestrator pkg accuracy [PATH] [OPTIONS]
 | `--tests` | Test target(s) for `--oracle runtime`; defaults to the repo's own. |
 | `--dialect` | SQL dialect (postgres\|mysql\|tsql\|oracle\|…); default: auto-detect. |
 
-**Current corpus results** (145 fixture cases — 138 single-language, 7 multi-repo — across
+**Current corpus results** (147 fixture cases — 140 single-language, 7 multi-repo — across
 every front-end, including sixteen Rust cases and ten Ruby cases). Precision is
 **1.00 on every node kind and every edge kind in every language**; recall is 1.00 on every
 kind except `CALLS`, JavaScript `IMPORTS` (189 of 190: an immediately-called `require`),
@@ -628,7 +628,8 @@ fact the reader counts rather than reads:
 | `c` `cpp` (with `clang`) `sql` | 1.00 |
 | `javascript` | 0.95 |
 | `java` | 0.92 |
-| `csharp` `perl` `python` | 0.89 |
+| `csharp` `perl` | 0.89 |
+| `python` | 0.87 (81 of 93) |
 | `kotlin` | 0.87 |
 | `ruby` | 0.93 (43 of 46; three declared gaps: `send`, a module's `super`, a module's bare call) |
 | `typescript` | 0.81 |
@@ -1532,13 +1533,20 @@ orchestrator sdlc feature [OPTIONS]
 | `--package-name` | Target project/package — naming a .NET project selects it; otherwise overrides the scaffold package name (default: derived from repo). In a multi-module Gradle/Android repo this also selects the module the change belongs to. |
 | `--spec` | Implement a hand-written spec (JSON) instead of deriving one from the source — see `sdlc autorun` above for the format. |
 | `--refresh` | Re-extract intents from the source (default: reuse the cached, deterministic backlog). |
-| `--language` | Target language: auto (detect), python, java, kotlin, typescript, csharp, c, cpp, go, rust, php, perl, or sql. (default: `auto`) |
+| `--language` | Target language: auto (detect), python, java, kotlin, typescript, csharp, c, cpp, go, rust, php, perl, ruby, or sql. (default: `auto`) |
 
 Perl requires `perl` and `prove`; `cpanm` is optional. Greenfield uses `lib/`, `t/`
 and `cpanfile`; existing distributions keep their package layout and packaging files.
 Changed sources pass `perl -c`; `.perlcriticrc` opts into required `perlcritic` checks.
 Then owning tests and the whole suite run with `prove`.
 See [Perl code generation](USER_GUIDE.md#perl-code-generation).
+
+Ruby requires `ruby` 3.1 or later on PATH, and `bundle` with a `Gemfile`; plain Ruby only, a
+Rails application or engine is refused. Greenfield is a Minitest project with no gemspec; existing
+projects keep RSpec or Minitest and place code the way they load it (Zeitwerk path, or a
+`require` from the entry file). Changed sources pass `ruby -wc` and, when configured, RuboCop;
+then the owning tests and the whole suite run.
+See [Ruby code generation](USER_GUIDE.md#ruby-code-generation).
 
 PHP uses Composer when a root `composer.json` exists, otherwise a checksum-pinned
 PHPUnit PHAR outside the checkout. `phpunit.xml[.dist]` supplies the test directory,

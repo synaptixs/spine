@@ -189,6 +189,11 @@ def _perl_module_name(module: str) -> str:
     return module.replace("::", "/")
 
 
+def _ruby_module_name(module: str) -> str:
+    """``Admin::OrderRefund`` → ``admin/order_refund``: the inverse of Zeitwerk's camelize."""
+    return cast("str", _load("ruby", "module_path")(module))
+
+
 def _dotnet_layout(layout: TargetLayout) -> TargetLayout:
     return replace(layout, target_framework=_load("testenv", "detect_dotnet_tfm")())
 
@@ -211,6 +216,18 @@ def _php_conventions(root: Path, layout: TargetLayout | None) -> str:
 
 def _perl_conventions(root: Path, layout: TargetLayout | None) -> str:
     return cast("str", _load("conventions", "perl_convention_block")(root, layout))
+
+
+def _ruby_conventions(root: Path, layout: TargetLayout | None) -> str:
+    return cast("str", _load("conventions", "ruby_convention_block")(root, layout))
+
+
+def _ruby_forget_files(root: Path, files: list[str]) -> list[str]:
+    return cast("list[str]", _load("ruby", "forget_files")(root, files))
+
+
+def _forget_nothing(root: Path, files: list[str]) -> list[str]:
+    return []
 
 
 def _preflight(name: str, *, argument: str = "") -> Callable[..., PreflightRunner]:
@@ -278,6 +295,11 @@ class Toolchain:
     #: TypeScript's describe the project Spine scaffolds — Vitest, co-located, `.js` imports,
     #: "add a dependency" — none of which an existing repository need share. None → `prompts`.
     existing_prompts: PromptSet | None = None
+    #: Told which files the coverage stage withdrew, after they are gone (B211); returns one note
+    #: per thing it changed. For a language that lists its files somewhere a build reads -- a
+    #: Ruby gem's ``Manifest.txt`` or literal ``files = [...]``, which the test runner adds new
+    #: files to. Nothing else makes a new file leave for good, so nothing else calls it.
+    forget_files: Callable[[Path, list[str]], list[str]] = field(default=_forget_nothing)
 
     def prompt(self, phase: str, layout: TargetLayout | None) -> str:
         """The system prompt for ``phase``, the existing-repository variant when there is one."""
@@ -484,6 +506,29 @@ TOOLCHAINS: Mapping[str, Toolchain] = MappingProxyType(
             module_name=_perl_module_name,
             auto_priority=7,
             missing_hint="Perl codegen needs `perl` and `prove` on PATH (install both, then retry).",
+        ),
+        # Plain Ruby (ruby-codegen D2): a Rails application or engine is refused by `project_error`, which
+        # also names a PATH Ruby below the 3.1 floor by its version (D4) -- `available` only asks
+        # whether there is a `ruby` at all, so the message says which of the two is wrong.
+        "ruby": Toolchain(
+            "rb",
+            _layout("_resolve_ruby_layout"),
+            _scaffold("_ruby_files"),
+            _environment("RubyToolEnvironment"),
+            _runner("RubyTestRunner"),
+            _prompts("_RUBY"),
+            "ruby_guidance",
+            available=_probe("ruby_toolchain_available"),
+            project_error=_project_probe("ruby_project_error"),
+            preflight=_preflight("RubyPreflightRunner", argument="ruby"),
+            conventions=_ruby_conventions,
+            module_name=_ruby_module_name,
+            forget_files=_ruby_forget_files,
+            auto_priority=8,
+            missing_hint=(
+                "Ruby codegen needs `ruby` >= 3.1 on PATH, and `bundle` when the repository has a "
+                "Gemfile (install Ruby, then retry)."
+            ),
         ),
         # author_tests previously falls back to Python's prompt for SQL; retain it.
         "sql": Toolchain(
