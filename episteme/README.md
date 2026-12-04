@@ -4,7 +4,7 @@
 Code-true knowledge base for **synaptixs-spine** (brownfield), built by `orchestrator understand` from the Product Knowledge Graph + project profile.
 
 <!-- spine-stamp -->
-Generated from commit `57126b1f933fcc21923c9d2a831943d53049be7a` by **Spine 3.76.0**.
+Generated from commit `3c3e4f579c1a8faf87d8e20c45fbf96fd6630c65` by **Spine 3.76.0**.
 Verify it still matches the code with `orchestrator understand --check`.
 <!-- /spine-stamp -->
 
