@@ -25,7 +25,7 @@ import re
 import shutil
 import subprocess
 import time
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path, PurePosixPath
 
 from orchestrator.pkg.test_rule import is_test_path
@@ -229,16 +229,73 @@ _RAILS_APPLICATIONS = (
     "spec/dummy/config/application.rb",
 )
 
+#: B222: engines keep their app under other names too (``test/rails_app``, two dummies for two
+#: Rails versions), and some never check it in -- Combustion builds one from ``spec/internal``,
+#: and a generated ``spec/dummy`` is gitignored. So the suite also counts as Rails when a
+#: directory directly under ``test/`` or ``spec/`` holds an app declaring ``Rails::Application``,
+#: or a top-level ``*helper.rb`` there boots one. What does **not** count, alone: a Railtie or an
+#: engine class in ``lib/``, a ``rails`` dependency, an inline ``Rails::Application`` in a support
+#: file (no database, so not what D2 refuses), a Rails tree deeper down (``spec/fixtures/…``, data),
+#: a Rakefile task. Not caught: a boot only in a support file with the app deeper or generated, and
+#: a path built entirely at run time. Only files inside the checkout are read (no symlink out).
+_COMMENT_LINE = re.compile(r"^[ \t]*#.*$", re.MULTILINE)
+#: A string literal naming a nested app's ``<dir>/config/environment[.rb]``. ``<dir>`` must be a
+#: name, not ``.``/``..``: ``../config/environment`` is the repository's own (a Sinatra app's, say),
+#: and a Rails app at the root is already found by its ``config/application.rb``.
+_NESTED_ENVIRONMENT = r"""["'][^"'\n]*?(?!\.\.?/)[\w.-]+/config/environment(?:\.rb)?["']"""
+_LOADS = r"\b(?:require|require_relative|load)\b"
+_BOOTS_NESTED_APP = re.compile(_LOADS + r"[^\n;]*?" + _NESTED_ENVIRONMENT)
+_ASSIGNS_NESTED_APP = re.compile(r"\b([A-Za-z_]\w*)\s*=\s*" + _NESTED_ENVIRONMENT)
+_COMBUSTION = re.compile(r"\bCombustion\.initialize!")
+
+
+def _inside(root: Path, path: Path) -> bool:
+    return path.resolve().is_relative_to(root.resolve())
+
+
+def _declares_rails_application(application: Path) -> bool:
+    return application.is_file() and "Rails::Application" in application.read_text(
+        encoding="utf-8", errors="replace"
+    )
+
+
+def _boots_rails(helper: Path) -> bool:
+    """A suite helper that boots a nested Rails app or Combustion's (B222); comment lines are ignored."""
+    code = _COMMENT_LINE.sub("", helper.read_text(encoding="utf-8", errors="replace"))
+    if _COMBUSTION.search(code) or _BOOTS_NESTED_APP.search(code):
+        return True
+    return any(
+        re.search(_LOADS + rf"[ \t(]*{re.escape(assigned[1])}\b", code)
+        for assigned in _ASSIGNS_NESTED_APP.finditer(code)
+    )
+
+
+def _suite_rails_signals(root: Path) -> bool:
+    """B222: an app one level under ``test/``/``spec/``, or a top-level helper there booting one."""
+    for suite in (tests_dir("minitest"), tests_dir("rspec")):  # test/, spec/: D3's two suites
+        base = root / suite
+        if not base.is_dir():
+            continue
+        for entry in sorted(base.iterdir()):
+            signals: Callable[[Path], bool]
+            if entry.is_dir():
+                candidate, signals = entry / "config/application.rb", _declares_rails_application
+            elif entry.name.endswith("helper.rb"):
+                candidate, signals = entry, _boots_rails
+            else:
+                continue
+            if candidate.is_file() and _inside(root, candidate) and signals(candidate):
+                return True
+    return False
+
 
 def is_rails_app(root: Path) -> bool:
     """A Rails application or engine -- refused (D2): its suite boots Rails and needs a database."""
-    for rel in _RAILS_APPLICATIONS:
-        application = root / rel
-        if application.is_file() and "Rails::Application" in application.read_text(
-            encoding="utf-8", errors="replace"
-        ):
-            return True
-    return (root / "spec/rails_helper.rb").is_file() and (root / "config/environment.rb").is_file()
+    if any(_declares_rails_application(root / rel) for rel in _RAILS_APPLICATIONS):
+        return True
+    if (root / "spec/rails_helper.rb").is_file() and (root / "config/environment.rb").is_file():
+        return True
+    return _suite_rails_signals(root)
 
 
 def is_project(root: Path) -> bool:

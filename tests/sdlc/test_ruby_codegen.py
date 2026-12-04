@@ -276,6 +276,143 @@ def test_an_optional_engine_without_a_dummy_app_stays_plain_ruby(tmp_path: Path)
     assert not ruby.is_rails_app(tmp_path)
 
 
+# ---- B222: an engine's Rails app wherever its suite keeps or boots it -----------------------------
+
+_APP = "module {}\n  class Application < Rails::Application\n  end\nend\n"
+
+#: Engines whose Rails app is not ``test/dummy`` or ``spec/dummy`` -- each passed every refusal
+#: before B222. The gem itself (``Gemfile``, gemspec, ``lib/``) is ``_engine`` minus its dummy app.
+_ENGINE_LAYOUTS = {
+    "test_rails_app": {
+        "test/rails_app/config/application.rb": _APP.format("RailsApp"),
+        "test/test_helper.rb": (
+            'require File.expand_path("rails_app/config/environment", __dir__)\nrequire "rails/test_help"\n'
+        ),
+    },
+    "combustion_internal_app": {  # no config/application.rb anywhere: the helper is the only signal
+        "spec/internal/config/routes.rb": "Rails.application.routes.draw do\nend\n",
+        "spec/spec_helper.rb": (
+            'require "bundler"\nBundler.require :default, :development\n\n'
+            "Combustion.initialize! :active_record\n"
+        ),
+    },
+    "generated_dummy_absent": {  # gitignored and generated at test time, so not in the checkout
+        "spec/rails_helper.rb": (
+            'ENV["RAILS_ENV"] ||= "test"\nrequire File.expand_path("../dummy/config/environment", __FILE__)\n'
+        ),
+    },
+    "two_dummy_apps": {  # booted from a support file, by an interpolated path
+        "spec/dummy_rails7/config/application.rb": _APP.format("Dummy7"),
+        "spec/dummy_rails8/config/application.rb": _APP.format("Dummy8"),
+        "spec/support/boot.rb": (
+            'require File.expand_path("../dummy_rails#{Rails::VERSION::MAJOR}/config/environment", __dir__)\n'
+        ),
+    },
+    "boot_path_in_a_variable": {
+        "spec/spec_helper.rb": (
+            'dummy_env = "#{__dir__}/dummy/config/environment.rb"\n'
+            'system "bin/rake dummy_app" unless File.exist?(dummy_env)\nrequire dummy_env\n'
+        ),
+    },
+    "boot_in_another_helper": {
+        "test/minitest_helper.rb": 'require_relative "rails_app/config/environment"\n'
+    },
+}
+
+
+def _engine_gem() -> dict[str, str]:
+    files = _engine("test")
+    files.pop("test/dummy/config/application.rb")
+    return files
+
+
+@pytest.mark.parametrize("layout", sorted(_ENGINE_LAYOUTS))
+def test_an_engine_app_outside_the_dummy_paths_is_refused_as_rails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: str
+) -> None:
+    """B222: an engine's suite boots a Rails app wherever it keeps it -- a depth-1 app under the
+    suite, or one a top-level helper boots (even when it is generated and absent) -- so it is a
+    Rails suite (D2), refused before detection, by the per-repository check and in every mode."""
+    from orchestrator.sdlc.testenv import ruby_project_error
+
+    _write(tmp_path, {**_engine_gem(), **_ENGINE_LAYOUTS[layout]})
+    assert ruby.is_rails_app(tmp_path)
+    for mode in ("existing", "auto"):
+        with pytest.raises(ValueError, match="Rails application or engine"):
+            resolve_layout(tmp_path, mode=mode, language="ruby")
+    monkeypatch.setattr(ruby, "ruby_version", lambda executable="ruby": (3, 3, 0))
+    monkeypatch.setattr("shutil.which", lambda name: f"/usr/bin/{name}")
+    assert ruby_project_error(tmp_path, None) == ruby.RAILS_REFUSAL
+
+
+async def test_runner_refuses_an_engine_whose_dummy_app_is_generated(tmp_path: Path) -> None:
+    from orchestrator.sdlc.testrunner import RubyTestRunner
+
+    _write(tmp_path, {**_engine_gem(), **_ENGINE_LAYOUTS["generated_dummy_absent"]})
+    result = await RubyTestRunner().run(path=str(tmp_path))
+    assert (result.passed, result.returncode, result.output) == (False, 2, ruby.RAILS_REFUSAL)
+
+
+_PLAIN_GEM = {
+    "Gemfile": 'source "https://rubygems.org"\ngemspec\n',
+    "tidy.gemspec": 'Gem::Specification.new { |s| s.name = "tidy"; s.add_development_dependency "rails" }\n',
+    "lib/tidy.rb": 'module Tidy\nend\nrequire "tidy/railtie" if defined?(Rails::Railtie)\n',
+    "lib/tidy/railtie.rb": "module Tidy\n  class Railtie < ::Rails::Railtie; end\nend\n",
+    "spec/tidy_spec.rb": 'require "spec_helper"\n',
+    "spec/spec_helper.rb": 'require "tidy"\n',
+}
+
+#: Plain gems that mention Rails without a Rails suite (B222 D3, D4): each must stay plain Ruby.
+_NOT_RAILS = {
+    "optional_railtie": {},
+    "railtie_tested_by_an_inline_app": {
+        "spec/spec_helper.rb": 'require "rails"\nrequire "tidy"\nrequire_relative "support/mini_app"\n',
+        "spec/support/mini_app.rb": "class MiniApp < Rails::Application\nend\nMiniApp.initialize!\n",
+    },
+    "rails_app_as_fixture_data": {"spec/fixtures/rails_app/config/application.rb": _APP.format("Sample")},
+    "depth_one_tree_declaring_nothing": {"spec/sample/config/application.rb": "# placeholder\n"},
+    "own_config_environment": {  # a Sinatra-style app booting its own ../config/environment
+        "config/environment.rb": 'require "bundler/setup"\n',
+        "spec/spec_helper.rb": 'require_relative "../config/environment"\n',
+    },
+    "commented_out_boot": {
+        "spec/spec_helper.rb": (
+            '# require File.expand_path("dummy/config/environment", __dir__)\n  # Combustion.initialize!\n'
+            'require "tidy"\n'
+        ),
+    },
+    "environment_path_never_required": {
+        "spec/spec_helper.rb": (
+            'require "tidy"; SAMPLE = File.expand_path("fixtures/rails_app/config/environment.rb", __dir__)\n'
+            'APP_ENV = "fixtures/app/config/environment"\nputs APP_ENV\n'
+        ),
+    },
+}
+
+
+@pytest.mark.parametrize("case", sorted(_NOT_RAILS))
+def test_a_gem_that_only_mentions_rails_stays_plain_ruby(tmp_path: Path, case: str) -> None:
+    _write(tmp_path, {**_PLAIN_GEM, **_NOT_RAILS[case]})
+    assert not ruby.is_rails_app(tmp_path)
+
+
+@pytest.mark.parametrize("link", ["suite_dir", "app_dir", "helper"])
+def test_rails_detection_never_reads_through_a_symlink_out_of_the_checkout(tmp_path: Path, link: str) -> None:
+    """B222 D6: the new scans read only inside the checkout."""
+    outside, root = tmp_path / "outside", tmp_path / "gem"
+    _write(outside, {"rails_app/config/application.rb": _APP.format("RailsApp")})
+    _write(outside, {"helper.rb": 'require_relative "rails_app/config/environment"\n'})
+    _write(root, _PLAIN_GEM)
+    if link == "suite_dir":
+        (root / "test").symlink_to(outside, target_is_directory=True)
+    elif link == "app_dir":
+        (root / "spec/rails_app").symlink_to(outside / "rails_app", target_is_directory=True)
+    else:
+        (root / "spec/spec_helper.rb").unlink()
+        (root / "spec/spec_helper.rb").symlink_to(outside / "helper.rb")
+    assert not ruby.is_rails_app(root)
+
+
 def test_auto_layout_refuses_to_scaffold_beside_loose_ruby() -> None:
     from orchestrator.sdlc.layout import LOOKED_FOR, SOURCE_SUFFIXES_BY_LANGUAGE
 
