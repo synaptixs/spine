@@ -1006,10 +1006,13 @@ stops the run with the version it found and a PATH hint. Version managers (rbenv
 are your shell's job: Spine runs whichever `ruby` PATH names.
 
 **Plain Ruby only.** A Rails application or engine (`config/application.rb` declaring
-`Rails::Application`, a `spec/rails_helper.rb` suite, or an engine's `test/dummy` or
-`spec/dummy` app declaring one) is refused before anything is detected, scaffolded or run:
-its tests boot Rails and need a database Spine does not provision. A gem that only defines
-an engine or a Railtie for its Rails users, with no dummy app, is plain Ruby. Native
+`Rails::Application`, a `spec/rails_helper.rb` suite, or an engine: an app declaring one in
+any directory directly under `test/` or `spec/`, such as `test/dummy` or `test/rails_app`, or
+a top-level `test/*helper.rb` or `spec/*helper.rb` that boots a nested app's
+`config/environment` or calls `Combustion.initialize!`, even when that app is generated and not
+checked in) is refused before anything is detected, scaffolded or run: its tests boot Rails and
+need a database Spine does not provision. A gem that only defines an engine or a Railtie for its
+Rails users, or depends on `rails`, and tests without booting such an app, is plain Ruby. Native
 extensions are not supported, and neither are test-unit suites (Minitest and RSpec only).
 
 Greenfield scaffolds `lib/<name>.rb`, `test/test_helper.rb` and a first test, a `Rakefile`, a
