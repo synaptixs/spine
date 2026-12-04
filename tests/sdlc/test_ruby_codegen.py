@@ -6,6 +6,7 @@ The real-tool proofs (green, red, missing toolchain, idempotent scaffold) are in
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -301,7 +302,7 @@ _ENGINE_LAYOUTS = {
             'ENV["RAILS_ENV"] ||= "test"\nrequire File.expand_path("../dummy/config/environment", __FILE__)\n'
         ),
     },
-    "two_dummy_apps": {  # booted from a support file, by an interpolated path
+    "two_dummy_apps": {  # caught by the depth-1 apps: a boot from a support file is no signal
         "spec/dummy_rails7/config/application.rb": _APP.format("Dummy7"),
         "spec/dummy_rails8/config/application.rb": _APP.format("Dummy8"),
         "spec/support/boot.rb": (
@@ -316,6 +317,12 @@ _ENGINE_LAYOUTS = {
     },
     "boot_in_another_helper": {
         "test/minitest_helper.rb": 'require_relative "rails_app/config/environment"\n'
+    },
+    "boot_by_load": {
+        "spec/spec_helper.rb": 'load File.expand_path("dummy/config/environment.rb", __dir__)\n'
+    },
+    "variable_required_in_parentheses": {
+        "spec/spec_helper.rb": 'env = "#{__dir__}/dummy/config/environment"\nrequire(env)\n',
     },
 }
 
@@ -381,6 +388,9 @@ _NOT_RAILS = {
             'require "tidy"\n'
         ),
     },
+    "a_longer_name_is_required": {  # `env` holds the path; `env_helper`, another name, is required
+        "spec/spec_helper.rb": 'env = "fixtures/app/config/environment"\nrequire env_helper\n',
+    },
     "environment_path_never_required": {
         "spec/spec_helper.rb": (
             'require "tidy"; SAMPLE = File.expand_path("fixtures/rails_app/config/environment.rb", __dir__)\n'
@@ -394,6 +404,19 @@ _NOT_RAILS = {
 def test_a_gem_that_only_mentions_rails_stays_plain_ruby(tmp_path: Path, case: str) -> None:
     _write(tmp_path, {**_PLAIN_GEM, **_NOT_RAILS[case]})
     assert not ruby.is_rails_app(tmp_path)
+
+
+@pytest.mark.skipif(os.name != "posix" or os.geteuid() == 0, reason="needs a POSIX user who obeys mode 000")
+@pytest.mark.parametrize("locked", ["spec/tmp", "spec"])
+def test_an_unreadable_directory_under_the_suite_is_no_signal(tmp_path: Path, locked: str) -> None:
+    """B222 review: a directory the scan cannot read is no evidence either way -- the answer stays
+    what it was before the scan existed (plain Ruby), never a ``PermissionError``."""
+    _write(tmp_path, {**_PLAIN_GEM, "spec/tmp/config/application.rb": "# left by a container\n"})
+    (tmp_path / locked).chmod(0)
+    try:
+        assert not ruby.is_rails_app(tmp_path)
+    finally:
+        (tmp_path / locked).chmod(0o755)
 
 
 @pytest.mark.parametrize("link", ["suite_dir", "app_dir", "helper"])
