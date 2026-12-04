@@ -1,4 +1,4 @@
-"""A call through a dotted module path lands on the function it names (B211, SSPN-477).
+"""A call through a dotted module path lands on the function it names (B223, SSPN-477).
 
 ``import app.stock`` binds the name ``app``, so ``app.stock.reserve()`` is a call whose receiver,
 ``app.stock``, is itself an attribute. The Python front-end bound an attribute call only when its
@@ -78,7 +78,7 @@ BOUND = {
         "py:app.stock.reserve",
     ),
     # `as m` changes the name bound, not what is imported: `app.stock` is set on the package all
-    # the same, and `import app` binds `app` to it (B211 D7).
+    # the same, and `import app` binds `app` to it (B223 D7).
     "an aliased import beside the package import": (
         {**PKG, "app/orders.py": _caller("import app\nimport app.stock as m", "app.stock.reserve()")},
         "py:app.orders.checkout",
