@@ -625,7 +625,7 @@ class RubyToolEnvironment:
         if ruby.restore_lockfile(root):
             note += "; Bundler's Gemfile.lock rewrite was restored"
         if lock_excluded:
-            note += "; the untracked Gemfile.lock is kept out of the diff (info/exclude)"
+            note += "; the untracked Gemfile.lock is kept out of this run's diff (git excludes)"
         self.setup_note = note
 
     async def install(self, packages: list[str]) -> bool:
