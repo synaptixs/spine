@@ -185,7 +185,7 @@ class PythonExtractor:
     # Per-file context set by ``extract`` (the extractor handles one file at a time).
     _module: str = ""
     _is_pkg: bool = False
-    #: Every dotted module an ``import a.b`` in this file brings in, parents included (B211).
+    #: Every dotted module an ``import a.b`` in this file brings in, parents included (B223).
     _dotted_modules: frozenset[str] = frozenset()
 
     def __init__(self) -> None:
@@ -637,7 +637,7 @@ class PythonExtractor:
                     return class_methods[func.attr]
                 if value.id in imports and value.id not in shadowed:
                     return f"{imports[value.id]}.{func.attr}"
-            # `import app.stock; app.stock.reserve()` (B211): the receiver is word for word a module
+            # `import app.stock; app.stock.reserve()` (B223): the receiver is word for word a module
             # this file imported, and its root still means the package. Anything longer
             # (`app.stock.Store.create()`) stays refused, exactly as `m.Store.create()` does after
             # `import app.stock as m`.

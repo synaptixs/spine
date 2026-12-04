@@ -1,7 +1,7 @@
 {
   "language": "python",
   "case": "dotted_module_calls",
-  "why": "B211: `import shop.stock` binds the name `shop`, so `shop.stock.reserve()` is an attribute call whose receiver is itself an attribute. The front-end bound an attribute call only on a bare-name receiver and dropped this one: no CALLS edge in any package, while the alias form `import shop.stock as st; st.reserve()` always bound. Covers a submodule, three levels deep, a parent package the import also sets (`shop.billing.charge()` after `import shop.billing.cards`), a class constructed through the path, a re-export in the module the path names, an external module (`os.path.join`, an edge to a placeholder like `import os; os.getcwd()`), an aliased import beside the package import (D7: `as` changes the name bound, not what is imported), and a namespace `src/` spelled `src.inv` (joined by B210's retry). The decoys: a function that takes `shop` as a parameter, a later `from lib import shop` that rebinds the root, `shop.stock.reserve()` after only `import shop`, and a deeper chain through a class, which is true but deliberately left unbound (D2).",
+  "why": "B223: `import shop.stock` binds the name `shop`, so `shop.stock.reserve()` is an attribute call whose receiver is itself an attribute. The front-end bound an attribute call only on a bare-name receiver and dropped this one: no CALLS edge in any package, while the alias form `import shop.stock as st; st.reserve()` always bound. Covers a submodule, three levels deep, a parent package the import also sets (`shop.billing.charge()` after `import shop.billing.cards`), a class constructed through the path, a re-export in the module the path names, an external module (`os.path.join`, an edge to a placeholder like `import os; os.getcwd()`), an aliased import beside the package import (D7: `as` changes the name bound, not what is imported), and a namespace `src/` spelled `src.inv` (joined by B210's retry). The decoys: a function that takes `shop` as a parameter, a later `from lib import shop` that rebinds the root, `shop.stock.reserve()` after only `import shop`, and a deeper chain through a class, which is true but deliberately left unbound (D2).",
   "root": ".repo",
   "nodes": [
     {"id": "py:shop", "kind": "Module"},
@@ -85,7 +85,7 @@
     {"edge": {"src": "py:rebound.rebound", "dst": "py:shop.stock.reserve", "kind": "CALLS"},
      "why": "PREDICTED BEFORE SCORING. `from lib import shop` rebinds the root after `import shop.stock`, so `shop.stock` is an attribute of `lib.shop` (None here), not the module."},
     {"edge": {"src": "py:client.unknowable", "dst": "py:shop.stock.reserve", "kind": "CALLS"},
-     "why": "PREDICTED BEFORE SCORING. After only `import shop`, `shop.stock` is set only if some other module imported it first, which this file cannot show (B211 D2 (c), rejected)."},
+     "why": "PREDICTED BEFORE SCORING. After only `import shop`, `shop.stock` is set only if some other module imported it first, which this file cannot show (B223 D2 (c), rejected)."},
     {"edge": {"src": "py:shop.orders.via_api", "dst": "py:shop.api.reserve", "kind": "CALLS"},
      "why": "PREDICTED BEFORE SCORING. The placeholder named for the written path; `shop.api` only re-exports `reserve`, which re-export resolution lands on `py:shop.stock.reserve`."},
     {"edge": {"src": "py:report.run", "dst": "py:src.inv.count", "kind": "CALLS"},
@@ -93,7 +93,7 @@
   ],
   "known_gaps": [
     {"edge": {"src": "py:shop.orders.make", "dst": "py:shop.stock.Store.create", "kind": "CALLS"},
-     "why": "The receiver is `shop.stock.Store`, a class reached through the module path, not the module itself. B211 D2 keeps the dotted spelling to exactly the reach of the alias form, and `st.Store.create()` after `import shop.stock as st` is not bound either."}
+     "why": "The receiver is `shop.stock.Store`, a class reached through the module path, not the module itself. B223 D2 keeps the dotted spelling to exactly the reach of the alias form, and `st.Store.create()` after `import shop.stock as st` is not bound either."}
   ],
   "false_positives": [],
   "excluded": [
