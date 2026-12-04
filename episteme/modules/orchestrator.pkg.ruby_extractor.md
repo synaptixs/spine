@@ -169,7 +169,7 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 [`src/orchestrator/pkg/ruby_extractor.py:916`](../../src/orchestrator/pkg/ruby_extractor.py#L916)
 
-- **Called by** (2 production · 2 test): [`_zeitwerk_namespaces`](../../src/orchestrator/pkg/ruby_extractor.py#L830), [`finalize`](../../src/orchestrator/pkg/ruby_extractor.py#L295), [`test_constant_to_path_inverts_zeitwerk`](../../tests/sdlc/test_ruby_codegen.py#L90), [`test_zeitwerk_constant_follows_the_autoload_convention`](../../tests/pkg/test_ruby_extractor.py#L393)
+- **Called by** (2 production · 2 test): [`_zeitwerk_namespaces`](../../src/orchestrator/pkg/ruby_extractor.py#L830), [`finalize`](../../src/orchestrator/pkg/ruby_extractor.py#L295), [`test_constant_to_path_inverts_zeitwerk`](../../tests/sdlc/test_ruby_codegen.py#L91), [`test_zeitwerk_constant_follows_the_autoload_convention`](../../tests/pkg/test_ruby_extractor.py#L393)
 - **Calls** (2): `fullmatch`, `pathlib.PurePosixPath`
 
 ## Imports
