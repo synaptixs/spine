@@ -1,6 +1,6 @@
-# State of Spine — 3.75.0
+# State of Spine — 3.76.0
 
-**The one document to read.** Verified against source on **2026-12-02**, at the 3.75.0 release
+**The one document to read.** Verified against source on **2026-12-04**, at the 3.76.0 release
 cut. Every gated number below was re-measured that day (`scripts/state-numbers.py --check`).
 Required-behavior gates ([SSPN-116](https://fibonacci-solutions.atlassian.net/browse/SSPN-116))
 close the ONTM-4 gap where a generated test could pass without exercising a feature's real
@@ -32,7 +32,7 @@ gates (before building, before merging). The product is **Spine**; it ships as
 
 | | Value | How it is known |
 |---|---|---|
-| Version | **3.75.0** | minor release cut after 3.74.1, carrying PR #731 (the Ruby-on-Rails track, SSPN-451..454 and the review fixes SSPN-457: a fifteenth front-end behind the new `ruby` extra reads `.rb`, `.rake`, `.gemspec` and `.ru` files into modules, types and methods with constants resolved through `Module.nesting`; Ruby `CALLS` follow Ruby's method lookup, every call it will not draw listed as untraced; a Rails app's routes become `Endpoint` nodes with `EXPOSES` to the controller action; ActiveRecord models become `Entity` nodes with `REFERENCES` for associations, reconciled with `db/schema.rb`; corpus precision 1.00 on every Ruby case). Minor rather than patch: a new language, a new extra and new graph facts. Shipped in a normal cut, not a dedicated release (track decision D13) (`pyproject.toml`) |
+| Version | **3.76.0** | minor release cut after 3.75.0, carrying PR #735 (Ruby code generation, SSPN-460..466 and B209: `sdlc feature --language ruby` for plain Ruby — a greenfield Minitest project, or a brownfield gem whose RSpec or Minitest suite and Zeitwerk or classic loading it follows; gems installed into the run's `vendor/bundle`; a gem's explicit file list gains the new files; a Rails application or engine is refused; live-proven on three targets), its follow-ups #736, #738 and #741 (B214, B217–B222: the run's `Gemfile.lock` exclusion kept in its own worktree, RuboCop read from the bundle, Rails engines refused wherever the suite keeps or boots the app), and two Python call-graph fixes, #737 (B210, SSPN-473: an import through a namespace `src/` lands on the repository's own module) and #742 (B211, SSPN-477: `import a.b; a.b.f()` gets the edge `import a.b as m; m.f()` always had). Also two Dependabot bumps (#739, #740; `uv.lock` and the CodeQL action only). Minor rather than patch: a new code-generation language (`pyproject.toml`) |
 | Languages extracted | **14** languages (**15** front-ends) | Python, Java, TypeScript, JavaScript, C#, C, C++, Go, Rust, PHP, Perl, Kotlin, Ruby, SQL, plus a **Gradle** reader that turns `.kts` build scripts into a module dependency graph rather than parsing them as source (D11). Rust comprehension merged in PR #509 with [validation evidence](../evals/rust-comprehension-validation.md); [codegen](../evals/rust-codegen-validation.md) merged in PR #511; Core Rust support is signed off per the [release evidence](../evals/rust-core-signoff.md) after PR #512 closed the installed-parser grammar gate. Perl has comprehension + `CALLS` + routes + data layer (all six phases of [perl-support-roadmap.md](perl-support-roadmap.md)); Kotlin is at P0–P11 (all phases) of [kotlin-support-roadmap.md](kotlin-support-roadmap.md) (comprehension, `CALLS`, Room entities + DAO data edges, Retrofit calls as cross-repo `CONSUMES` candidates, Compose navigation as `NAV` endpoints, Hilt/Dagger wiring through the new `PROVIDES` edge, a Gradle `.kts` module graph that gives `state` real components instead of package-name prefixes, and Ktor + Spring MVC server routes that make a Kotlin service a **provider** — the Spring half is shared with the Java front-end, which had read JAX-RS only, Multiplatform source sets with `expect`/`actual` ids joined by `IMPLEMENTS`, and **Kotlin/JVM codegen** on Gradle — whose runner also gives *Java* codegen its first Gradle support) |
 | Perl codegen progress | **C-0 through C-5 DONE** | [Roadmap](perl-codegen-roadmap.md): dispatch mutation detection **4/8 → 8/8**, 0 skipped mutations; `--language perl` enabled with real green/red runner proof; greenfield live proof passes 81 assertions from a clean checkout; brownfield clean-checkout proof passes 4,192 tests, with 116 regression gaps unchanged |
 | Ruby codegen | **plain Ruby, live-proven** | `--language ruby`: greenfield Minitest, an RSpec/Zeitwerk gem and a Minitest/classic gem, each independently re-run from a clean clone; a gem's explicit file list gains new files; Rails applications refused (full Rails gated) |
@@ -109,9 +109,9 @@ Measured against a hand-labelled corpus, all 12 languages
 
 | | Result |
 |---|---|
-| **Precision** | **1.00** on every node kind and every edge kind, all 12 languages — *on the corpus*, and see the caveat below |
+| **Precision** | **1.00** on every node kind and every edge kind, all 15 front-ends — *on the corpus*, and see the caveat below |
 | **Recall** | 1.00 on every kind **except `CALLS`** |
-| `CALLS` recall | 1.00 (c, cpp with clang, sql) · 0.95 (javascript) · 0.92 (java) · 0.89 (csharp, perl, python) · 0.87 (kotlin) · **0.81 (typescript)** · 0.75 (go, php) — small corpus denominators; semantic real-repo limits are reported separately |
+| `CALLS` recall | 1.00 (c, cpp with clang, sql) · 0.95 (javascript) · 0.93 (ruby) · 0.92 (java) · 0.89 (csharp, perl) · 0.87 (kotlin, python) · **0.81 (typescript)** · 0.75 (go, php) · 0.67 (rust) — the per-language row in the table above carries each denominator; small corpus denominators; semantic real-repo limits are reported separately |
 | Invention | **0** on this repo and on 11 pinned public repos across 6 front-ends, gated `strict` at zero per language (2026-08-24) |
 
 **That precision row was a corpus score over a corpus missing a shape, and both have been
