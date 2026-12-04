@@ -107,7 +107,7 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 [`src/orchestrator/sdlc/testenv.py:556`](../../src/orchestrator/sdlc/testenv.py#L556)
 
-- **Called by** (0 production · 6 test): [`test_an_existing_bundle_is_excluded_too`](../../tests/sdlc/test_ruby_codegen.py#L785), [`test_ensure_keeps_the_lock_it_resolves_out_of_the_diff`](../../tests/sdlc/test_ruby_codegen.py#L852), [`test_minitest_brownfield_keeps_an_untracked_lockfile_out_of_the_diff`](../../tests/sdlc/test_ruby_integration.py#L307), [`test_minitest_greenfield_green_red_and_idempotent`](../../tests/sdlc/test_ruby_integration.py#L64), [`test_missing_and_old_ruby_are_actionable`](../../tests/sdlc/test_ruby_integration.py#L125), [`test_rspec_brownfield_green_red_and_a_clean_diff`](../../tests/sdlc/test_ruby_integration.py#L159)
+- **Called by** (0 production · 7 test): [`test_an_existing_bundle_is_excluded_too`](../../tests/sdlc/test_ruby_codegen.py#L785), [`test_ensure_in_a_run_worktree_reports_the_exclusion_every_time`](../../tests/sdlc/test_ruby_codegen.py#L1104), [`test_ensure_keeps_the_lock_it_resolves_out_of_the_diff`](../../tests/sdlc/test_ruby_codegen.py#L852), [`test_minitest_brownfield_keeps_an_untracked_lockfile_out_of_the_diff`](../../tests/sdlc/test_ruby_integration.py#L307), [`test_minitest_greenfield_green_red_and_idempotent`](../../tests/sdlc/test_ruby_integration.py#L64), [`test_missing_and_old_ruby_are_actionable`](../../tests/sdlc/test_ruby_integration.py#L125), [`test_rspec_brownfield_green_red_and_a_clean_diff`](../../tests/sdlc/test_ruby_integration.py#L159)
 - **Fields**: `declared`, `setup_note`
 
 ### `SqlToolEnvironment`
@@ -325,8 +325,8 @@ _3 of the symbols other code depends on here have no test path the graph can see
 
 [`src/orchestrator/sdlc/testenv.py:643`](../../src/orchestrator/sdlc/testenv.py#L643)
 
-- **Called by** (1 production · 5 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`test_a_rails_engine_is_refused_as_rails`](../../tests/sdlc/test_ruby_codegen.py#L250), [`test_auto_resolves_a_rails_application_to_ruby_and_then_refuses_it`](../../tests/sdlc/test_ruby_codegen.py#L1153), [`test_missing_and_old_ruby_are_actionable`](../../tests/sdlc/test_ruby_integration.py#L125), [`test_project_error_needs_bundler_only_with_a_gemfile`](../../tests/sdlc/test_ruby_codegen.py#L391), [`test_project_error_refuses_a_rails_application`](../../tests/sdlc/test_ruby_codegen.py#L381)
-- **Calls** (4): [`is_rails_app`](../../src/orchestrator/sdlc/ruby.py#L230), `pathlib.Path`, [`version_error`](../../src/orchestrator/sdlc/ruby.py#L82), `which`
+- **Called by** (1 production · 5 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`test_a_rails_engine_is_refused_as_rails`](../../tests/sdlc/test_ruby_codegen.py#L250), [`test_auto_resolves_a_rails_application_to_ruby_and_then_refuses_it`](../../tests/sdlc/test_ruby_codegen.py#L1404), [`test_missing_and_old_ruby_are_actionable`](../../tests/sdlc/test_ruby_integration.py#L125), [`test_project_error_needs_bundler_only_with_a_gemfile`](../../tests/sdlc/test_ruby_codegen.py#L391), [`test_project_error_refuses_a_rails_application`](../../tests/sdlc/test_ruby_codegen.py#L381)
+- **Calls** (4): [`is_rails_app`](../../src/orchestrator/sdlc/ruby.py#L233), `pathlib.Path`, [`version_error`](../../src/orchestrator/sdlc/ruby.py#L85), `which`
 
 ### `ruby_toolchain_available`
 

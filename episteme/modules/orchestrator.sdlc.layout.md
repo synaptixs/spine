@@ -297,7 +297,7 @@ _11 of the symbols other code depends on here have no test path the graph can se
 
 [`src/orchestrator/sdlc/layout.py:1958`](../../src/orchestrator/sdlc/layout.py#L1958)
 
-- **Calls** (5): [`TargetLayout`](../../src/orchestrator/sdlc/layout.py#L73), [`constant_name`](../../src/orchestrator/sdlc/ruby.py#L100), [`derive_package_name`](../../src/orchestrator/sdlc/layout.py#L174), [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`is_rails_app`](../../src/orchestrator/sdlc/ruby.py#L230)
+- **Calls** (5): [`TargetLayout`](../../src/orchestrator/sdlc/layout.py#L73), [`constant_name`](../../src/orchestrator/sdlc/ruby.py#L103), [`derive_package_name`](../../src/orchestrator/sdlc/layout.py#L174), [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`is_rails_app`](../../src/orchestrator/sdlc/ruby.py#L233)
 
 ### `_resolve_rust_layout`
 
@@ -488,7 +488,7 @@ _11 of the symbols other code depends on here have no test path the graph can se
 [`src/orchestrator/sdlc/layout.py:1923`](../../src/orchestrator/sdlc/layout.py#L1923)
 
 - **Called by** (1): [`_resolve_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1958)
-- **Calls** (9): [`TargetLayout`](../../src/orchestrator/sdlc/layout.py#L73), [`constant_name`](../../src/orchestrator/sdlc/ruby.py#L100), [`declared_constants`](../../src/orchestrator/sdlc/ruby.py#L161), [`is_project`](../../src/orchestrator/sdlc/ruby.py#L241), [`loading_style`](../../src/orchestrator/sdlc/ruby.py#L203), [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L52), [`test_framework`](../../src/orchestrator/sdlc/ruby.py#L193), [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L248), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L175)
+- **Calls** (9): [`TargetLayout`](../../src/orchestrator/sdlc/layout.py#L73), [`constant_name`](../../src/orchestrator/sdlc/ruby.py#L103), [`declared_constants`](../../src/orchestrator/sdlc/ruby.py#L164), [`is_project`](../../src/orchestrator/sdlc/ruby.py#L244), [`loading_style`](../../src/orchestrator/sdlc/ruby.py#L206), [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L55), [`test_framework`](../../src/orchestrator/sdlc/ruby.py#L196), [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L251), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L178)
 
 ### `detect_sql_layout`
 

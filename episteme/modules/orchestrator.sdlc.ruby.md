@@ -5,7 +5,7 @@
 
 **Source:** [`src/orchestrator/sdlc/ruby.py`](../../src/orchestrator/sdlc/ruby.py)
 
-1 types · 43 functions · python
+1 types · 50 functions · python
 
 ## Changing this safely
 
@@ -13,14 +13,14 @@
 
 **Most depended-upon here** — a change to these reaches the most code (call graph, ≤4 hops):
 
-- [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376) — reaches **15** symbols
-- [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L128) — reaches **11** symbols
-- [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L52) — reaches **10** symbols
-- [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L495) — reaches **8** symbols
-- [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L248) — reaches **7** symbols
-- [`_underscore`](../../src/orchestrator/sdlc/ruby.py#L107) — reaches **6** symbols
-- [`vendored_bundle`](../../src/orchestrator/sdlc/ruby.py#L360) — reaches **6** symbols
-- [`_editable`](../../src/orchestrator/sdlc/ruby.py#L499) — reaches **5** symbols
+- [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379) — reaches **19** symbols
+- [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L131) — reaches **11** symbols
+- [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L55) — reaches **10** symbols
+- [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L606) — reaches **8** symbols
+- [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L251) — reaches **7** symbols
+- [`_underscore`](../../src/orchestrator/sdlc/ruby.py#L110) — reaches **6** symbols
+- [`vendored_bundle`](../../src/orchestrator/sdlc/ruby.py#L363) — reaches **6** symbols
+- [`_editable`](../../src/orchestrator/sdlc/ruby.py#L610) — reaches **5** symbols
 
 _2 of the symbols other code depends on here have no test path the graph can see — worth a second look before changing them. Absence of a path is not proof of absence of a test: calls through an attribute chain (`obj.method()`) are skipped rather than guessed at, so indirect coverage is invisible._
 
@@ -28,302 +28,350 @@ _2 of the symbols other code depends on here have no test path the graph can see
 
 ### `_Literal`
 
-[`src/orchestrator/sdlc/ruby.py:514`](../../src/orchestrator/sdlc/ruby.py#L514)
+[`src/orchestrator/sdlc/ruby.py:625`](../../src/orchestrator/sdlc/ruby.py#L625)
 
 - **Fields**: `paths`
 
 ## Functions
 
+### `_add_exclude`
+
+[`src/orchestrator/sdlc/ruby.py:481`](../../src/orchestrator/sdlc/ruby.py#L481)
+
+- **Called by** (2): [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L506), [`exclude_vendor_bundle`](../../src/orchestrator/sdlc/ruby.py#L495)
+- **Calls** (2): [`_exclude_text`](../../src/orchestrator/sdlc/ruby.py#L476), [`_excluded`](../../src/orchestrator/sdlc/ruby.py#L472)
+
 ### `_added_files`
 
-[`src/orchestrator/sdlc/ruby.py:471`](../../src/orchestrator/sdlc/ruby.py#L471)
+[`src/orchestrator/sdlc/ruby.py:582`](../../src/orchestrator/sdlc/ruby.py#L582)
 
-- **Called by** (1): [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L594)
-- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376)
+- **Called by** (1): [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L705)
+- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379)
 
 ### `_committed_gemspec`
 
-[`src/orchestrator/sdlc/ruby.py:508`](../../src/orchestrator/sdlc/ruby.py#L508)
+[`src/orchestrator/sdlc/ruby.py:619`](../../src/orchestrator/sdlc/ruby.py#L619)
 
-- **Called by** (2): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L566), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L614)
-- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376)
+- **Called by** (2): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L677), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L725)
+- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379)
 
 ### `_committed_manifest`
 
-[`src/orchestrator/sdlc/ruby.py:503`](../../src/orchestrator/sdlc/ruby.py#L503)
+[`src/orchestrator/sdlc/ruby.py:614`](../../src/orchestrator/sdlc/ruby.py#L614)
 
-- **Called by** (2): [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L614)
-- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376)
+- **Called by** (2): [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L725)
+- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379)
 
 ### `_editable`
 
-[`src/orchestrator/sdlc/ruby.py:499`](../../src/orchestrator/sdlc/ruby.py#L499)
+[`src/orchestrator/sdlc/ruby.py:610`](../../src/orchestrator/sdlc/ruby.py#L610)
 
-- **Called by** (3): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L566), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L614)
-- **Calls** (1): [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L495)
+- **Called by** (3): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L677), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L725)
+- **Calls** (1): [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L606)
 
-### `_exclude`
+### `_exclude_text`
 
-[`src/orchestrator/sdlc/ruby.py:381`](../../src/orchestrator/sdlc/ruby.py#L381)
+[`src/orchestrator/sdlc/ruby.py:476`](../../src/orchestrator/sdlc/ruby.py#L476)
 
-- **Called by** (2): [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L405), [`exclude_vendor_bundle`](../../src/orchestrator/sdlc/ruby.py#L400)
-- **Calls** (2): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376), `pathlib.Path`
+- **Called by** (2): [`_add_exclude`](../../src/orchestrator/sdlc/ruby.py#L481), [`_excluded`](../../src/orchestrator/sdlc/ruby.py#L472)
+
+### `_excluded`
+
+[`src/orchestrator/sdlc/ruby.py:472`](../../src/orchestrator/sdlc/ruby.py#L472)
+
+- **Called by** (2): [`_add_exclude`](../../src/orchestrator/sdlc/ruby.py#L481), [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L506)
+- **Calls** (1): [`_exclude_text`](../../src/orchestrator/sdlc/ruby.py#L476)
+
+### `_git_dir`
+
+[`src/orchestrator/sdlc/ruby.py:384`](../../src/orchestrator/sdlc/ruby.py#L384)
+
+- **Called by** (1): [`_run_excludes`](../../src/orchestrator/sdlc/ruby.py#L419)
+- **Calls** (2): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379), `pathlib.Path`
 
 ### `_git_out`
 
-[`src/orchestrator/sdlc/ruby.py:376`](../../src/orchestrator/sdlc/ruby.py#L376)
+[`src/orchestrator/sdlc/ruby.py:379`](../../src/orchestrator/sdlc/ruby.py#L379)
 
-- **Called by** (7): [`_added_files`](../../src/orchestrator/sdlc/ruby.py#L471), [`_committed_gemspec`](../../src/orchestrator/sdlc/ruby.py#L508), [`_committed_manifest`](../../src/orchestrator/sdlc/ruby.py#L503), [`_exclude`](../../src/orchestrator/sdlc/ruby.py#L381), [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L495), [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L405), [`restore_lockfile`](../../src/orchestrator/sdlc/ruby.py#L423)
+- **Called by** (11): [`_added_files`](../../src/orchestrator/sdlc/ruby.py#L582), [`_committed_gemspec`](../../src/orchestrator/sdlc/ruby.py#L619), [`_committed_manifest`](../../src/orchestrator/sdlc/ruby.py#L614), [`_git_dir`](../../src/orchestrator/sdlc/ruby.py#L384), [`_global_excludes`](../../src/orchestrator/sdlc/ruby.py#L402), [`_info_exclude`](../../src/orchestrator/sdlc/ruby.py#L392), [`_run_excludes`](../../src/orchestrator/sdlc/ruby.py#L419), [`_set_config`](../../src/orchestrator/sdlc/ruby.py#L457), [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L606), [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L506), [`restore_lockfile`](../../src/orchestrator/sdlc/ruby.py#L534)
 - **Calls** (1): `run`
+
+### `_global_excludes`
+
+[`src/orchestrator/sdlc/ruby.py:402`](../../src/orchestrator/sdlc/ruby.py#L402)
+
+- **Called by** (1): [`_run_excludes`](../../src/orchestrator/sdlc/ruby.py#L419)
+- **Calls** (3): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379), `home`, `pathlib.Path`
+
+### `_info_exclude`
+
+[`src/orchestrator/sdlc/ruby.py:392`](../../src/orchestrator/sdlc/ruby.py#L392)
+
+- **Called by** (2): [`_run_excludes`](../../src/orchestrator/sdlc/ruby.py#L419), [`exclude_vendor_bundle`](../../src/orchestrator/sdlc/ruby.py#L495)
+- **Calls** (2): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379), `pathlib.Path`
 
 ### `_merged`
 
-[`src/orchestrator/sdlc/ruby.py:490`](../../src/orchestrator/sdlc/ruby.py#L490)
+[`src/orchestrator/sdlc/ruby.py:601`](../../src/orchestrator/sdlc/ruby.py#L601)
 
-- **Called by** (2): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L566), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551)
+- **Called by** (2): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L677), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662)
 
 ### `_newline`
 
-[`src/orchestrator/sdlc/ruby.py:467`](../../src/orchestrator/sdlc/ruby.py#L467)
+[`src/orchestrator/sdlc/ruby.py:578`](../../src/orchestrator/sdlc/ruby.py#L578)
 
-- **Called by** (2): [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L614)
+- **Called by** (2): [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L725)
 
 ### `_read`
 
-[`src/orchestrator/sdlc/ruby.py:458`](../../src/orchestrator/sdlc/ruby.py#L458)
+[`src/orchestrator/sdlc/ruby.py:569`](../../src/orchestrator/sdlc/ruby.py#L569)
 
-- **Called by** (3): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L566), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L614)
+- **Called by** (3): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L677), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L725)
+
+### `_run_excludes`
+
+[`src/orchestrator/sdlc/ruby.py:419`](../../src/orchestrator/sdlc/ruby.py#L419)
+
+- **Called by** (1): [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L506)
+- **Calls** (5): [`_git_dir`](../../src/orchestrator/sdlc/ruby.py#L384), [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379), [`_global_excludes`](../../src/orchestrator/sdlc/ruby.py#L402), [`_info_exclude`](../../src/orchestrator/sdlc/ruby.py#L392), [`_set_config`](../../src/orchestrator/sdlc/ruby.py#L457)
+
+### `_set_config`
+
+[`src/orchestrator/sdlc/ruby.py:457`](../../src/orchestrator/sdlc/ruby.py#L457)
+
+- **Called by** (1): [`_run_excludes`](../../src/orchestrator/sdlc/ruby.py#L419)
+- **Calls** (2): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379), `sleep`
 
 ### `_shipped`
 
-[`src/orchestrator/sdlc/ruby.py:484`](../../src/orchestrator/sdlc/ruby.py#L484)
+[`src/orchestrator/sdlc/ruby.py:595`](../../src/orchestrator/sdlc/ruby.py#L595)
 
-- **Called by** (2): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L566), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551)
+- **Called by** (2): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L677), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662)
 
 ### `_sync_gemspec`
 
-[`src/orchestrator/sdlc/ruby.py:566`](../../src/orchestrator/sdlc/ruby.py#L566)
+[`src/orchestrator/sdlc/ruby.py:677`](../../src/orchestrator/sdlc/ruby.py#L677)
 
-- **Called by** (1): [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L594)
-- **Calls** (6): [`_committed_gemspec`](../../src/orchestrator/sdlc/ruby.py#L508), [`_editable`](../../src/orchestrator/sdlc/ruby.py#L499), [`_merged`](../../src/orchestrator/sdlc/ruby.py#L490), [`_read`](../../src/orchestrator/sdlc/ruby.py#L458), [`_shipped`](../../src/orchestrator/sdlc/ruby.py#L484), [`_write`](../../src/orchestrator/sdlc/ruby.py#L463)
+- **Called by** (1): [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L705)
+- **Calls** (6): [`_committed_gemspec`](../../src/orchestrator/sdlc/ruby.py#L619), [`_editable`](../../src/orchestrator/sdlc/ruby.py#L610), [`_merged`](../../src/orchestrator/sdlc/ruby.py#L601), [`_read`](../../src/orchestrator/sdlc/ruby.py#L569), [`_shipped`](../../src/orchestrator/sdlc/ruby.py#L595), [`_write`](../../src/orchestrator/sdlc/ruby.py#L574)
 
 ### `_sync_manifest`
 
-[`src/orchestrator/sdlc/ruby.py:551`](../../src/orchestrator/sdlc/ruby.py#L551)
+[`src/orchestrator/sdlc/ruby.py:662`](../../src/orchestrator/sdlc/ruby.py#L662)
 
-- **Called by** (1): [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L594)
-- **Calls** (7): [`_committed_manifest`](../../src/orchestrator/sdlc/ruby.py#L503), [`_editable`](../../src/orchestrator/sdlc/ruby.py#L499), [`_merged`](../../src/orchestrator/sdlc/ruby.py#L490), [`_newline`](../../src/orchestrator/sdlc/ruby.py#L467), [`_read`](../../src/orchestrator/sdlc/ruby.py#L458), [`_shipped`](../../src/orchestrator/sdlc/ruby.py#L484), [`_write`](../../src/orchestrator/sdlc/ruby.py#L463)
+- **Called by** (1): [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L705)
+- **Calls** (7): [`_committed_manifest`](../../src/orchestrator/sdlc/ruby.py#L614), [`_editable`](../../src/orchestrator/sdlc/ruby.py#L610), [`_merged`](../../src/orchestrator/sdlc/ruby.py#L601), [`_newline`](../../src/orchestrator/sdlc/ruby.py#L578), [`_read`](../../src/orchestrator/sdlc/ruby.py#L569), [`_shipped`](../../src/orchestrator/sdlc/ruby.py#L595), [`_write`](../../src/orchestrator/sdlc/ruby.py#L574)
 
 ### `_text`
 
-[`src/orchestrator/sdlc/ruby.py:660`](../../src/orchestrator/sdlc/ruby.py#L660)
+[`src/orchestrator/sdlc/ruby.py:771`](../../src/orchestrator/sdlc/ruby.py#L771)
 
-- **Called by** (1): [`rubocop_configured`](../../src/orchestrator/sdlc/ruby.py#L664)
+- **Called by** (1): [`rubocop_configured`](../../src/orchestrator/sdlc/ruby.py#L775)
 
 ### `_tracked`
 
-[`src/orchestrator/sdlc/ruby.py:495`](../../src/orchestrator/sdlc/ruby.py#L495)
+[`src/orchestrator/sdlc/ruby.py:606`](../../src/orchestrator/sdlc/ruby.py#L606)
 
-- **Called by** (2): [`_editable`](../../src/orchestrator/sdlc/ruby.py#L499), [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L405)
-- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376)
+- **Called by** (2): [`_editable`](../../src/orchestrator/sdlc/ruby.py#L610), [`exclude_untracked_lockfile`](../../src/orchestrator/sdlc/ruby.py#L506)
+- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379)
 
 ### `_underscore`
 
-[`src/orchestrator/sdlc/ruby.py:107`](../../src/orchestrator/sdlc/ruby.py#L107)
+[`src/orchestrator/sdlc/ruby.py:110`](../../src/orchestrator/sdlc/ruby.py#L110)
 
-- **Called by** (1): [`module_path`](../../src/orchestrator/sdlc/ruby.py#L115)
+- **Called by** (1): [`module_path`](../../src/orchestrator/sdlc/ruby.py#L118)
 - **Calls** (1): `sub`
 
 ### `_write`
 
-[`src/orchestrator/sdlc/ruby.py:463`](../../src/orchestrator/sdlc/ruby.py#L463)
+[`src/orchestrator/sdlc/ruby.py:574`](../../src/orchestrator/sdlc/ruby.py#L574)
 
-- **Called by** (3): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L566), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L614)
+- **Called by** (3): [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L677), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L725)
 
 ### `bundle_argv`
 
-[`src/orchestrator/sdlc/ruby.py:364`](../../src/orchestrator/sdlc/ruby.py#L364)
+[`src/orchestrator/sdlc/ruby.py:367`](../../src/orchestrator/sdlc/ruby.py#L367)
 
 - **Called by** (3 production · 1 test): [`_prefix`](../../src/orchestrator/sdlc/testrunner.py#L668), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`run`](../../src/orchestrator/sdlc/preflight.py#L159), [`test_bundle_argv_points_at_the_vendored_bundle_only_when_it_exists`](../../tests/sdlc/test_ruby_codegen.py#L741)
-- **Calls** (1): [`vendored_bundle`](../../src/orchestrator/sdlc/ruby.py#L360)
+- **Calls** (1): [`vendored_bundle`](../../src/orchestrator/sdlc/ruby.py#L363)
 
 ### `changed_ruby_files`
 
-[`src/orchestrator/sdlc/ruby.py:328`](../../src/orchestrator/sdlc/ruby.py#L328)
+[`src/orchestrator/sdlc/ruby.py:331`](../../src/orchestrator/sdlc/ruby.py#L331)
 
 - **Called by** (2 production · 1 test): [`run`](../../src/orchestrator/sdlc/preflight.py#L159), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_changed_files_skip_vendored_gems`](../../tests/sdlc/test_ruby_codegen.py#L731)
-- **Calls** (3): [`in_skipped_dir`](../../src/orchestrator/pkg/walk_rules.py#L611), `pathlib.PurePosixPath`, [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L52)
+- **Calls** (3): [`in_skipped_dir`](../../src/orchestrator/pkg/walk_rules.py#L611), `pathlib.PurePosixPath`, [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L55)
 
 ### `constant_name`
 
-[`src/orchestrator/sdlc/ruby.py:100`](../../src/orchestrator/sdlc/ruby.py#L100)
+[`src/orchestrator/sdlc/ruby.py:103`](../../src/orchestrator/sdlc/ruby.py#L103)
 
 - **Called by** (2 production · 1 test): [`_resolve_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1958), [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`test_constant_names_are_validated`](../../tests/sdlc/test_ruby_codegen.py#L98)
 
 ### `declared_constants`
 
-[`src/orchestrator/sdlc/ruby.py:161`](../../src/orchestrator/sdlc/ruby.py#L161)
+[`src/orchestrator/sdlc/ruby.py:164`](../../src/orchestrator/sdlc/ruby.py#L164)
 
-- **Called by** (2): [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L175)
+- **Called by** (2): [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L178)
 
 ### `entry_file`
 
-[`src/orchestrator/sdlc/ruby.py:133`](../../src/orchestrator/sdlc/ruby.py#L133)
+[`src/orchestrator/sdlc/ruby.py:136`](../../src/orchestrator/sdlc/ruby.py#L136)
 
-- **Called by** (2 production · 2 test): [`loading_style`](../../src/orchestrator/sdlc/ruby.py#L203), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L175), [`test_entry_file_and_top_constant`](../../tests/sdlc/test_ruby_codegen.py#L143), [`test_entry_file_without_a_gemspec_follows_a_single_directory_chain`](../../tests/sdlc/test_ruby_codegen.py#L150)
-- **Calls** (1): [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L128)
+- **Called by** (2 production · 2 test): [`loading_style`](../../src/orchestrator/sdlc/ruby.py#L206), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L178), [`test_entry_file_and_top_constant`](../../tests/sdlc/test_ruby_codegen.py#L143), [`test_entry_file_without_a_gemspec_follows_a_single_directory_chain`](../../tests/sdlc/test_ruby_codegen.py#L150)
+- **Calls** (1): [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L131)
 
 ### `exclude_untracked_lockfile`
 
-[`src/orchestrator/sdlc/ruby.py:405`](../../src/orchestrator/sdlc/ruby.py#L405)
+[`src/orchestrator/sdlc/ruby.py:506`](../../src/orchestrator/sdlc/ruby.py#L506)
 
-- **Called by** (1 production · 3 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`test_a_greenfield_lockfile_is_still_committed`](../../tests/sdlc/test_ruby_codegen.py#L828), [`test_a_tracked_or_ignored_lockfile_writes_no_exclude`](../../tests/sdlc/test_ruby_codegen.py#L845), [`test_an_untracked_lockfile_stays_out_of_a_brownfield_diff`](../../tests/sdlc/test_ruby_codegen.py#L816)
-- **Calls** (3): [`_exclude`](../../src/orchestrator/sdlc/ruby.py#L381), [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376), [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L495)
+- **Called by** (1 production · 13 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`test_a_base_with_per_worktree_config_on_is_not_written_again`](../../tests/sdlc/test_ruby_codegen.py#L1033), [`test_a_command_line_excludes_file_is_reported_not_assumed`](../../tests/sdlc/test_ruby_codegen.py#L1047), [`test_a_config_lock_held_by_a_concurrent_run_is_waited_out`](../../tests/sdlc/test_ruby_codegen.py#L1002), [`test_a_config_lock_never_released_leaves_the_base_clean`](../../tests/sdlc/test_ruby_codegen.py#L1017), [`test_a_greenfield_lockfile_is_still_committed`](../../tests/sdlc/test_ruby_codegen.py#L828), [`test_a_lock_exclusion_stays_in_its_own_run_worktree`](../../tests/sdlc/test_ruby_codegen.py#L897), [`test_a_plain_checkout_uses_its_own_info_exclude_and_keeps_its_config`](../../tests/sdlc/test_ruby_codegen.py#L1061), [`test_a_run_worktree_keeps_the_users_global_ignores`](../../tests/sdlc/test_ruby_codegen.py#L924), [`test_a_tracked_or_ignored_lockfile_writes_no_exclude`](../../tests/sdlc/test_ruby_codegen.py#L845), [`test_an_untracked_lockfile_stays_out_of_a_brownfield_diff`](../../tests/sdlc/test_ruby_codegen.py#L816), [`test_every_brownfield_run_on_a_base_reports_its_own_exclusion`](../../tests/sdlc/test_ruby_codegen.py#L912), [`test_the_excludes_file_of_the_highest_scope_is_the_one_carried_over`](../../tests/sdlc/test_ruby_codegen.py#L968), [`test_without_per_worktree_config_the_exclusion_falls_back_to_the_shared_file`](../../tests/sdlc/test_ruby_codegen.py#L1072)
+- **Calls** (5): [`_add_exclude`](../../src/orchestrator/sdlc/ruby.py#L481), [`_excluded`](../../src/orchestrator/sdlc/ruby.py#L472), [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379), [`_run_excludes`](../../src/orchestrator/sdlc/ruby.py#L419), [`_tracked`](../../src/orchestrator/sdlc/ruby.py#L606)
 
 ### `exclude_vendor_bundle`
 
-[`src/orchestrator/sdlc/ruby.py:400`](../../src/orchestrator/sdlc/ruby.py#L400)
+[`src/orchestrator/sdlc/ruby.py:495`](../../src/orchestrator/sdlc/ruby.py#L495)
 
-- **Called by** (1 production · 1 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`test_vendored_gems_are_excluded_from_the_diff`](../../tests/sdlc/test_ruby_codegen.py#L432)
-- **Calls** (1): [`_exclude`](../../src/orchestrator/sdlc/ruby.py#L381)
+- **Called by** (1 production · 2 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`test_a_non_utf8_exclude_file_is_kept_byte_for_byte`](../../tests/sdlc/test_ruby_codegen.py#L1093), [`test_vendored_gems_are_excluded_from_the_diff`](../../tests/sdlc/test_ruby_codegen.py#L432)
+- **Calls** (2): [`_add_exclude`](../../src/orchestrator/sdlc/ruby.py#L481), [`_info_exclude`](../../src/orchestrator/sdlc/ruby.py#L392)
 
 ### `forget_files`
 
-[`src/orchestrator/sdlc/ruby.py:614`](../../src/orchestrator/sdlc/ruby.py#L614)
+[`src/orchestrator/sdlc/ruby.py:725`](../../src/orchestrator/sdlc/ruby.py#L725)
 
 - **Called by** (0 production · 1 test): [`test_forget_files_takes_back_only_what_this_change_added`](../../tests/sdlc/test_ruby_codegen.py#L646)
-- **Calls** (7): [`_committed_gemspec`](../../src/orchestrator/sdlc/ruby.py#L508), [`_committed_manifest`](../../src/orchestrator/sdlc/ruby.py#L503), [`_editable`](../../src/orchestrator/sdlc/ruby.py#L499), [`_newline`](../../src/orchestrator/sdlc/ruby.py#L467), [`_read`](../../src/orchestrator/sdlc/ruby.py#L458), [`_write`](../../src/orchestrator/sdlc/ruby.py#L463), [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L128)
+- **Calls** (7): [`_committed_gemspec`](../../src/orchestrator/sdlc/ruby.py#L619), [`_committed_manifest`](../../src/orchestrator/sdlc/ruby.py#L614), [`_editable`](../../src/orchestrator/sdlc/ruby.py#L610), [`_newline`](../../src/orchestrator/sdlc/ruby.py#L578), [`_read`](../../src/orchestrator/sdlc/ruby.py#L569), [`_write`](../../src/orchestrator/sdlc/ruby.py#L574), [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L131)
 
 ### `gemspec`
 
-[`src/orchestrator/sdlc/ruby.py:128`](../../src/orchestrator/sdlc/ruby.py#L128)
+[`src/orchestrator/sdlc/ruby.py:131`](../../src/orchestrator/sdlc/ruby.py#L131)
 
-- **Called by** (5): [`entry_file`](../../src/orchestrator/sdlc/ruby.py#L133), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L614), [`is_project`](../../src/orchestrator/sdlc/ruby.py#L241), [`rubocop_configured`](../../src/orchestrator/sdlc/ruby.py#L664), [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L594)
+- **Called by** (5): [`entry_file`](../../src/orchestrator/sdlc/ruby.py#L136), [`forget_files`](../../src/orchestrator/sdlc/ruby.py#L725), [`is_project`](../../src/orchestrator/sdlc/ruby.py#L244), [`rubocop_configured`](../../src/orchestrator/sdlc/ruby.py#L775), [`sync_file_lists`](../../src/orchestrator/sdlc/ruby.py#L705)
 
 ### `is_project`
 
-[`src/orchestrator/sdlc/ruby.py:241`](../../src/orchestrator/sdlc/ruby.py#L241)
+[`src/orchestrator/sdlc/ruby.py:244`](../../src/orchestrator/sdlc/ruby.py#L244)
 
 - **Called by** (1): [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923)
-- **Calls** (1): [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L128)
+- **Calls** (1): [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L131)
 
 ### `is_rails_app`
 
-[`src/orchestrator/sdlc/ruby.py:230`](../../src/orchestrator/sdlc/ruby.py#L230)
+[`src/orchestrator/sdlc/ruby.py:233`](../../src/orchestrator/sdlc/ruby.py#L233)
 
 - **Called by** (3 production · 3 test): [`_resolve_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1958), [`ruby_project_error`](../../src/orchestrator/sdlc/testenv.py#L643), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_a_rails_engine_is_refused_as_rails`](../../tests/sdlc/test_ruby_codegen.py#L250), [`test_an_optional_engine_without_a_dummy_app_stays_plain_ruby`](../../tests/sdlc/test_ruby_codegen.py#L265), [`test_rails_application_is_recognised`](../../tests/sdlc/test_ruby_codegen.py#L164)
 
 ### `loading_style`
 
-[`src/orchestrator/sdlc/ruby.py:203`](../../src/orchestrator/sdlc/ruby.py#L203)
+[`src/orchestrator/sdlc/ruby.py:206`](../../src/orchestrator/sdlc/ruby.py#L206)
 
 - **Called by** (1 production · 2 test): [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`test_a_zeitwerk_mention_outside_the_entry_file_does_not_count`](../../tests/sdlc/test_ruby_codegen.py#L130), [`test_loading_style_reads_the_entry_file`](../../tests/sdlc/test_ruby_codegen.py#L125)
-- **Calls** (1): [`entry_file`](../../src/orchestrator/sdlc/ruby.py#L133)
+- **Calls** (1): [`entry_file`](../../src/orchestrator/sdlc/ruby.py#L136)
 
 ### `module_path`
 
-[`src/orchestrator/sdlc/ruby.py:115`](../../src/orchestrator/sdlc/ruby.py#L115)
+[`src/orchestrator/sdlc/ruby.py:118`](../../src/orchestrator/sdlc/ruby.py#L118)
 
-- **Called by** (3 production · 1 test): [`_ruby_files`](../../src/orchestrator/sdlc/scaffold.py#L89), [`ruby_guidance`](../../src/orchestrator/sdlc/language_guidance.py#L390), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L175), [`test_constant_to_path_inverts_zeitwerk`](../../tests/sdlc/test_ruby_codegen.py#L90)
-- **Calls** (1): [`_underscore`](../../src/orchestrator/sdlc/ruby.py#L107)
+- **Called by** (3 production · 1 test): [`_ruby_files`](../../src/orchestrator/sdlc/scaffold.py#L89), [`ruby_guidance`](../../src/orchestrator/sdlc/language_guidance.py#L390), [`top_constant`](../../src/orchestrator/sdlc/ruby.py#L178), [`test_constant_to_path_inverts_zeitwerk`](../../tests/sdlc/test_ruby_codegen.py#L90)
+- **Calls** (1): [`_underscore`](../../src/orchestrator/sdlc/ruby.py#L110)
 
 ### `owning_tests`
 
-[`src/orchestrator/sdlc/ruby.py:264`](../../src/orchestrator/sdlc/ruby.py#L264)
+[`src/orchestrator/sdlc/ruby.py:267`](../../src/orchestrator/sdlc/ruby.py#L267)
 
 - **Called by** (1 production · 2 test): [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_owning_tests_follow_a_test_directory_and_flattened_names`](../../tests/sdlc/test_ruby_codegen.py#L765), [`test_owning_tests_mirror_the_source_path`](../../tests/sdlc/test_ruby_codegen.py#L752)
-- **Calls** (4): [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65), `pathlib.Path`, [`test_files`](../../src/orchestrator/sdlc/ruby.py#L252), [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L248)
+- **Calls** (4): [`is_test_path`](../../src/orchestrator/pkg/test_rule.py#L65), `pathlib.Path`, [`test_files`](../../src/orchestrator/sdlc/ruby.py#L255), [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L251)
 
 ### `restore_lockfile`
 
-[`src/orchestrator/sdlc/ruby.py:423`](../../src/orchestrator/sdlc/ruby.py#L423)
+[`src/orchestrator/sdlc/ruby.py:534`](../../src/orchestrator/sdlc/ruby.py#L534)
 
 - **Called by** (2 production · 3 test): [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_lockfile_kept_when_the_feature_adds_a_gem`](../../tests/sdlc/test_ruby_codegen.py#L415), [`test_tracked_lockfile_churn_is_restored`](../../tests/sdlc/test_ruby_codegen.py#L407), [`test_untracked_lockfile_is_left_alone`](../../tests/sdlc/test_ruby_codegen.py#L424)
-- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L376)
+- **Calls** (1): [`_git_out`](../../src/orchestrator/sdlc/ruby.py#L379)
 
 ### `rubocop_configured`
 
-[`src/orchestrator/sdlc/ruby.py:664`](../../src/orchestrator/sdlc/ruby.py#L664)
+[`src/orchestrator/sdlc/ruby.py:775`](../../src/orchestrator/sdlc/ruby.py#L775)
 
-- **Called by** (1 production · 3 test): [`run`](../../src/orchestrator/sdlc/preflight.py#L159), [`test_rubocop_in_the_bundle_reads_the_bundle_not_the_prose`](../../tests/sdlc/test_ruby_codegen.py#L1003), [`test_rubocop_in_the_bundle_without_a_config_does_not_run`](../../tests/sdlc/test_ruby_codegen.py#L914), [`test_rubocop_runs_only_where_the_repository_chose_it`](../../tests/sdlc/test_ruby_codegen.py#L905)
-- **Calls** (2): [`_text`](../../src/orchestrator/sdlc/ruby.py#L660), [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L128)
+- **Called by** (1 production · 3 test): [`run`](../../src/orchestrator/sdlc/preflight.py#L159), [`test_rubocop_in_the_bundle_reads_the_bundle_not_the_prose`](../../tests/sdlc/test_ruby_codegen.py#L1254), [`test_rubocop_in_the_bundle_without_a_config_does_not_run`](../../tests/sdlc/test_ruby_codegen.py#L1165), [`test_rubocop_runs_only_where_the_repository_chose_it`](../../tests/sdlc/test_ruby_codegen.py#L1156)
+- **Calls** (2): [`_text`](../../src/orchestrator/sdlc/ruby.py#L771), [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L131)
 
 ### `ruby_files`
 
-[`src/orchestrator/sdlc/ruby.py:52`](../../src/orchestrator/sdlc/ruby.py#L52)
+[`src/orchestrator/sdlc/ruby.py:55`](../../src/orchestrator/sdlc/ruby.py#L55)
 
-- **Called by** (5): [`changed_ruby_files`](../../src/orchestrator/sdlc/ruby.py#L328), [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`ruby_convention_block`](../../src/orchestrator/sdlc/conventions.py#L468), [`test_files`](../../src/orchestrator/sdlc/ruby.py#L252), [`test_framework`](../../src/orchestrator/sdlc/ruby.py#L193)
+- **Called by** (5): [`changed_ruby_files`](../../src/orchestrator/sdlc/ruby.py#L331), [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`ruby_convention_block`](../../src/orchestrator/sdlc/conventions.py#L468), [`test_files`](../../src/orchestrator/sdlc/ruby.py#L255), [`test_framework`](../../src/orchestrator/sdlc/ruby.py#L196)
 - **Calls** (1): [`walk_repo`](../../src/orchestrator/pkg/walk_rules.py#L496)
 
 ### `ruby_version`
 
-[`src/orchestrator/sdlc/ruby.py:67`](../../src/orchestrator/sdlc/ruby.py#L67)
+[`src/orchestrator/sdlc/ruby.py:70`](../../src/orchestrator/sdlc/ruby.py#L70)
 
-- **Called by** (1): [`version_error`](../../src/orchestrator/sdlc/ruby.py#L82)
+- **Called by** (1): [`version_error`](../../src/orchestrator/sdlc/ruby.py#L85)
 - **Calls** (3): `fullmatch`, `run`, `which`
 
 ### `summary_count`
 
-[`src/orchestrator/sdlc/ruby.py:307`](../../src/orchestrator/sdlc/ruby.py#L307)
+[`src/orchestrator/sdlc/ruby.py:310`](../../src/orchestrator/sdlc/ruby.py#L310)
 
-- **Called by** (1 production · 1 test): [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_summary_counts`](../../tests/sdlc/test_ruby_codegen.py#L901)
+- **Called by** (1 production · 1 test): [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_summary_counts`](../../tests/sdlc/test_ruby_codegen.py#L1152)
 
 ### `sync_file_lists`
 
-[`src/orchestrator/sdlc/ruby.py:594`](../../src/orchestrator/sdlc/ruby.py#L594)
+[`src/orchestrator/sdlc/ruby.py:705`](../../src/orchestrator/sdlc/ruby.py#L705)
 
 - **Called by** (1 production · 15 test): [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`run`](../../tests/sdlc/test_ruby_codegen.py#L692), [`test_a_docs_only_word_array_stays_quiet`](../../tests/sdlc/test_ruby_codegen.py#L572), [`test_a_files_array_spine_cannot_edit_is_named_not_rewritten`](../../tests/sdlc/test_ruby_codegen.py#L550), [`test_a_gem_with_a_literal_file_list_still_loads_once_built`](../../tests/sdlc/test_ruby_integration.py#L262), [`test_a_generated_one_line_files_array_keeps_its_style`](../../tests/sdlc/test_ruby_codegen.py#L520), [`test_a_globbing_gemspec_is_untouched`](../../tests/sdlc/test_ruby_codegen.py#L541), [`test_a_hand_kept_multiline_files_array_gets_the_new_files`](../../tests/sdlc/test_ruby_codegen.py#L505), [`test_a_word_array_beside_a_glob_stays_quiet`](../../tests/sdlc/test_ruby_codegen.py#L583), [`test_a_word_array_that_lists_lib_is_named_not_rewritten`](../../tests/sdlc/test_ruby_codegen.py#L560), [`test_an_untracked_manifest_is_left_alone`](../../tests/sdlc/test_ruby_codegen.py#L496), [`test_crlf_lists_keep_their_line_endings`](../../tests/sdlc/test_ruby_codegen.py#L618), [`test_forget_files_takes_back_only_what_this_change_added`](../../tests/sdlc/test_ruby_codegen.py#L646), [`test_manifest_gets_each_new_file_in_sorted_order`](../../tests/sdlc/test_ruby_codegen.py#L468), [`test_manifest_sync_is_idempotent_and_survives_the_proof_stash`](../../tests/sdlc/test_ruby_codegen.py#L480), [`test_two_files_lists_are_named_not_guessed`](../../tests/sdlc/test_ruby_codegen.py#L602)
-- **Calls** (4): [`_added_files`](../../src/orchestrator/sdlc/ruby.py#L471), [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L566), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L551), [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L128)
+- **Calls** (4): [`_added_files`](../../src/orchestrator/sdlc/ruby.py#L582), [`_sync_gemspec`](../../src/orchestrator/sdlc/ruby.py#L677), [`_sync_manifest`](../../src/orchestrator/sdlc/ruby.py#L662), [`gemspec`](../../src/orchestrator/sdlc/ruby.py#L131)
 
 ### `test_files`
 
-[`src/orchestrator/sdlc/ruby.py:252`](../../src/orchestrator/sdlc/ruby.py#L252)
+[`src/orchestrator/sdlc/ruby.py:255`](../../src/orchestrator/sdlc/ruby.py#L255)
 
-- **Called by** (4 production · 1 test): [`_argv`](../../src/orchestrator/sdlc/testrunner.py#L675), [`owning_tests`](../../src/orchestrator/sdlc/ruby.py#L264), [`ruby_convention_block`](../../src/orchestrator/sdlc/conventions.py#L468), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_test_files_per_framework`](../../tests/sdlc/test_ruby_codegen.py#L876)
-- **Calls** (2): [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L52), [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L248)
+- **Called by** (4 production · 1 test): [`_argv`](../../src/orchestrator/sdlc/testrunner.py#L675), [`owning_tests`](../../src/orchestrator/sdlc/ruby.py#L267), [`ruby_convention_block`](../../src/orchestrator/sdlc/conventions.py#L468), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_test_files_per_framework`](../../tests/sdlc/test_ruby_codegen.py#L1127)
+- **Calls** (2): [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L55), [`tests_dir`](../../src/orchestrator/sdlc/ruby.py#L251)
 
 ### `test_framework`
 
-[`src/orchestrator/sdlc/ruby.py:193`](../../src/orchestrator/sdlc/ruby.py#L193)
+[`src/orchestrator/sdlc/ruby.py:196`](../../src/orchestrator/sdlc/ruby.py#L196)
 
 - **Called by** (3 production · 1 test): [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`ruby_convention_block`](../../src/orchestrator/sdlc/conventions.py#L468), [`run`](../../src/orchestrator/sdlc/testrunner.py#L691), [`test_framework_follows_the_repository`](../../tests/sdlc/test_ruby_codegen.py#L106)
-- **Calls** (1): [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L52)
+- **Calls** (1): [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L55)
 
 ### `test_unit_files`
 
-[`src/orchestrator/sdlc/ruby.py:323`](../../src/orchestrator/sdlc/ruby.py#L323)
+[`src/orchestrator/sdlc/ruby.py:326`](../../src/orchestrator/sdlc/ruby.py#L326)
 
 - **Called by** (1): [`run`](../../src/orchestrator/sdlc/testrunner.py#L691)
 
 ### `tests_dir`
 
-[`src/orchestrator/sdlc/ruby.py:248`](../../src/orchestrator/sdlc/ruby.py#L248)
+[`src/orchestrator/sdlc/ruby.py:251`](../../src/orchestrator/sdlc/ruby.py#L251)
 
-- **Called by** (4): [`_argv`](../../src/orchestrator/sdlc/testrunner.py#L675), [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`owning_tests`](../../src/orchestrator/sdlc/ruby.py#L264), [`test_files`](../../src/orchestrator/sdlc/ruby.py#L252)
+- **Called by** (4): [`_argv`](../../src/orchestrator/sdlc/testrunner.py#L675), [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`owning_tests`](../../src/orchestrator/sdlc/ruby.py#L267), [`test_files`](../../src/orchestrator/sdlc/ruby.py#L255)
 
 ### `top_constant`
 
-[`src/orchestrator/sdlc/ruby.py:175`](../../src/orchestrator/sdlc/ruby.py#L175)
+[`src/orchestrator/sdlc/ruby.py:178`](../../src/orchestrator/sdlc/ruby.py#L178)
 
 - **Called by** (1 production · 2 test): [`detect_ruby_layout`](../../src/orchestrator/sdlc/layout.py#L1923), [`test_entry_file_and_top_constant`](../../tests/sdlc/test_ruby_codegen.py#L143), [`test_entry_file_without_a_gemspec_follows_a_single_directory_chain`](../../tests/sdlc/test_ruby_codegen.py#L150)
-- **Calls** (3): [`declared_constants`](../../src/orchestrator/sdlc/ruby.py#L161), [`entry_file`](../../src/orchestrator/sdlc/ruby.py#L133), [`module_path`](../../src/orchestrator/sdlc/ruby.py#L115)
+- **Calls** (3): [`declared_constants`](../../src/orchestrator/sdlc/ruby.py#L164), [`entry_file`](../../src/orchestrator/sdlc/ruby.py#L136), [`module_path`](../../src/orchestrator/sdlc/ruby.py#L118)
 
 ### `vendored_bundle`
 
-[`src/orchestrator/sdlc/ruby.py:360`](../../src/orchestrator/sdlc/ruby.py#L360)
+[`src/orchestrator/sdlc/ruby.py:363`](../../src/orchestrator/sdlc/ruby.py#L363)
 
-- **Called by** (2): [`bundle_argv`](../../src/orchestrator/sdlc/ruby.py#L364), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575)
+- **Called by** (2): [`bundle_argv`](../../src/orchestrator/sdlc/ruby.py#L367), [`ensure`](../../src/orchestrator/sdlc/testenv.py#L575)
 
 ### `version_error`
 
-[`src/orchestrator/sdlc/ruby.py:82`](../../src/orchestrator/sdlc/ruby.py#L82)
+[`src/orchestrator/sdlc/ruby.py:85`](../../src/orchestrator/sdlc/ruby.py#L85)
 
 - **Called by** (1 production · 1 test): [`ruby_project_error`](../../src/orchestrator/sdlc/testenv.py#L643), [`test_version_floor_refuses_with_the_version_found`](../../tests/sdlc/test_ruby_codegen.py#L371)
-- **Calls** (1): [`ruby_version`](../../src/orchestrator/sdlc/ruby.py#L67)
+- **Calls** (1): [`ruby_version`](../../src/orchestrator/sdlc/ruby.py#L70)
 
 ## Imports
 
-`__future__.annotations`, `collections.abc.Iterator`, [`orchestrator.pkg.test_rule`](../../src/orchestrator/pkg/test_rule.py#L1), [`orchestrator.pkg.walk_rules`](../../src/orchestrator/pkg/walk_rules.py#L1), [`orchestrator.sdlc.process`](../../src/orchestrator/sdlc/process.py#L1), `pathlib.Path`, `pathlib.PurePosixPath`, `re`, `shutil`, `subprocess`
+`__future__.annotations`, `collections.abc.Iterator`, [`orchestrator.pkg.test_rule`](../../src/orchestrator/pkg/test_rule.py#L1), [`orchestrator.pkg.walk_rules`](../../src/orchestrator/pkg/walk_rules.py#L1), [`orchestrator.sdlc.process`](../../src/orchestrator/sdlc/process.py#L1), `os`, `pathlib.Path`, `pathlib.PurePosixPath`, `re`, `shutil`, `subprocess`, `time`
 
 ## Imported by
 

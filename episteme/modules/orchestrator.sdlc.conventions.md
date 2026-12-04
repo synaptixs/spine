@@ -203,7 +203,7 @@ _No relationships extracted — nothing in the graph calls it or extends it._
 
 [`src/orchestrator/sdlc/conventions.py:468`](../../src/orchestrator/sdlc/conventions.py#L468)
 
-- **Calls** (4): [`fence_untrusted`](../../src/orchestrator/core/prompt_safety.py#L23), [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L52), [`test_files`](../../src/orchestrator/sdlc/ruby.py#L252), [`test_framework`](../../src/orchestrator/sdlc/ruby.py#L193)
+- **Calls** (4): [`fence_untrusted`](../../src/orchestrator/core/prompt_safety.py#L23), [`ruby_files`](../../src/orchestrator/sdlc/ruby.py#L55), [`test_files`](../../src/orchestrator/sdlc/ruby.py#L255), [`test_framework`](../../src/orchestrator/sdlc/ruby.py#L196)
 
 ## Imports
 
