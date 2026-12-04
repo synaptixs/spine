@@ -4088,7 +4088,7 @@ wheels = [
 
 [[package]]
 name = "synaptixs-spine"
-version = "3.75.0"
+version = "3.76.0"
 source = { editable = "." }
 dependencies = [
     { name = "aioboto3" },

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format loosely follows
 
 ## Unreleased
 
+## 3.76.0 — 2026-12-04
+
 ### Added
 
 - **Ruby code generation: `sdlc feature --language ruby` for plain Ruby ([SSPN-460](https://fibonacci-solutions.atlassian.net/browse/SSPN-460): [SSPN-461](https://fibonacci-solutions.atlassian.net/browse/SSPN-461)–[SSPN-466](https://fibonacci-solutions.atlassian.net/browse/SSPN-466)).** Ruby is now written as well as read. See [Ruby code generation](USER_GUIDE.md#ruby-code-generation).

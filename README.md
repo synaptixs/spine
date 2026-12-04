@@ -88,13 +88,14 @@ and [five-repository evaluation](https://github.com/synaptixs/spine/blob/main/do
 
 ## What's new
 
-**Unreleased** — Ruby is now written as well as read: `sdlc feature --language ruby` builds
+**3.76.0 (current)** — Ruby is now written as well as read: `sdlc feature --language ruby` builds
 plain-Ruby features into a new Minitest project or an existing gem, following its RSpec or
 Minitest suite and its loading style — the path Zeitwerk expects, or a `require` from the entry
 file — and adds new files to a gem's explicit file list so the built gem ships them. A Rails
 application or engine is refused. See [Ruby code generation](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#ruby-code-generation).
+Two Python call-graph fixes ship with it: an import through a namespace `src/` (`from src.stock import reserve`) now lands on the repository's own code, and a call through a dotted module path (`import app.stock; app.stock.reserve()`) gets the edge the `as m` form always had. See the CHANGELOG.
 
-**3.75.0 (current)** — Ruby and Rails. `pkg extract` reads Ruby (`[ruby]` extra): classes, modules and methods, a call graph that follows Ruby's own method lookup, a Rails app's routes as endpoints linked to their controller actions, and its ActiveRecord models and `db/schema.rb` as a reconciled data layer. Measured on a large Rails app: 709 routes, 673 linked to their action; 155 of 159 models matched to their schema table.
+**3.75.0** — Ruby and Rails. `pkg extract` reads Ruby (`[ruby]` extra): classes, modules and methods, a call graph that follows Ruby's own method lookup, a Rails app's routes as endpoints linked to their controller actions, and its ActiveRecord models and `db/schema.rb` as a reconciled data layer. Measured on a large Rails app: 709 routes, 673 linked to their action; 155 of 159 models matched to their schema table.
 
 **3.74.1** — The requirements check no longer stops a bug ticket on names from the reporter's own example code: a keyword argument (`filter(product_id="")`), an attribute their class reads, a table in the SQL they quote, a frame in their traceback, or a placeholder quoted after "e.g.". Such a name is matched exactly, and prose, labels, bullet lists, links and program output never count, so a criterion claiming code the example does not show still parks. On every past benchmark park replayed, 32 → 21; all 8 targeted runs proceed and the 11 that should park still do. One case no longer parks: an example calling a function the repository lacks, with a criterion claiming that same function. See the CHANGELOG.
 
