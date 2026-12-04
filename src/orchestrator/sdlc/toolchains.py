@@ -507,7 +507,7 @@ TOOLCHAINS: Mapping[str, Toolchain] = MappingProxyType(
             auto_priority=7,
             missing_hint="Perl codegen needs `perl` and `prove` on PATH (install both, then retry).",
         ),
-        # Plain Ruby (ruby-codegen D2): a Rails application is refused by `project_error`, which
+        # Plain Ruby (ruby-codegen D2): a Rails application or engine is refused by `project_error`, which
         # also names a PATH Ruby below the 3.1 floor by its version (D4) -- `available` only asks
         # whether there is a `ruby` at all, so the message says which of the two is wrong.
         "ruby": Toolchain(

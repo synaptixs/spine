@@ -1542,7 +1542,7 @@ Then owning tests and the whole suite run with `prove`.
 See [Perl code generation](USER_GUIDE.md#perl-code-generation).
 
 Ruby requires `ruby` 3.1 or later on PATH, and `bundle` with a `Gemfile`; plain Ruby only, a
-Rails application is refused. Greenfield is a Minitest project with no gemspec; existing
+Rails application or engine is refused. Greenfield is a Minitest project with no gemspec; existing
 projects keep RSpec or Minitest and place code the way they load it (Zeitwerk path, or a
 `require` from the entry file). Changed sources pass `ruby -wc` and, when configured, RuboCop;
 then the owning tests and the whole suite run.

@@ -92,7 +92,7 @@ and [five-repository evaluation](https://github.com/synaptixs/spine/blob/main/do
 plain-Ruby features into a new Minitest project or an existing gem, following its RSpec or
 Minitest suite and its loading style — the path Zeitwerk expects, or a `require` from the entry
 file — and adds new files to a gem's explicit file list so the built gem ships them. A Rails
-application is refused. See [Ruby code generation](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#ruby-code-generation).
+application or engine is refused. See [Ruby code generation](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#ruby-code-generation).
 
 **3.75.0 (current)** — Ruby and Rails. `pkg extract` reads Ruby (`[ruby]` extra): classes, modules and methods, a call graph that follows Ruby's own method lookup, a Rails app's routes as endpoints linked to their controller actions, and its ActiveRecord models and `db/schema.rb` as a reconciled data layer. Measured on a large Rails app: 709 routes, 673 linked to their action; 155 of 159 models matched to their schema table.
 
@@ -438,7 +438,7 @@ in [CLI_REFERENCE.md](https://github.com/synaptixs/spine/blob/main/CLI_REFERENCE
 | Rust Cargo packages/targets, semantic modules, imports, traits and precision-safe local calls; Cargo-aware codegen/build/test | ✅ Core; ✅ Extensive validation | `[rust]`; `pkg extract`, `sdlc feature --language rust`; [Core sign-off](https://github.com/synaptixs/spine/blob/main/docs/evals/rust-core-signoff.md) and [Extensive validation](https://github.com/synaptixs/spine/blob/main/docs/evals/rust-extensive-validation.md). Async, macro-boundary, feature-gated and `no_std` source patterns are covered within the documented limits. |
 | PHP namespaces/traits/calls, Laravel/Slim/Symfony routes, Eloquent/Doctrine entities; Composer/PHAR PHPUnit | ✅ | [PHP workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#php-code-generation) |
 | Perl packages/inheritance/fields/calls, routes and data layer; syntax checks and `prove` | ✅ | [Perl workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#perl-code-generation) |
-| Plain-Ruby codegen: RSpec or Minitest as the repo uses, placement by Zeitwerk path or classic `require`, `ruby -wc` and configured RuboCop, gems installed into the worktree; Rails applications refused | ✅ | `sdlc feature --language ruby`; [Ruby workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#ruby-code-generation) |
+| Plain-Ruby codegen: RSpec or Minitest as the repo uses, placement by Zeitwerk path or classic `require`, `ruby -wc` and configured RuboCop, gems installed into the worktree; Rails applications and engines refused | ✅ | `sdlc feature --language ruby`; [Ruby workflow](https://github.com/synaptixs/spine/blob/main/USER_GUIDE.md#ruby-code-generation) |
 | Ruby classes/modules (a reopened class is one type), methods, attributes, mixins and `require`s; Rails-aware constant resolution and migration skipping; call graph through Ruby's own lookup order, with untraced calls listed; Rails routes as endpoints (incl. `draw` files); ActiveRecord models and `db/schema.rb` as a reconciled data layer | 🟡 comprehension + calls + routes + data layer | `[ruby]`; `pkg extract` |
 | Kotlin classes/objects/companions/extensions and typed-receiver calls; Room entities and DAO reads/writes; Retrofit calls as cross-repo consumers; Compose navigation routes; Hilt/Dagger wiring via `PROVIDES`; Gradle `.kts` module graph; **Ktor and Spring MVC server routes**; **Multiplatform source sets and `expect`/`actual`** | 🟡 comprehension only, no codegen | `[kotlin]`; [Kotlin roadmap](https://github.com/synaptixs/spine/blob/main/docs/specs/kotlin-support-roadmap.md) |
 | Multi-repo graph across HTTP calls, shared tables and library imports; evidence-derived joins | ✅ | `.spine/repos.yaml`; `pkg joins --propose` / `--check`, `investigate --repos` |
@@ -496,7 +496,7 @@ see the [Setup guide](https://github.com/synaptixs/spine/blob/main/SETUP.md).
 
 **Which languages and models?**
 Comprehension and codegen cover **Python, Java, TypeScript, C#, C, C++, Go, Rust, PHP, Perl,
-Kotlin and Ruby** (Ruby codegen is plain Ruby; a Rails application is refused), and
+Kotlin and Ruby** (Ruby codegen is plain Ruby; a Rails application or engine is refused), and
 comprehension alone covers **JavaScript** — each
 front-end going beyond structure into what that stack actually does (Java and C# REST
 endpoints, EF Core entities, C's `#include` graph, C++ templates and namespaces, Go

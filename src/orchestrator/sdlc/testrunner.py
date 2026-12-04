@@ -658,7 +658,7 @@ class RubyTestRunner:
     RSpec through ``bundle exec rspec``; Minitest through ``ruby -Ilib -Itest`` (or the
     repository's own ``rake test`` for the whole suite when its Rakefile defines one). A run
     that reports no examples, or no summary at all, is refused rather than read as green -- the
-    PHP "No tests executed" rule. A Rails application is refused before anything runs (D2).
+    PHP "No tests executed" rule. A Rails application or engine is refused before anything runs (D2).
     """
 
     def __init__(self, ruby: str = "ruby", *, timeout: float = 600) -> None:
