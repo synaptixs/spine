@@ -185,6 +185,8 @@ class PythonExtractor:
     # Per-file context set by ``extract`` (the extractor handles one file at a time).
     _module: str = ""
     _is_pkg: bool = False
+    #: Every dotted module an ``import a.b`` in this file brings in, parents included (B211).
+    _dotted_modules: frozenset[str] = frozenset()
 
     def __init__(self) -> None:
         # Routes span files — ``@router.get("")`` here, ``include_router(prefix=…)`` there —
@@ -234,6 +236,7 @@ class PythonExtractor:
         self._module = module
         self._is_pkg = rel.endswith("__init__.py")
         imports = self._collect_imports(tree)
+        self._dotted_modules = _dotted_imports(tree)
         self._exports[module_id] = collect_exports(tree, self._import_base)
         module_names = self._collect_defs(tree.body, module_id)
         self._emit_body(tree.body, module_id, module_id, imports, module_names, {}, rel, batch)
@@ -634,7 +637,45 @@ class PythonExtractor:
                     return class_methods[func.attr]
                 if value.id in imports and value.id not in shadowed:
                     return f"{imports[value.id]}.{func.attr}"
+            # `import app.stock; app.stock.reserve()` (B211): the receiver is word for word a module
+            # this file imported, and its root still means the package. Anything longer
+            # (`app.stock.Store.create()`) stays refused, exactly as `m.Store.create()` does after
+            # `import app.stock as m`.
+            dotted = _dotted_name(value)
+            if dotted is not None and dotted in self._dotted_modules:
+                root = dotted.partition(".")[0]
+                if root not in shadowed and imports.get(root) == f"py:{root}":
+                    return f"py:{dotted}.{func.attr}"
         return None  # ambiguous attribute chain — skip rather than guess
+
+
+def _dotted_imports(tree: ast.Module) -> frozenset[str]:
+    """The dotted modules an ``import a.b.c`` sets as attributes under ``a``: ``a.b`` and ``a.b.c``.
+
+    Python imports every parent of a submodule and sets each as an attribute of the one above it,
+    so after ``import a.b.c`` both ``a.b.g()`` and ``a.b.c.f()`` name a module for certain. That
+    holds with ``as m`` too, which changes only the name bound; whether ``a`` itself is bound, and
+    to the package, is :meth:`PythonExtractor._resolve_call`'s check, not this one. ``import a``
+    contributes nothing: whether ``a.b`` is set then depends on imports elsewhere."""
+    out: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                parts = alias.name.split(".")
+                out.update(".".join(parts[:i]) for i in range(2, len(parts) + 1))
+    return frozenset(out)
+
+
+def _dotted_name(node: ast.expr) -> str | None:
+    """``a.b.c`` for an attribute chain over a bare name, else None (a call, a subscript…)."""
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    parts.append(node.id)
+    return ".".join(reversed(parts))
 
 
 def default_extractors(*, sql_dialect: str | None = None) -> list[LanguageExtractor]:
